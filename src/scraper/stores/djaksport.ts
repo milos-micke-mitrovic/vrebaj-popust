@@ -12,18 +12,21 @@ const STORE: Store = "djaksport";
 const BASE_URL = "https://www.djaksport.com";
 // Djak's seasonal campaign slugs ROTATE (/najveci-popusti -> /mid-season-sale ->
 // /super-letnja-akcija-djak -> ...) and 404 when a campaign ends, collapsing the scrape
-// to zero. So instead we crawl the stable top-level categories sorted by "saving",
+// to zero. So instead we crawl the whole catalog (/all-products) sorted by "saving",
 // which lists every discounted item first (independent of whichever campaign is
 // running) and full-price items last — those yield no products (no oldPrice), so
 // pagination stops on its own once the discounted section ends. We keep the 50%+ ones.
+// Top-level categories get renamed too (/oprema 404'd Nov 2026), so they're only a
+// fallback if /all-products itself returns nothing.
 // Don't use the am_on_sale=1 filter: Djak's Cloudflare challenges it (403) from
 // datacenter IPs like GitHub Actions, while plain category URLs pass. AJAX pagination
 // (?shopbyAjax=1) is Cloudflare-blocked too, so we do a full page.goto per ?p=N page.
-const SALE_LISTINGS = ["muskarci", "zene", "deca", "oprema"].map(
-  (c) => `${BASE_URL}/${c}?product_list_order=saving`
-);
+const savingSorted = (path: string) => `${BASE_URL}/${path}?product_list_order=saving`;
+const SALE_LISTING = savingSorted("all-products");
+const FALLBACK_LISTINGS = ["muskarci", "zene", "deca"].map(savingSorted);
 const MIN_DISCOUNT = 50;
-const MAX_PAGES_PER_LISTING = 250;
+// all-products is ~13k items at 36/page (~370 pages); the discounted section ends sooner.
+const MAX_PAGES_PER_LISTING = 450;
 
 interface RawProduct {
   name: string;
@@ -313,7 +316,7 @@ async function scrapeDjakSport(): Promise<void> {
   const scrapeStartTime = new Date();
 
   console.log("Starting DjakSport scraper...");
-  console.log(`Listings: ${SALE_LISTINGS.join(", ")}`);
+  console.log(`Listing: ${SALE_LISTING}`);
   console.log(`Min discount: ${MIN_DISCOUNT}%`);
 
   const browser = await launchBrowser();
@@ -339,7 +342,8 @@ async function scrapeDjakSport(): Promise<void> {
 
     await sleep(2000);
 
-    for (const listingUrl of SALE_LISTINGS) {
+    const listings = [SALE_LISTING];
+    for (const listingUrl of listings) {
       // Paginate through all pages
       let currentPage = 1;
       let consecutiveEmpty = 0;
@@ -364,8 +368,9 @@ async function scrapeDjakSport(): Promise<void> {
           if (products.length > 0) {
             console.log("Sample product:", JSON.stringify(products[0], null, 2));
           } else {
-            // A top-level category with zero on-sale items means markup/URL changed.
+            // A whole listing with zero on-sale items means markup/URL changed.
             errors.push(`${listingUrl} returned no products`);
+            if (listingUrl === SALE_LISTING) listings.push(...FALLBACK_LISTINGS);
           }
         }
 
