@@ -4,6 +4,7 @@
 // Known multi-word brands (must match these before falling back to first word)
 export const KNOWN_BRANDS: string[] = [
   "LA TERRA",  // Planeta house brand; without this it mis-extracts to just "LA"
+  "LYLE & SCOTT",
   "THE NORTH FACE",
   "CALVIN KLEIN",
   "KARL LAGERFELD",
@@ -163,6 +164,8 @@ export const GENDER_WORDS: Set<string> = new Set([
   "MUSKA",
   "MUŠKA",
   "MUSKE",
+  "MUŠKE",
+  "ŽENSKE",
   "MUŠKI",
   "MUSKI",
   "ZENSKA",
@@ -284,9 +287,9 @@ export function extractBrandFromName(name: string): string | null {
     }
   }
 
-  // Try to match aliases at the start (e.g., "HML" for Hummel)
+  // Try to match canonical names and aliases at the start (e.g., "New Balance", "HML" for Hummel)
   for (const [canonical, aliases] of Object.entries(BRAND_ALIASES)) {
-    for (const alias of aliases) {
+    for (const alias of [canonical, ...aliases]) {
       const aliasUpper = alias.toUpperCase();
       if (nameUpper.startsWith(aliasUpper + " ") || nameUpper === aliasUpper) {
         return canonical;
@@ -300,8 +303,10 @@ export function extractBrandFromName(name: string): string | null {
   // Check first two words - brand might be second if first is category (e.g., "SANDALE RIDER...")
   for (let i = 0; i < Math.min(2, parts.length); i++) {
     const word = parts[i];
-    // Check if word is all uppercase (brand-like) and at least 2 chars
-    if (word === word.toUpperCase() && word.length >= 2) {
+    // All-uppercase words are brand-like. Djak's newer title-case names ("Puma Carina 2.0
+    // ženske patike...") always lead with the brand, so a capitalized first word counts too.
+    const brandLike = word === word.toUpperCase() || (i === 0 && /^\p{Lu}/u.test(word));
+    if (brandLike && word.length >= 2) {
       // But filter out gender/category words
       const normalized = normalizeBrand(word);
       if (normalized) {

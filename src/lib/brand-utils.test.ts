@@ -17,6 +17,14 @@ describe("extractBrandFromName", () => {
     expect(extractBrandFromName("HML Patike Court")).toBe("HUMMEL");
   });
 
+  it("extracts the leading brand from title-case names", () => {
+    expect(extractBrandFromName("Puma Carina 2.0 Mid ženske patike u beloj boji")).toBe("PUMA");
+    expect(extractBrandFromName("Adidas Z.N.E. muški donji deo trenerke")).toBe("ADIDAS");
+    expect(extractBrandFromName("Lyle & Scott Contrast Pocket muška majica")).toBe("LYLE & SCOTT");
+    expect(extractBrandFromName("New Balance 574 ženske patike")).toBe("NEW BALANCE");
+    expect(extractBrandFromName("Muške patike u crnoj boji")).toBeNull();
+  });
+
   it("does not treat gender/category words as a brand", () => {
     expect(extractBrandFromName("MUŠKA MAJICA Basic")).toBeNull();
   });
