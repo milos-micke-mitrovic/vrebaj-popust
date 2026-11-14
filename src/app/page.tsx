@@ -18,9 +18,9 @@ import { safeJsonLd } from "@/lib/json-ld";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "VrebajPopust | Najveći sportski popusti preko 50% u Srbiji",
+  title: "Popusti preko 50% na patike i sportsku opremu | VrebajPopust",
   description:
-    "Pronađi najveće popuste i akcije preko 50% na sportsku opremu, patike i odeću. Pratimo DjakSport, Sport Vision, N Sport, Buzz, Office Shoes i Tref Sport. Ažurirano svakodnevno.",
+    "Najveći popusti i akcije preko 50% na patike, sportsku odeću i opremu na jednom mestu. Pratimo Djak Sport, Sport Vision, Intersport, N Sport, Buzz i Tref Sport. Ažurirano svakog dana.",
   keywords: [
     "popusti",
     "akcije",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     "online kupovina",
   ],
   openGraph: {
-    title: "VrebajPopust | Najveći sportski popusti preko 50% u Srbiji",
+    title: "Popusti preko 50% na patike i sportsku opremu | VrebajPopust",
     description:
       "Pronađi najveće popuste i akcije preko 50% na sportsku opremu, patike i odeću u Srbiji.",
     type: "website",
