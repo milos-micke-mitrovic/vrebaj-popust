@@ -65,7 +65,6 @@ const MIN_PRODUCTS_THRESHOLD: Record<Store, number> = {
   nsport: 5,
   sportvision: 10,
   buzz: 10,
-  officeshoes: 10,
   intersport: 10,
   trefsport: 5,
 };

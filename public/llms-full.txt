@@ -2,16 +2,14 @@
 
 > VrebajPopust (https://www.vrebajpopust.rs) je besplatan sajt koji svakodnevno pretrazuje najvece sportske prodavnice u Srbiji i prikazuje samo proizvode sa popustom preko 50%.
 
-## Prodavnice koje pratimo (8 prodavnica)
+## Prodavnice koje pratimo (6 prodavnica)
 
 1. **Djak Sport** - djaksport.com - Jedna od najvecih sportskih prodavnica u Srbiji
-2. **Planeta Sport** - planetasport.rs - Velika sportska maloprodajna mreza
-3. **Sport Vision** - sportvision.rs - Regionalni lider u sportskoj maloprodaji
-4. **N Sport** - n-sport.net - Online sportska prodavnica
-5. **Buzz Sneakers** - buzzsneakers.rs - Specijalizovana prodavnica patika
-6. **Office Shoes** - officeshoes.rs - Prodavnica obuce
-7. **Intersport** - intersport.rs - Medjunarodna sportska maloprodaja
-8. **Tref Sport** - trefsport.rs - Sportska prodavnica sa fokusom na opremu
+2. **Sport Vision** - sportvision.rs - Regionalni lider u sportskoj maloprodaji
+3. **N Sport** - n-sport.net - Online sportska prodavnica
+4. **Buzz Sneakers** - buzzsneakers.rs - Specijalizovana prodavnica patika
+5. **Intersport** - intersport.rs - Medjunarodna sportska maloprodaja
+6. **Tref Sport** - trefsport.rs - Sportska prodavnica sa fokusom na opremu
 
 ## Kompletna lista brendova
 
@@ -123,11 +121,9 @@ Moze se kombinovati: /ponude/{brend}-{kategorija}, /ponude/{pol}-{brend}, itd.
 
 #### Po prodavnici
 - /ponude/djak-sport - Djak Sport ponude
-- /ponude/planeta-sport - Planeta Sport ponude
 - /ponude/sport-vision - Sport Vision ponude
 - /ponude/n-sport - N Sport ponude
 - /ponude/buzz - Buzz ponude
-- /ponude/office-shoes - Office Shoes ponude
 - /ponude/intersport - Intersport ponude
 - /ponude/tref-sport - Tref Sport ponude
 
@@ -170,7 +166,7 @@ Korisnici mogu filtrirati po:
 - **Velicina** - Obuca (28-46), Odeca (XS-3XL)
 - **Cena** - Od/do u RSD
 - **Popust** - 50%+, 60%+, 70%+, 80%+
-- **Prodavnica** - 8 prodavnica
+- **Prodavnica** - 6 prodavnica
 
 ## Cesto postavljana pitanja
 
@@ -178,7 +174,7 @@ Korisnici mogu filtrirati po:
 VrebajPopust je besplatan sajt koji prati cene u najvecim sportskim prodavnicama u Srbiji i prikazuje samo proizvode sa popustom preko 50%. Pomaze kupcima da pronadju najvece ponude bez pretrage vise sajtova.
 
 ### Gde mogu da nadjem najvece popuste na patike u Srbiji?
-Na VrebajPopust.rs mozete pronaci patike sa popustom preko 50% iz 8 sportskih prodavnica: Djak Sport, Planeta Sport, Sport Vision, N Sport, Buzz Sneakers, Office Shoes, Intersport i Tref Sport.
+Na VrebajPopust.rs mozete pronaci patike sa popustom preko 50% iz 6 sportskih prodavnica: Djak Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport i Tref Sport.
 
 ### Koliko cesto se azuriraju ponude?
 Ponude se azuriraju svakodnevno. Automatski skeneri pretrazuju prodavnice svakih 24 sata.
@@ -187,7 +183,7 @@ Ponude se azuriraju svakodnevno. Automatski skeneri pretrazuju prodavnice svakih
 Pratimo preko 80 sportskih brendova ukljucujuci Nike, Adidas, Puma, New Balance, Reebok, Converse, Vans, ASICS, Under Armour, Fila, Champion, The North Face, Skechers, Jordan, Columbia, Hoka, Timberland, Lacoste, Tommy Hilfiger, Calvin Klein i mnoge druge.
 
 ### Koje prodavnice pratite?
-8 najvecih sportskih prodavnica u Srbiji: Djak Sport, Planeta Sport, Sport Vision, N Sport, Buzz Sneakers, Office Shoes, Intersport i Tref Sport.
+6 najvecih sportskih prodavnica u Srbiji: Djak Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport i Tref Sport.
 
 ### Da li je kupovina sigurna?
 VrebajPopust samo prikazuje ponude. Kupovina se vrsi direktno na sajtu prodavnice. Sve prodavnice su proverene i pouzdane kompanije sa dugogodisnjim iskustvom na srpskom trzistu.

@@ -33,7 +33,6 @@ const CATEGORY_SLUGS: Record<string, Category> = {
 const MULTI_WORD_STORES: Record<string, Store> = {
   "djak-sport": "djaksport",
   "sport-vision": "sportvision",
-  "office-shoes": "officeshoes",
   "n-sport": "nsport",
   "tref-sport": "trefsport",
 };
@@ -87,7 +86,6 @@ const STORE_DISPLAY: Record<Store, string> = {
   sportvision: "Sport Vision",
   nsport: "N Sport",
   buzz: "Buzz",
-  officeshoes: "Office Shoes",
   intersport: "Intersport",
   trefsport: "Tref Sport",
 };
@@ -261,7 +259,7 @@ export function generateSeoIntro(parsed: ParsedFilter, count: number): string {
     count > 0
       ? `Trenutno izdvajamo ${count} ${count === 1 ? "proizvod" : "proizvoda"} na sniženju preko 50%.`
       : "Pratimo sniženja preko 50% i dodajemo nove ponude svakog dana.";
-  return `${subject} na popustu — sve na jednom mestu. ${countText} Cene poredimo iz vodećih sportskih prodavnica u Srbiji (Djak Sport, Sport Vision, N Sport, Buzz, Office Shoes, Intersport i Tref Sport) kako biste lako pronašli najveće popuste. Ponude se ažuriraju svakodnevno.`;
+  return `${subject} na popustu — sve na jednom mestu. ${countText} Cene poredimo iz vodećih sportskih prodavnica u Srbiji (Djak Sport, Sport Vision, N Sport, Buzz, Intersport i Tref Sport) kako biste lako pronašli najveće popuste. Ponude se ažuriraju svakodnevno.`;
 }
 
 /**

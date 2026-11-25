@@ -70,7 +70,6 @@ Some stores block DigitalOcean IPs:
 |-------|-----------|----------------|
 | Planeta | Works | TBD |
 | Buzz | Works | TBD |
-| OfficeShoes | Works | TBD |
 | DjakSport | Partial (2 pages) | TBD |
 | N-Sport | Blocked | TBD |
 | SportVision | Blocked | TBD |

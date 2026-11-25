@@ -81,11 +81,6 @@ export const STORE_INFO: Record<
     logo: "/logos/buzz.png",
     url: "https://www.buzzsneakers.rs",
   },
-  officeshoes: {
-    name: "Office Shoes",
-    logo: "/logos/officeshoes.png",
-    url: "https://www.officeshoes.rs",
-  },
   intersport: {
     name: "Intersport",
     logo: "/logos/intersport.jpg",

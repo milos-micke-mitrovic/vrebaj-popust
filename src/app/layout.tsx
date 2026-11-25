@@ -146,7 +146,6 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://www.djaksport.com" />
         <link rel="preconnect" href="https://www.sportvision.rs" />
         <link rel="preconnect" href="https://www.buzzsneakers.rs" />
-        <link rel="preconnect" href="https://www.officeshoes.rs" />
         <link rel="preconnect" href="https://www.n-sport.net" />
         <link rel="dns-prefetch" href="https://www.djaksport.com" />
         <link rel="dns-prefetch" href="https://www.sportvision.rs" />
@@ -156,7 +155,7 @@ export default async function RootLayout({
         <meta name="revisit-after" content="1 day" />
         {/* AI Search Optimization */}
         <meta name="ai-content-declaration" content="This website aggregates sports discounts from Serbian retailers. Content is factual and updated daily." />
-        <meta name="ai-summary" content="VrebajPopust - Serbian sports discount aggregator. Find Nike, Adidas, Puma and more with 50%+ discounts from Djak Sport, Sport Vision, N Sport, Buzz, Office Shoes." />
+        <meta name="ai-summary" content="VrebajPopust - Serbian sports discount aggregator. Find Nike, Adidas, Puma and more with 50%+ discounts from Djak Sport, Sport Vision, N Sport, Buzz, Intersport, Tref Sport." />
         <link rel="author" href="https://www.vrebajpopust.rs/o-nama" />
         <script
           type="application/ld+json"

@@ -8,8 +8,6 @@ const ALLOWED_DOMAINS = [
   "sportvision.rs",
   "www.buzzsneakers.rs",
   "buzzsneakers.rs",
-  "www.officeshoes.rs",
-  "officeshoes.rs",
   "www.n-sport.net",
   "n-sport.net",
   // CDN domains commonly used by these stores

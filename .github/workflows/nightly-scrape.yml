@@ -32,23 +32,6 @@ jobs:
         run: pnpm tsx src/scraper/stores/buzz.ts
         timeout-minutes: 30
 
-  scrape-officeshoes:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '20'
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 9
-      - run: pnpm install
-      - run: pnpm prisma generate
-      - run: npx puppeteer browsers install chrome
-      - name: Run Office Shoes scraper
-        run: pnpm tsx src/scraper/stores/officeshoes.ts
-        timeout-minutes: 30
-
   scrape-djaksport:
     runs-on: ubuntu-latest
     steps:
@@ -155,25 +138,6 @@ jobs:
         run: pnpm tsx src/scraper/stores/buzz-details.ts
         timeout-minutes: 180
 
-  scrape-officeshoes-details:
-    runs-on: ubuntu-latest
-    needs: scrape-officeshoes
-    if: always()
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '20'
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 9
-      - run: pnpm install
-      - run: pnpm prisma generate
-      - run: npx puppeteer browsers install chrome
-      - name: Run OfficeShoes Details
-        run: pnpm tsx src/scraper/stores/officeshoes-details.ts
-        timeout-minutes: 180
-
   scrape-nsport-details:
     runs-on: ubuntu-latest
     needs: scrape-nsport
@@ -274,7 +238,6 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       - scrape-buzz
-      - scrape-officeshoes
       - scrape-djaksport
       - scrape-nsport
       - scrape-sportvision
@@ -298,7 +261,6 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       - scrape-buzz
-      - scrape-officeshoes
       - scrape-djaksport
       - scrape-nsport
       - scrape-sportvision

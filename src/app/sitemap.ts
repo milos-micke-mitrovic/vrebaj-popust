@@ -67,7 +67,6 @@ const FILTER_PAGES = [
   "sport-vision",
   "n-sport",
   "buzz",
-  "office-shoes",
   "intersport",
   "tref-sport",
   // Combined filters (brand + gender, brand + category, category + gender)

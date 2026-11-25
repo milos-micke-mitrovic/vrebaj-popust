@@ -408,49 +408,6 @@ async function extractBuzzDetails(page: Page, dealName: string = ""): Promise<Pr
   };
 }
 
-async function extractOfficeShoesDetails(page: Page): Promise<ProductDetails> {
-  // Wait for size selector to load - officeshoes uses ul.sizes
-  await page.waitForSelector("ul.sizes li", { timeout: 8000 }).catch(() => {});
-
-  const rawData = await page.evaluate(() => {
-    const sizes: string[] = [];
-
-    // Office Shoes uses ul.sizes li with data-product-size attribute containing actual size
-    const sizeElements = document.querySelectorAll("ul.sizes li[data-product-size]");
-    sizeElements.forEach((el) => {
-      const size = el.getAttribute("data-product-size");
-      if (size && !sizes.includes(size)) {
-        sizes.push(size);
-      }
-    });
-
-    // Get brand description from "O brendu" section
-    let description: string | null = null;
-    const descEl = document.querySelector(".content-about .brandinfo-text p");
-    if (descEl) {
-      description = descEl.textContent?.trim() || null;
-    }
-
-    // Get main product image from aniimated-thumbnials or CDN
-    let detailImageUrl: string | null = null;
-    const imgEl = document.querySelector(
-      ".aniimated-thumbnials img, img[src*='cdn.officeshoes'], img[src*='big/'], .gallery img"
-    );
-    if (imgEl) {
-      const src = (imgEl as HTMLImageElement).src;
-      // Only use product images, not logos
-      if (src && !src.includes("brandlogo")) {
-        detailImageUrl = src;
-      }
-    }
-
-    return { sizes, description, detailImageUrl };
-  });
-
-  return { ...rawData, categories: [], gender: null };
-}
-
-// Generic fallback extraction
 async function extractGenericDetails(page: Page): Promise<ProductDetails> {
   const rawData = await page.evaluate(() => {
     const sizes: string[] = [];
@@ -524,8 +481,6 @@ async function extractDetails(page: Page, store: Store, dealName: string = ""): 
       return extractNSportDetails(page, dealName);
     case "buzz":
       return extractBuzzDetails(page, dealName);
-    case "officeshoes":
-      return extractOfficeShoesDetails(page);
     default:
       return extractGenericDetails(page);
   }
@@ -639,7 +594,7 @@ async function scrapeAllDetails(force = false): Promise<void> {
   console.log("Starting detail scraper...");
   console.log(`Data directory: ${DATA_DIR}`);
 
-  const stores: Store[] = ["djaksport", "sportvision", "nsport", "buzz", "officeshoes"];
+  const stores: Store[] = ["djaksport", "sportvision", "nsport", "buzz"];
 
   for (const store of stores) {
     try {
@@ -662,7 +617,7 @@ if (forceRescrape) {
 }
 
 async function runScraper() {
-  if (storeArg && ["djaksport", "sportvision", "nsport", "buzz", "officeshoes"].includes(storeArg)) {
+  if (storeArg && ["djaksport", "sportvision", "nsport", "buzz"].includes(storeArg)) {
     await scrapeStoreDetails(storeArg, forceRescrape);
   } else {
     await scrapeAllDetails(forceRescrape);

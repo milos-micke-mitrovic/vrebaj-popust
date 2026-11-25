@@ -32,7 +32,6 @@ const STORE_NAMES: Record<string, string> = {
   sportvision: "Sport Vision",
   nsport: "N Sport",
   buzz: "Buzz",
-  officeshoes: "Office Shoes",
   intersport: "Intersport",
   trefsport: "Tref Sport",
 };

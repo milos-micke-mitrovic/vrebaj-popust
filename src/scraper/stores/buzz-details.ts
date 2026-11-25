@@ -10,7 +10,7 @@ const STORE = "buzz" as const;
 
 // Resumable time budget: stop before the workflow step times out; the next run picks up
 // the rest (getDealsForDetailScraping only returns deals still missing details). Mirrors
-// the djaksport/officeshoes details scrapers.
+// the djaksport details scraper.
 const MAX_RUNTIME_MS = 40 * 60 * 1000;
 
 function sleep(ms: number): Promise<void> {
@@ -90,7 +90,7 @@ async function scrapeBuzzDetails(): Promise<void> {
       try {
         // domcontentloaded, not networkidle2: Buzz's sizes are in the server-rendered
         // HTML (data-productsize-name attributes), so waiting for the network to go idle
-        // just burned 15-30s/product. Matches the djaksport/officeshoes details scrapers.
+        // just burned 15-30s/product. Matches the djaksport details scraper.
         await page.goto(deal.url, {
           waitUntil: "domcontentloaded",
           timeout: 30000,

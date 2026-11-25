@@ -11,7 +11,6 @@ const STORE_SLUGS: Record<Store, string> = {
   sportvision: "sport-vision",
   nsport: "n-sport",
   buzz: "buzz",
-  officeshoes: "office-shoes",
   intersport: "intersport",
   trefsport: "tref-sport",
 };
@@ -27,7 +26,7 @@ export function StoresCarousel({ stores }: StoresCarouselProps) {
         {/* Section Header */}
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
-            Pratimo 8 prodavnica
+            Pratimo 6 prodavnica
           </h2>
           <p className="mt-3 text-gray-600 dark:text-gray-400">
             Svakodnevno proveravamo cene u najvećim sportskim prodavnicama u Srbiji

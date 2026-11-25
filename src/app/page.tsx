@@ -103,7 +103,7 @@ export default async function Home() {
         name: "Koje prodavnice pratite?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Pratimo 7 najvećih sportskih prodavnica: Djak Sport, Sport Vision, N Sport, Buzz Sneakers, Office Shoes, Intersport i Tref Sport. Svi proizvodi se ažuriraju svakodnevno.",
+          text: "Pratimo 6 najvećih sportskih prodavnica: Djak Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport i Tref Sport. Svi proizvodi se ažuriraju svakodnevno.",
         },
       },
       {

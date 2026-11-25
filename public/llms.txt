@@ -6,15 +6,13 @@
 
 ## O sajtu
 
-VrebajPopust automatski skenira 8 najvecih sportskih prodavnica u Srbiji:
+VrebajPopust automatski skenira 6 najvecih sportskih prodavnica u Srbiji:
 1. Djak Sport (djaksport.com)
-2. Planeta Sport (planetasport.rs)
-3. Sport Vision (sportvision.rs)
-4. N Sport (n-sport.net)
-5. Buzz Sneakers (buzzsneakers.rs)
-6. Office Shoes (officeshoes.rs)
-7. Intersport (intersport.rs)
-8. Tref Sport (trefsport.rs)
+2. Sport Vision (sportvision.rs)
+3. N Sport (n-sport.net)
+4. Buzz Sneakers (buzzsneakers.rs)
+5. Intersport (intersport.rs)
+6. Tref Sport (trefsport.rs)
 
 Prikazujemo samo proizvode sa popustom **preko 50%** - prave ustede za kupce.
 
@@ -59,13 +57,12 @@ Nike, Adidas, Puma, New Balance, Under Armour, Reebok, Converse, Fila, Champion,
 - https://www.vrebajpopust.rs/ponude/nike-patike - Nike patike na popustu
 - https://www.vrebajpopust.rs/ponude/adidas-patike - Adidas patike na popustu
 - https://www.vrebajpopust.rs/ponude/djak-sport - Djak Sport ponude
-- https://www.vrebajpopust.rs/ponude/planeta-sport - Planeta Sport ponude
 - https://www.vrebajpopust.rs/o-nama - O nama
 
 ## Cesto postavljana pitanja
 
 ### Gde mogu da nadjem najvece popuste na patike u Srbiji?
-Na VrebajPopust.rs mozete pronaci patike sa popustom preko 50% iz svih velikih sportskih prodavnica u Srbiji. Pratimo Djak Sport, Planeta Sport, Sport Vision, N Sport, Buzz Sneakers, Office Shoes, Intersport i Tref Sport.
+Na VrebajPopust.rs mozete pronaci patike sa popustom preko 50% iz svih velikih sportskih prodavnica u Srbiji. Pratimo Djak Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport i Tref Sport.
 
 ### Koliko cesto se azuriraju ponude?
 Ponude se azuriraju svakodnevno. Nasi skeneri automatski pretrazuju prodavnice svakih 24 sata.
@@ -74,7 +71,7 @@ Ponude se azuriraju svakodnevno. Nasi skeneri automatski pretrazuju prodavnice s
 Pratimo preko 80 sportskih brendova ukljucujuci: Nike, Adidas, Puma, New Balance, Reebok, Converse, Vans, ASICS, Under Armour, Fila, Champion, The North Face, Skechers, Jordan, Columbia, Hoka, Timberland, Lacoste, Tommy Hilfiger, Calvin Klein i mnoge druge.
 
 ### Koje prodavnice pratite?
-Pratimo 8 najvecih sportskih prodavnica u Srbiji: Djak Sport, Planeta Sport, Sport Vision, N Sport, Buzz Sneakers, Office Shoes, Intersport i Tref Sport.
+Pratimo 6 najvecih sportskih prodavnica u Srbiji: Djak Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport i Tref Sport.
 
 ### Da li je kupovina sigurna?
 VrebajPopust samo prikazuje ponude. Kupovina se vrsi direktno na sajtu prodavnice koje su proverene i pouzdane kompanije sa dugogodisnjim iskustvom na srpskom trzistu.
@@ -90,7 +87,7 @@ Kliknite na ikonu srca na bilo kom proizvodu da ga dodate u omiljene. Vase omilj
 
 ## Statistike
 
-- 8 prodavnica
+- 6 prodavnica
 - Preko 80 brendova
 - Prosecni popust oko 60%
 - Azuriranje svakih 24 sata

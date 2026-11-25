@@ -141,23 +141,6 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "www.buzzsneakers.rs",
       },
-      {
-        protocol: "https",
-        hostname: "*.officeshoes.rs",
-      },
-      {
-        protocol: "https",
-        hostname: "www.officeshoes.rs",
-      },
-      // OfficeShoes actually serves product images from cdn.officeshoes.ws.
-      {
-        protocol: "https",
-        hostname: "cdn.officeshoes.ws",
-      },
-      {
-        protocol: "https",
-        hostname: "*.officeshoes.ws",
-      },
       // Bare planetasport.rs apex — `*.planetasport.rs` does not match a host
       // with no subdomain, which is the host Planeta stores on its deals.
       {

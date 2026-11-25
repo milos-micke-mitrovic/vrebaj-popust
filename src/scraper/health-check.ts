@@ -27,7 +27,6 @@ const ALL_STORES: Store[] = [
   "sportvision",
   "nsport",
   "buzz",
-  "officeshoes",
   "intersport",
   "trefsport",
 ];
@@ -38,12 +37,9 @@ const ONLY = onlyIdx > -1 ? (process.argv[onlyIdx + 1] as Store) : null;
 const STORES: Store[] = ONLY ? [ONLY] : ALL_STORES;
 
 // Stores with their own scheduled retry workflow that runs `health-check --only <store>`
-// afterwards. Their nightly failures don't fail the nightly job — officeshoes regularly
-// blocks the GHA IP at nightly time and the retry hours later usually gets through, so
-// failing here only sent false alarms. The retry's own check alerts if it fails too.
-const RETRIED_LATER: Partial<Record<Store, string>> = {
-  officeshoes: "scrape-officeshoes.yml",
-};
+// afterwards. Their nightly failures don't fail the nightly job (the retry's own check
+// alerts if it fails too). (none currently — officeshoes used this before being dropped.)
+const RETRIED_LATER: Partial<Record<Store, string>> = {};
 const isDeferred = (store: Store): boolean => !ONLY && !!RETRIED_LATER[store];
 
 // Any scraper producing fewer than this is considered broken.
@@ -58,18 +54,9 @@ const BLOCK_GRACE_HOURS = 72;
 // out — stops the nightly failure email from repeating while we watch, without going
 // blind. The store still appears in the report (marked SNOOZED); it just doesn't fail the
 // job. The mute AUTO-LIFTS after `until`, so a forgotten snooze can't hide a real outage.
-// e.g. planeta was snoozed here Sept 2026 during its CF block before being dropped
-// entirely 2026-10.
-const SNOOZED: Partial<Record<Store, { until: string; reason: string }>> = {
-  officeshoes: {
-    until: "2026-11-25",
-    reason:
-      "Cloudflare 403s every officeshoes.rs page from GHA IPs since 2026-10-23 (fetch and " +
-      "stealth puppeteer alike); its sale is only -10..20% so nothing qualifies anyway. " +
-      "Daily runs continue and resume on their own if the block lifts; if still blocked " +
-      "when this expires, drop the store like planeta.",
-  },
-};
+// (none currently) — e.g. planeta (Sept 2026) and officeshoes (Oct–Nov 2026) were snoozed
+// here during persistent Cloudflare blocks before being dropped entirely.
+const SNOOZED: Partial<Record<Store, { until: string; reason: string }>> = {};
 const isSnoozed = (store: Store): boolean => {
   const s = SNOOZED[store];
   return !!s && new Date() < new Date(s.until);

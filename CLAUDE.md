@@ -1,7 +1,7 @@
 # Project Rules for Claude
 
 **VrebajPopust** (vrebajpopust.rs) is a Serbian sports-deals aggregator: nightly scrapers pull
-products from 8 retailers, keep those discounted **50%+**, and serve them through a Next.js
+products from 6 retailers, keep those discounted **50%+**, and serve them through a Next.js
 storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **Prisma + PostgreSQL**,
 **Puppeteer** scrapers, self-hosted on a **DigitalOcean VPS**.
 
@@ -25,7 +25,7 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
   only web-app changes need a deploy.
 
 ## Scrapers — the main source of breakage
-- 8 store scrapers in `src/scraper/stores/*.ts` (+ `*-details.ts`). They break when a retailer
+- 6 store scrapers (planeta and officeshoes were dropped in 2026 over permanent Cloudflare blocks) in `src/scraper/stores/*.ts` (+ `*-details.ts`). They break when a retailer
   changes markup or **rotates their sale-listing URL** (djaksport did this repeatedly).
 - `src/scraper/health-check.ts` runs nightly and emails when a store drops below threshold.
 - **When a store scrapes ~0 deals:** the sale URL almost certainly rotated. Find the current

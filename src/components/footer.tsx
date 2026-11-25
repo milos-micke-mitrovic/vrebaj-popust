@@ -7,7 +7,6 @@ const STORES = [
   { name: "Sport Vision", logo: "/logos/sportvision.png", slug: "sport-vision" },
   { name: "N Sport", logo: "/logos/nsport.jpg", slug: "n-sport" },
   { name: "Buzz", logo: "/logos/buzz.png", slug: "buzz" },
-  { name: "Office Shoes", logo: "/logos/officeshoes.png", slug: "office-shoes" },
   { name: "Intersport", logo: "/logos/intersport.jpg", slug: "intersport" },
   { name: "Tref Sport", logo: "/logos/trefsport.png", slug: "tref-sport" },
 ];
@@ -28,7 +27,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-              Pronađi najveće sportske popuste preko 50% u Srbiji. Pratimo cene u 7 prodavnica i ažuriramo ponude svakodnevno.
+              Pronađi najveće sportske popuste preko 50% u Srbiji. Pratimo cene u 6 prodavnica i ažuriramo ponude svakodnevno.
             </p>
             <div className="mt-4">
               <TelegramFooterLink />

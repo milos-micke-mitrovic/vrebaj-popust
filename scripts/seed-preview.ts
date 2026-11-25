@@ -18,7 +18,7 @@ const INGEST = `${BASE}/api/ingest`;
 
 const STORES: Store[] = [
   "djaksport", "nsport", "buzz",
-  "officeshoes", "intersport", "sportvision", "trefsport",
+  "intersport", "sportvision", "trefsport",
 ];
 const GENDERS: Gender[] = ["muski", "zenski", "deciji", "unisex"];
 // Mixed casing on purpose — the brand filter must match all of these via variants.

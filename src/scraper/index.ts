@@ -2,12 +2,10 @@ import { scrapeDjakSport } from "./stores/djaksport";
 import { scrapeNSport } from "./stores/nsport";
 import { scrapeSportVision } from "./stores/sportvision";
 import { scrapeBuzz } from "./stores/buzz";
-import { scrapeOfficeShoes } from "./stores/officeshoes";
 import { scrapeIntersport } from "./stores/intersport";
 import { scrapeNSportDetails } from "./stores/nsport-details";
 import { scrapeSportVisionDetails } from "./stores/sportvision-details";
 import { scrapeBuzzDetails } from "./stores/buzz-details";
-import { scrapeOfficeShoeDetails } from "./stores/officeshoes-details";
 import { scrapeTrefSport } from "./stores/trefsport";
 import { scrapeTrefSportDetails } from "./stores/trefsport-details";
 
@@ -47,7 +45,6 @@ async function runAllScrapers(): Promise<void> {
     { name: "N-Sport", fn: scrapeNSport },
     { name: "SportVision", fn: scrapeSportVision },
     { name: "Buzz Sneakers", fn: scrapeBuzz },
-    { name: "Office Shoes", fn: scrapeOfficeShoes },
     { name: "Intersport", fn: scrapeIntersport },
     { name: "Tref Sport", fn: scrapeTrefSport },
     { name: "DjakSport", fn: scrapeDjakSport },
@@ -62,7 +59,6 @@ async function runAllScrapers(): Promise<void> {
     { name: "N-Sport Details", fn: scrapeNSportDetails },
     { name: "SportVision Details", fn: scrapeSportVisionDetails },
     { name: "Buzz Details", fn: scrapeBuzzDetails },
-    { name: "OfficeShoes Details", fn: scrapeOfficeShoeDetails },
     { name: "Tref Sport Details", fn: scrapeTrefSportDetails },
   ];
 

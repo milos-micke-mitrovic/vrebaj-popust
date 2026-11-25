@@ -21,7 +21,6 @@ const STORE_INFO: Record<Store, { name: string; logo: string; url: string }> = {
   sportvision: { name: "Sport Vision", logo: "/logos/sportvision.png", url: "https://www.sportvision.rs" },
   nsport: { name: "N Sport", logo: "/logos/nsport.jpg", url: "https://www.n-sport.net" },
   buzz: { name: "Buzz", logo: "/logos/buzz.png", url: "https://www.buzzsneakers.rs" },
-  officeshoes: { name: "Office Shoes", logo: "/logos/officeshoes.png", url: "https://www.officeshoes.rs" },
   intersport: { name: "Intersport", logo: "/logos/intersport.jpg", url: "https://www.intersport.rs" },
   trefsport: { name: "Tref Sport", logo: "/logos/trefsport.png", url: "https://trefsport.com" },
 };
