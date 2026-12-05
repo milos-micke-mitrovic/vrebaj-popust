@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useWishlistContext } from "@/context/wishlist-context";
 import { useTheme } from "@/context/theme-context";
-import { DealAlertsBell } from "@/components/deal-alerts";
+import { DealAlertsBell, DealAlertsHost } from "@/components/deal-alerts";
 
 export function Header() {
   const pathname = usePathname();
@@ -143,6 +143,8 @@ export function Header() {
         </div>
 
       </div>
+
+      <DealAlertsHost />
 
       {/* Mobile menu overlay */}
       {mobileMenuOpen && (

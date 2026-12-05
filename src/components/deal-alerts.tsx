@@ -51,10 +51,36 @@ function BellIcon({ className }: { className?: string }) {
   );
 }
 
-/** Header bell; also hosts the dialog so it's mounted once per page. */
+const CHANGE_EVENT = "deal-alerts-changed";
+
+/** Header bell (rendered twice: desktop + mobile nav). Opens the single host dialog. */
 export function DealAlertsBell({ size = "w-5 h-5" }: { size?: string }) {
   const support = useSupport();
   const [active, setActive] = useState(() => typeof window !== "undefined" && !!loadSaved());
+
+  useEffect(() => {
+    const onChange = () => setActive(!!loadSaved());
+    window.addEventListener(CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(CHANGE_EVENT, onChange);
+  }, []);
+
+  if (support === "no") return null;
+  return (
+    <button
+      onClick={openDealAlerts}
+      className="relative p-2 rounded-lg transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white cursor-pointer"
+      title="Obaveštenja o popustima"
+      aria-label="Obaveštenja o popustima"
+    >
+      <BellIcon className={size} />
+      {active && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500" />}
+    </button>
+  );
+}
+
+/** Mount once per page (in the header): owns the dialog that bells and banners open. */
+export function DealAlertsHost() {
+  const support = useSupport();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -63,21 +89,11 @@ export function DealAlertsBell({ size = "w-5 h-5" }: { size?: string }) {
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, []);
 
-  if (support === "no") return null;
-  return (
-    <>
-      <button
-        onClick={() => setOpen(true)}
-        className="relative p-2 rounded-lg transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white cursor-pointer"
-        title="Obaveštenja o popustima"
-        aria-label="Obaveštenja o popustima"
-      >
-        <BellIcon className={size} />
-        {active && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500" />}
-      </button>
-      {/* Portal: the sticky header is its own stacking context, so the cookie banner would cover the dialog. */}
-      {open && createPortal(<DealAlertsDialog support={support} onClose={() => setOpen(false)} onChange={setActive} />, document.body)}
-    </>
+  if (!open || support === "no") return null;
+  // Portal: the sticky header is its own stacking context, so the cookie banner would cover the dialog.
+  return createPortal(
+    <DealAlertsDialog support={support} onClose={() => setOpen(false)} onChange={() => window.dispatchEvent(new Event(CHANGE_EVENT))} />,
+    document.body,
   );
 }
 
@@ -100,7 +116,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-function DealAlertsDialog({ support, onClose, onChange }: { support: Support; onClose: () => void; onChange: (active: boolean) => void }) {
+function DealAlertsDialog({ support, onClose, onChange }: { support: Support; onClose: () => void; onChange: () => void }) {
   const [saved, setSaved] = useState<PushPrefs | null>(loadSaved);
   const [prefs, setPrefs] = useState<PushPrefs>(() => loadSaved() ?? EMPTY);
   const [status, setStatus] = useState<"idle" | "saving" | "done" | "error" | "denied">("idle");
@@ -143,7 +159,7 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
       setSaved(clean);
-      onChange(true);
+      onChange();
       setStatus("done");
     } catch (err) {
       console.error("deal alerts subscribe failed:", err);
@@ -168,7 +184,7 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
     }
     localStorage.removeItem(STORAGE_KEY);
     setSaved(null);
-    onChange(false);
+    onChange();
     onClose();
   }
 
