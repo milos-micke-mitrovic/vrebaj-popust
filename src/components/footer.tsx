@@ -13,7 +13,7 @@ const STORES = [
 
 export function Footer() {
   return (
-    <footer className="border-t bg-white dark:bg-gray-900 dark:border-gray-800">
+    <footer className="border-t border-gray-200/70 bg-white dark:border-gray-800 dark:bg-gray-950">
       <div className="mx-auto max-w-7xl px-4 py-10">
         {/* Main footer content */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

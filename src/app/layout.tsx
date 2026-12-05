@@ -137,11 +137,6 @@ export default async function RootLayout({
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        {/* Preload the hero image (the LCP element) — images are `unoptimized` on
-            Workers, so the hero loads the direct /images/hero.webp URL, not the old
-            /_next/image optimizer URL. The preload must match the used URL or it's a
-            wasted download that doesn't help LCP. */}
-        <link rel="preload" as="image" href="/images/hero.webp" fetchPriority="high" />
         {/* Preconnect to image domains for faster loading */}
         <link rel="preconnect" href="https://www.djaksport.com" />
         <link rel="preconnect" href="https://www.sportvision.rs" />

@@ -36,52 +36,36 @@ export function CookieConsentBanner() {
 
   if (consentStatus !== "pending" || !isVisible) return null;
 
+  // Compact corner card (not a full-width bar) so it doesn't cover the deals.
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-50 p-4 transition-all duration-300 ${
-        isClosing ? "translate-y-full opacity-0" : "translate-y-0 opacity-100"
+      className={`fixed inset-x-3 bottom-3 z-50 transition-all duration-300 sm:inset-x-auto sm:left-4 sm:bottom-4 sm:max-w-sm ${
+        isClosing ? "translate-y-4 opacity-0" : "translate-y-0 opacity-100"
       }`}
     >
-      <div className="mx-auto max-w-4xl">
-        <div className="rounded-xl bg-white dark:bg-gray-800 shadow-2xl border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            {/* Icon and text */}
-            <div className="flex items-start gap-3 flex-1">
-              <div className="flex-shrink-0 p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
-                <Cookie className="w-5 h-5 text-red-500" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">
-                  Koristimo kolačiće
-                </h3>
-                <p className="mt-1 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-                  Koristimo kolačiće za analitiku kako bismo razumeli kako koristite sajt i poboljšali vaše iskustvo.{" "}
-                  <Link
-                    href="/privatnost"
-                    className="text-red-500 hover:text-red-600 underline"
-                  >
-                    Saznaj više
-                  </Link>
-                </p>
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <button
-                onClick={handleReject}
-                className="flex-1 sm:flex-initial px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors cursor-pointer"
-              >
-                Odbij
-              </button>
-              <button
-                onClick={handleAccept}
-                className="flex-1 sm:flex-initial px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors cursor-pointer"
-              >
-                Prihvati
-              </button>
-            </div>
-          </div>
+      <div className="rounded-2xl border border-gray-200 bg-white/95 p-4 shadow-2xl shadow-gray-900/10 backdrop-blur dark:border-gray-800 dark:bg-gray-900/95">
+        <div className="flex items-start gap-3">
+          <Cookie className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            Koristimo kolačiće za analitiku da bismo poboljšali sajt.{" "}
+            <Link href="/privatnost" className="font-medium text-gray-900 underline underline-offset-2 hover:text-red-600 dark:text-white">
+              Saznaj više
+            </Link>
+          </p>
+        </div>
+        <div className="mt-3 flex gap-2">
+          <button
+            onClick={handleReject}
+            className="flex-1 cursor-pointer rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+          >
+            Odbij
+          </button>
+          <button
+            onClick={handleAccept}
+            className="flex-1 cursor-pointer rounded-full bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+          >
+            Prihvati
+          </button>
         </div>
       </div>
     </div>

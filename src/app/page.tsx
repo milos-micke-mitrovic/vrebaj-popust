@@ -10,7 +10,6 @@ import { TelegramCTA } from "@/components/telegram-cta";
 import { DealAlertsCTA } from "@/components/deal-alerts";
 import { FAQSection } from "@/components/faq-section";
 import { ScrollReveal } from "@/components/scroll-reveal";
-import { WaveText } from "@/components/wave-text";
 import { getAllDealsAsync, STORE_INFO } from "@/lib/deals";
 import { Store } from "@/types/deal";
 import { safeJsonLd } from "@/lib/json-ld";
@@ -47,16 +46,6 @@ function roundToThousand(n: number): number {
   return Math.floor(n / 1000) * 1000;
 }
 
-// Serbian grammar for "ponuda" based on number
-function getPonudaForm(n: number): string {
-  const lastTwo = n % 100;
-  const lastOne = n % 10;
-
-  if (lastTwo >= 11 && lastTwo <= 19) return "ponuda";
-  if (lastOne === 1) return "ponuda";
-  if (lastOne >= 2 && lastOne <= 4) return "ponude";
-  return "ponuda";
-}
 
 export default async function Home() {
   const deals = await getAllDealsAsync();
@@ -195,28 +184,7 @@ export default async function Home() {
         <Header />
 
         <main>
-          {/* Hero Section */}
-          <HeroBanner>
-          <div className="text-center text-white">
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-              Sportski popusti
-              <br />
-              <WaveText text="preko 50%" />
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-200 sm:text-xl">
-              Svakodnevno pretražujemo najveće sportske prodavnice u Srbiji i
-              pronalazimo najveće popuste za tebe. Uštedi vreme i novac.
-            </p>
-            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Link
-                href="/ponude"
-                className="rounded-lg bg-red-600 px-8 py-4 text-lg font-semibold text-white shadow-lg hover:bg-red-700 transition-colors animate-gradient-border"
-              >
-                Pregledaj {totalDeals} {getPonudaForm(totalDeals)}
-              </Link>
-            </div>
-          </div>
-        </HeroBanner>
+          <HeroBanner totalDeals={totalDeals} storeCount={stores.length} topDeals={topDeals} />
 
         {/* Top Deals Carousel */}
         <TopDealsCarousel deals={topDeals} />
@@ -247,21 +215,19 @@ export default async function Home() {
         </ScrollReveal>
 
         {/* CTA */}
-        <section className="bg-gray-900 dark:bg-gray-950 py-16">
+        <section className="px-4 py-14">
           <ScrollReveal>
-            <div className="mx-auto max-w-7xl px-4 text-center">
-              <h2 className="text-2xl font-bold text-white sm:text-3xl">
-                Spreman da uštediš?
-              </h2>
-              <p className="mx-auto mt-4 max-w-xl text-gray-300">
-                Pregledaj sve aktivne ponude i pronađi savršen proizvod po
-                sniženoj ceni.
+            <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-gray-900 px-6 py-14 text-center dark:bg-gray-900 dark:ring-1 dark:ring-white/10">
+              <div aria-hidden className="absolute -top-24 left-1/2 h-64 w-[600px] -translate-x-1/2 rounded-full bg-red-500/25 blur-3xl" />
+              <h2 className="relative text-2xl font-bold tracking-tight text-white sm:text-3xl">Spreman da uštediš?</h2>
+              <p className="relative mx-auto mt-3 max-w-xl text-gray-300">
+                Pregledaj sve aktivne ponude i pronađi savršen proizvod po sniženoj ceni.
               </p>
               <Link
                 href="/ponude"
-                className="mt-8 inline-block rounded-lg bg-red-500 px-8 py-4 text-lg font-semibold text-white hover:bg-red-600 transition-colors animate-gradient-border"
+                className="relative mt-8 inline-block rounded-full bg-white px-8 py-3.5 font-semibold text-gray-900 transition-colors hover:bg-gray-100"
               >
-                Pregledaj ponude
+                Pregledaj ponude →
               </Link>
             </div>
           </ScrollReveal>

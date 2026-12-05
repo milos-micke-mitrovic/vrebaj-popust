@@ -21,15 +21,15 @@ export function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-white dark:bg-gray-900 dark:border-gray-800 shadow-sm">
-      <div className="mx-auto max-w-7xl px-4 py-3">
+    <header className="sticky top-0 z-50 border-b border-gray-200/70 bg-white/80 backdrop-blur-xl backdrop-saturate-150 dark:border-gray-800/80 dark:bg-gray-950/75">
+      <div className="mx-auto max-w-7xl px-4 py-2.5">
         <div className="flex items-center justify-between">
           <Link
             href="/"
             className="group flex items-center gap-1.5"
           >
-            <Image src="/logos/logo.png" alt="" width={64} height={64} className="h-14 w-14 sm:h-16 sm:w-16" priority />
-            <span className="text-xl sm:text-2xl font-bold">
+            <Image src="/logos/logo.png" alt="" width={64} height={64} className="h-11 w-11" priority />
+            <span className="text-xl font-bold tracking-tight">
               <span className="text-gray-900 dark:text-white group-hover:text-red-500 dark:group-hover:text-red-500 transition-colors duration-300">Vrebaj</span>
               <span className="text-red-500 group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-300">Popust</span>
             </span>
@@ -44,9 +44,9 @@ export function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+                  className={`px-3.5 py-2 text-sm font-medium rounded-full transition-colors ${
                     isActive
-                      ? "bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400"
+                      ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
                       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
                   }`}
                 >
@@ -148,7 +148,7 @@ export function Header() {
 
       {/* Mobile menu overlay */}
       {mobileMenuOpen && (
-        <div className="sm:hidden fixed inset-0 top-[81px] z-40">
+        <div className="sm:hidden fixed inset-0 top-[65px] z-40">
           {/* Backdrop */}
           <div
             className="absolute inset-0 bg-black/30 animate-[fadeIn_0.15s_ease-out]"

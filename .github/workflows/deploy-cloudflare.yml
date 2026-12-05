@@ -10,7 +10,8 @@ name: Deploy to Cloudflare
 
 on:
   push:
-    branches: [main]
+    # main deploys; preview/** branches only upload a preview version (live site untouched).
+    branches: [main, "preview/**"]
     paths-ignore:
       - "**.md"
       - ".github/workflows/scrape-*.yml"
@@ -62,7 +63,14 @@ jobs:
       - name: Create empty local SQLite for the build
         run: DATABASE_URL="file:./local.db" pnpm prisma db push --skip-generate
       - name: Build & deploy to Cloudflare
-        run: pnpm cf:deploy
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            pnpm cf:deploy
+          else
+            # Preview: upload a new Worker version without routing traffic to it; the
+            # log prints its preview URL. Same D1 as production (read-mostly pages).
+            pnpm cf:build && pnpm exec opennextjs-cloudflare upload -- --tag "${GITHUB_REF_NAME//\//-}"
+          fi
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           # Google Analytics 4 measurement ID. NEXT_PUBLIC_* is inlined into the client

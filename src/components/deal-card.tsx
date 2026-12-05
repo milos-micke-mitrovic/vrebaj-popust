@@ -36,8 +36,8 @@ const STORE_INFO: Record<Store, { name: string; logo: string; fallbackColor: str
 
 export function DealCardSkeleton() {
   return (
-    <Card className="h-full overflow-hidden dark:bg-gray-800 dark:border-gray-700 !p-0">
-      <div className="relative aspect-square overflow-hidden bg-gray-200 dark:bg-gray-700 animate-pulse">
+    <Card className="h-full !gap-0 overflow-hidden rounded-2xl border-gray-200/80 !py-0 shadow-none dark:border-gray-800 dark:bg-gray-900">
+      <div className="relative aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800 animate-pulse">
         {/* Discount badge skeleton */}
         <div className="absolute left-2 top-2 h-5 w-12 rounded-full bg-gray-300 dark:bg-gray-600" />
         {/* Store logo skeleton */}
@@ -88,47 +88,41 @@ export function DealCard({ deal }: DealCardProps) {
 
   return (
     <Link href={`/ponuda/${deal.id}`} onClick={handleClick} scroll={true}>
-      <Card className="group h-full overflow-hidden transition-shadow hover:shadow-lg dark:bg-gray-800 dark:border-gray-700 !p-0 card-glow">
-        <div className="relative aspect-square overflow-hidden bg-gray-100 dark:bg-gray-700">
-          {/* Pulsing placeholder while loading */}
-          {!imgLoaded && !imgError && (
-            <div className="absolute inset-0 bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700 animate-pulse" />
-          )}
+      <Card className="group h-full !gap-0 overflow-hidden rounded-2xl border-gray-200/80 bg-white !py-0 shadow-none transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-gray-900/[0.06] dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700">
+        {/* Light image well in both themes: store photos are shot on white, and
+            multiply blends that white into the well so every card looks uniform. */}
+        <div className="relative aspect-square overflow-hidden bg-gray-100">
+          {!imgLoaded && !imgError && <div className="absolute inset-0 animate-pulse bg-gray-200" />}
           <Image
             src={!imgError ? getProxiedImageUrl(deal.imageUrl) : "/images/placeholder.png"}
             alt={deal.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className={`object-cover transition-all duration-300 group-hover:scale-105 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
+            className={`object-contain p-3 mix-blend-multiply transition-all duration-500 group-hover:scale-[1.04] ${imgLoaded ? "opacity-100" : "opacity-0"}`}
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
           />
-          {/* Discount ribbon */}
-          <div className="absolute -left-8 top-2 rotate-[-45deg] bg-gradient-to-r from-red-500 to-red-600 px-8 py-0.5 text-xs font-bold text-white shadow-md ribbon-shimmer">
-            -{deal.discountPercent}%
-          </div>
-          {/* Store logo */}
-          <div className="absolute right-2 top-2">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold tabular-nums text-white shadow-sm">
+            −{deal.discountPercent}%
+          </span>
+          <div className="absolute right-2.5 top-2.5">
             {!logoError ? (
               <Image
                 src={storeInfo.logo}
                 alt={storeInfo.name}
                 width={60}
                 height={20}
-                className="h-5 w-auto rounded bg-white/95 p-0.5 shadow-sm ring-1 ring-black/5"
+                className="h-6 w-auto rounded-md bg-white px-1 py-0.5 shadow-sm ring-1 ring-black/5"
                 onError={() => setLogoError(true)}
               />
             ) : (
-              <div
-                className={`${storeInfo.fallbackColor} rounded px-2 py-0.5 text-[10px] font-bold text-white shadow-sm`}
-              >
+              <div className={`${storeInfo.fallbackColor} rounded-md px-2 py-1 text-[10px] font-bold text-white shadow-sm`}>
                 {storeInfo.name}
               </div>
             )}
           </div>
-          {/* Bottom right buttons - appear on hover (desktop) */}
-          <div className="absolute right-2 bottom-2 flex items-center gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200">
-            {/* Quick view button */}
+          {/* Quick view + wishlist - appear on hover (desktop) */}
+          <div className="absolute right-2.5 bottom-2.5 flex items-center gap-1.5 opacity-100 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100">
             <Tooltip content="Brzi pregled">
               <button
                 onClick={(e) => {
@@ -137,42 +131,42 @@ export function DealCard({ deal }: DealCardProps) {
                   addToRecentlyViewed(deal);
                   openQuickView(deal);
                 }}
-                className="p-1.5 rounded-full bg-white/90 shadow-lg hover:bg-white transition-all cursor-pointer"
+                className="cursor-pointer rounded-full bg-white p-1.5 shadow-md ring-1 ring-black/5 transition-all hover:scale-105"
               >
-                <Eye className="w-5 h-5 text-gray-600" />
+                <Eye className="h-5 w-5 text-gray-700" />
               </button>
             </Tooltip>
-            {/* Wishlist button */}
             <WishlistButton deal={deal} size="sm" />
           </div>
-          {/* New badge */}
           {isNewDeal(deal.createdAt) && (
-            <div className="absolute left-2 bottom-2">
-              <span className="inline-flex items-center gap-1 rounded bg-green-500 px-1.5 py-0.5 text-[9px] font-bold text-white shadow">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                Novo
-              </span>
-            </div>
+            <span className="absolute left-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-full bg-gray-900/85 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Novo
+            </span>
           )}
         </div>
-        <CardContent className="p-3">
+        <CardContent className="flex flex-1 flex-col p-3 sm:p-3.5">
           {deal.brand && (
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase truncate">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
               {deal.brand}
             </p>
           )}
-          <h3 className="mt-1 line-clamp-2 text-sm font-medium dark:text-white">{formatProductName(deal.name)}</h3>
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-            <span className="text-base sm:text-lg font-bold text-red-600 dark:text-red-500">
-              {formatPrice(deal.salePrice)}
-            </span>
-            <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 line-through">
-              {formatPrice(deal.originalPrice)}
-            </span>
+          <h3 className="mt-0.5 line-clamp-2 text-sm font-medium leading-snug text-gray-900 dark:text-gray-100">
+            {formatProductName(deal.name)}
+          </h3>
+          <div className="mt-auto pt-2.5">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-base font-bold tracking-tight text-red-600 sm:text-lg dark:text-red-500">
+                {formatPrice(deal.salePrice)}
+              </span>
+              <span className="text-xs text-gray-400 line-through dark:text-gray-500">
+                {formatPrice(deal.originalPrice)}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              Uštedi {formatPrice(deal.originalPrice - deal.salePrice)}
+            </p>
           </div>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Ušteda: {formatPrice(deal.originalPrice - deal.salePrice)}
-          </p>
         </CardContent>
       </Card>
     </Link>
