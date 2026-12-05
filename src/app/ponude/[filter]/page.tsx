@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { getPrisma } from "@/lib/db";
 import { jsonArrayHasAny } from "@/lib/json-array";
@@ -15,6 +15,8 @@ import {
   generateSeoDescription,
   generateSeoIntro,
   generateKeywords,
+  buildFilterSlug,
+  getRelatedFilters,
   brandDisplay,
   ParsedFilter,
 } from "@/lib/filter-parser";
@@ -57,14 +59,14 @@ export async function generateStaticParams() {
   // Popular combinations: gender + category
   ["muski", "zenski"].forEach(gender => {
     ["patike", "jakne", "trenerke", "duksevi", "majice", "helanke"].forEach(cat => {
-      params.push({ filter: `${gender}-${cat}` });
+      params.push({ filter: `${cat}-${gender}` });
     });
   });
 
   // Popular combinations: gender + brand
   ["muski", "zenski"].forEach(gender => {
     ["nike", "adidas", "puma"].forEach(brand => {
-      params.push({ filter: `${gender}-${brand}` });
+      params.push({ filter: `${brand}-${gender}` });
     });
   });
 
@@ -87,24 +89,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const title = generateSeoTitle(parsed);
-  const description = generateSeoDescription(parsed);
   const keywords = generateKeywords(parsed);
+  const canonicalSlug = buildFilterSlug(parsed);
 
   // Soft-404 guard: a valid filter with 0 current deals is a thin/empty page. Google
   // flags the indexed empty state as "Soft 404", so noindex it while empty — it becomes
   // indexable again the moment deals return (better than a 404, which churns the URL).
   let hasDeals = true;
+  let count = 0;
+  let maxDiscount: number | null = null;
   try {
     const prisma = await getPrisma();
-    hasDeals = (await prisma.deal.count({ where: buildWhereClause(parsed) })) > 0;
+    const agg = await prisma.deal.aggregate({
+      where: buildWhereClause(parsed),
+      _count: true,
+      _max: { discountPercent: true },
+    });
+    count = agg._count;
+    maxDiscount = agg._max.discountPercent;
+    hasDeals = count > 0;
   } catch { /* DB blip → default to indexable; never deindex a good page on a transient error */ }
 
+  // Live count and top discount in the snippet ("do -70%") — search results for these
+  // queries are store pages with static titles, so concrete numbers stand out.
+  const seoTitle = maxDiscount ? `${title} do -${maxDiscount}%` : title;
+  const description = count > 0
+    ? `${count} ${count === 1 ? "proizvod" : "proizvoda"} sa popustom do -${maxDiscount}%. ${generateSeoDescription(parsed)}`
+    : generateSeoDescription(parsed);
+
   return {
-    title,
+    title: seoTitle,
     description,
     keywords,
     openGraph: {
-      title: `${title} | VrebajPopust`,
+      title: `${seoTitle} | VrebajPopust`,
       description,
       type: "website",
       locale: "sr_RS",
@@ -121,7 +139,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     },
     alternates: {
-      canonical: `https://www.vrebajpopust.rs/ponude/${filter}`,
+      canonical: `https://www.vrebajpopust.rs/ponude/${canonicalSlug}`,
     },
   };
 }
@@ -153,7 +171,7 @@ function buildWhereClause(parsed: ParsedFilter) {
       majica: "odeca/majice",
       duks: "odeca/duksevi",
       trenerka: "odeca/trenerke",
-      sorc: "odeca/sorcevi",
+      sorc: "odeca/sortevi",
       helanke: "odeca/helanke",
       ranac: "oprema/torbe",
     };
@@ -173,6 +191,11 @@ export default async function FilterPage({ params }: Props) {
 
   if (!parsed.isValid) {
     notFound();
+  }
+
+  const canonicalSlug = buildFilterSlug(parsed);
+  if (canonicalSlug !== filter) {
+    permanentRedirect(`/ponude/${canonicalSlug}`);
   }
 
   const title = generateSeoTitle(parsed);
@@ -303,6 +326,21 @@ export default async function FilterPage({ params }: Props) {
             <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
               {generateSeoIntro(parsed, totalCount)}
             </p>
+            <nav aria-label="Povezane ponude" className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-700">
+              <h3 className="mb-2 font-semibold text-gray-900 dark:text-white">Povezane ponude</h3>
+              <ul className="flex flex-wrap gap-2">
+                {getRelatedFilters(parsed).map((r) => (
+                  <li key={r.slug}>
+                    <Link
+                      href={`/ponude/${r.slug}`}
+                      className="inline-block rounded-full border border-gray-200 px-3 py-1 text-sm text-gray-700 hover:border-red-300 hover:text-red-600 dark:border-gray-700 dark:text-gray-300 dark:hover:text-red-400"
+                    >
+                      {r.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
             {brandInfo && parsed.brand && (
               <div className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-700">
                 <h3 className="mb-2 font-semibold text-gray-900 dark:text-white">

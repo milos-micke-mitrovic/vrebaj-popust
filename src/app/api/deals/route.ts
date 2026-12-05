@@ -139,7 +139,7 @@ export async function GET(request: NextRequest) {
     majica: ["odeca/majice"],
     duks: ["odeca/duksevi"],
     trenerka: ["odeca/trenerke"],
-    sorc: ["odeca/sorcevi"],
+    sorc: ["odeca/sortevi"],
     helanke: ["odeca/helanke"],
     ranac: ["oprema/torbe"],
   };

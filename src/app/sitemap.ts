@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { getPrisma } from "@/lib/db";
 import { getAbsoluteImageUrl } from "@/lib/utils";
+import { SEO_FILTER_PAGES } from "@/lib/filter-parser";
 
 // Always regenerate so lastmod reflects current DB state and removed deals
 // disappear immediately. Without this, Next.js statically generates the sitemap
@@ -8,117 +9,6 @@ import { getAbsoluteImageUrl } from "@/lib/utils";
 // even when scrapers run and clean up daily. Cost is one DB query per Googlebot
 // hit, which is negligible.
 export const dynamic = "force-dynamic";
-
-// SEO filter pages - categories, brands, genders, stores, and combined filters
-const FILTER_PAGES = [
-  // Categories
-  "patike",
-  "cipele",
-  "cizme",
-  "jakne",
-  "trenerke",
-  "majice",
-  "duksevi",
-  "sorcevi",
-  "helanke",
-  "pantalone",
-  "kosulje",
-  "kupaci",
-  // Top Brands
-  "nike",
-  "adidas",
-  "puma",
-  "new-balance",
-  "under-armour",
-  "reebok",
-  "converse",
-  "fila",
-  "champion",
-  "vans",
-  "skechers",
-  "asics",
-  "jordan",
-  "the-north-face",
-  "columbia",
-  "hoka",
-  "timberland",
-  "lacoste",
-  "tommy-hilfiger",
-  "calvin-klein",
-  "levis",
-  "hummel",
-  "umbro",
-  "kappa",
-  "ellesse",
-  "diadora",
-  "mizuno",
-  "salomon",
-  "crocs",
-  "la-terra",
-  "joma",
-  "rang",
-  "sergio-tacchini",
-  // Genders
-  "muski",
-  "zenski",
-  "deciji",
-  // Stores
-  "djak-sport",
-  "sport-vision",
-  "n-sport",
-  "buzz",
-  "intersport",
-  "tref-sport",
-  // Combined filters (brand + gender, brand + category, category + gender)
-  "nike-muski",
-  "nike-zenski",
-  "nike-patike",
-  "nike-duksevi",
-  "nike-jakne",
-  "adidas-muski",
-  "adidas-zenski",
-  "adidas-patike",
-  "adidas-duksevi",
-  "adidas-jakne",
-  "puma-muski",
-  "puma-zenski",
-  "puma-patike",
-  "patike-muski",
-  "patike-zenski",
-  "patike-deciji",
-  "trenerke-muski",
-  "trenerke-zenski",
-  "jakne-muski",
-  "jakne-zenski",
-  "duksevi-muski",
-  "duksevi-zenski",
-  "helanke-zenski",
-  "majice-muski",
-  "majice-zenski",
-  // Store + brand combos
-  "djak-sport-nike",
-  "djak-sport-adidas",
-  "sport-vision-nike",
-  "sport-vision-adidas",
-  // Additional brand + category combos (based on search trends)
-  "new-balance-patike",
-  "jordan-patike",
-  "the-north-face-jakne",
-  "columbia-jakne",
-  "puma-duksevi",
-  "under-armour-majice",
-  "reebok-patike",
-  "converse-patike",
-  "vans-patike",
-  // House/high-demand brands from Search Console
-  "la-terra-patike",
-  "joma-patike",
-  "sergio-tacchini-patike",
-  "rang-patike",
-  "skechers-patike",
-  "hoka-patike",
-  "asics-patike",
-];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.vrebajpopust.rs";
@@ -159,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Filter pages (categories, brands, genders) - permanent SEO pages
-  const filterPages: MetadataRoute.Sitemap = FILTER_PAGES.map((filter) => ({
+  const filterPages: MetadataRoute.Sitemap = SEO_FILTER_PAGES.map((filter) => ({
     url: `${baseUrl}/ponude/${filter}`,
     lastModified: now,
     changeFrequency: "daily" as const,

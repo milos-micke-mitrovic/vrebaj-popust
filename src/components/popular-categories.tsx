@@ -39,8 +39,9 @@ const POPULAR_SEARCHES = [
   { slug: "rang-patike", label: "Rang patike" },
   { slug: "nike-patike", label: "Nike patike" },
   { slug: "adidas-patike", label: "Adidas patike" },
-  { slug: "muski-patike", label: "Muške patike" },
-  { slug: "zenski-patike", label: "Ženske patike" },
+  { slug: "hoka-patike", label: "Hoka patike" },
+  { slug: "patike-muski", label: "Muške patike" },
+  { slug: "patike-zenski", label: "Ženske patike" },
 ];
 
 export function PopularCategories() {

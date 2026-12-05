@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseFilterSlug, generateSeoTitle, brandDisplay } from "./filter-parser";
+import { parseFilterSlug, generateSeoTitle, brandDisplay, buildFilterSlug, getRelatedFilters, SEO_FILTER_PAGES } from "./filter-parser";
 
 describe("parseFilterSlug", () => {
   it("resolves single-word brand slugs", () => {
@@ -39,5 +39,27 @@ describe("generateSeoTitle / brandDisplay", () => {
   it("builds a readable landing-page title", () => {
     expect(generateSeoTitle(parseFilterSlug("joma"))).toBe("Joma na popustu");
     expect(generateSeoTitle(parseFilterSlug("nike-patike"))).toBe("Nike patike na popustu");
+  });
+});
+
+describe("buildFilterSlug", () => {
+  it("orders parts store → brand → category → gender", () => {
+    expect(buildFilterSlug(parseFilterSlug("muski-patike"))).toBe("patike-muski");
+    expect(buildFilterSlug(parseFilterSlug("muski-nike"))).toBe("nike-muski");
+    expect(buildFilterSlug(parseFilterSlug("nike-djak-sport"))).toBe("djak-sport-nike");
+    expect(buildFilterSlug(parseFilterSlug("patike-the-north-face"))).toBe("the-north-face-patike");
+  });
+
+  it("keeps every sitemap slug canonical (no redirecting URLs in the sitemap)", () => {
+    for (const slug of SEO_FILTER_PAGES) expect(buildFilterSlug(parseFilterSlug(slug))).toBe(slug);
+  });
+});
+
+describe("getRelatedFilters", () => {
+  it("links pages sharing a dimension, most overlap first, never itself", () => {
+    const related = getRelatedFilters(parseFilterSlug("hoka-patike")).map((r) => r.slug);
+    expect(related).not.toContain("hoka-patike");
+    expect(related.slice(0, 2).sort()).toEqual(["hoka", "patike"]);
+    expect(related).toContain("nike-patike");
   });
 });

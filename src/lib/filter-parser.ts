@@ -180,6 +180,69 @@ export function parseFilterSlug(slug: string): ParsedFilter {
 }
 
 /**
+ * Canonical slug for a parsed filter, in the sitemap's order: store → brand → category →
+ * gender. "muski-patike" and "patike-muski" render the same page, so non-canonical
+ * orders redirect here instead of competing as duplicates in search.
+ */
+export function buildFilterSlug(parsed: ParsedFilter): string {
+  const storeSlug = parsed.store
+    ? Object.entries({ ...MULTI_WORD_STORES, ...STORE_SLUGS }).find(([, s]) => s === parsed.store)?.[0]
+    : null;
+  return [storeSlug, parsed.brandSlug, parsed.categorySlug, parsed.gender].filter(Boolean).join("-");
+}
+
+// Permanent SEO landing pages (listed in the sitemap, linked from related-page blocks).
+// Slugs must be canonical (see buildFilterSlug).
+export const SEO_FILTER_PAGES = [
+  // Categories
+  "patike", "cipele", "cizme", "jakne", "trenerke", "majice", "duksevi", "sorcevi", "helanke",
+  // Top brands
+  "nike", "adidas", "puma", "new-balance", "under-armour", "reebok", "converse", "fila",
+  "champion", "vans", "skechers", "asics", "jordan", "the-north-face", "columbia", "hoka",
+  "timberland", "lacoste", "tommy-hilfiger", "calvin-klein", "levis", "hummel", "umbro",
+  "kappa", "ellesse", "diadora", "mizuno", "salomon", "crocs", "la-terra", "joma", "rang",
+  "sergio-tacchini",
+  // Genders
+  "muski", "zenski", "deciji",
+  // Stores
+  "djak-sport", "sport-vision", "n-sport", "buzz", "intersport", "tref-sport",
+  // Brand + gender / brand + category / category + gender
+  "nike-muski", "nike-zenski", "nike-patike", "nike-duksevi", "nike-jakne",
+  "adidas-muski", "adidas-zenski", "adidas-patike", "adidas-duksevi", "adidas-jakne",
+  "puma-muski", "puma-zenski", "puma-patike", "puma-duksevi",
+  "patike-muski", "patike-zenski", "patike-deciji",
+  "trenerke-muski", "trenerke-zenski", "jakne-muski", "jakne-zenski",
+  "duksevi-muski", "duksevi-zenski", "helanke-zenski", "majice-muski", "majice-zenski",
+  // Store + brand
+  "djak-sport-nike", "djak-sport-adidas", "sport-vision-nike", "sport-vision-adidas",
+  // Brand + category driven by search trends / Search Console
+  "new-balance-patike", "jordan-patike", "the-north-face-jakne", "columbia-jakne",
+  "under-armour-majice", "reebok-patike", "converse-patike", "vans-patike",
+  "la-terra-patike", "joma-patike", "sergio-tacchini-patike", "rang-patike",
+  "skechers-patike", "hoka-patike", "asics-patike",
+];
+
+/**
+ * Landing pages that share a brand, category, gender or store with this one — rendered
+ * as crawlable links so ranking signals flow between related pages.
+ */
+export function getRelatedFilters(parsed: ParsedFilter, limit = 12): { slug: string; label: string }[] {
+  const self = buildFilterSlug(parsed);
+  const dims = (p: ParsedFilter) => [p.store, p.brand, p.category, p.gender];
+  const mine = dims(parsed);
+  return SEO_FILTER_PAGES.filter((slug) => slug !== self)
+    .map((slug) => {
+      const other = parseFilterSlug(slug);
+      const shared = dims(other).filter((v, i) => v && v === mine[i]).length;
+      return { slug, label: getFilterSubject(other), shared };
+    })
+    .filter((r) => r.shared > 0)
+    .sort((a, b) => b.shared - a.shared)
+    .slice(0, limit)
+    .map(({ slug, label }) => ({ slug, label }));
+}
+
+/**
  * Generate SEO title from parsed filter
  */
 export function generateSeoTitle(parsed: ParsedFilter): string {
