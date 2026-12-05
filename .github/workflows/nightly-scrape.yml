@@ -284,3 +284,32 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+
+  push-alerts:
+    runs-on: ubuntu-latest
+    # After the detail scrapers: sizes/categories/gender (what alerts match on) come from them.
+    needs:
+      - scrape-buzz-details
+      - scrape-djaksport-details
+      - scrape-nsport-details
+      - scrape-sportvision-details
+      - scrape-intersport-details
+      - scrape-trefsport-details
+    if: always()
+    # Best-effort like Telegram: a push hiccup must never fail the nightly scrape.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - run: pnpm install
+      - name: Send targeted deal alerts
+        run: pnpm tsx src/scraper/push-notify.ts
+        env:
+          # Public half of the VAPID pair (also shipped to browsers) — not a secret.
+          VAPID_PUBLIC_KEY: BN4R3zyrXU5zuTRDS5HSVd6ZaU8UVBHNwZ_nVFNdHls5hkdfKJBUjTFMfENBRPYlQjqz8ASe5WnBtxxRDBeuX74
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

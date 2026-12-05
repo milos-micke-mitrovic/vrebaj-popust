@@ -70,3 +70,5 @@ jobs:
           # droplet's .env and was lost at the Cloudflare cutover, silently disabling GA).
           # It's a public value — it ships in every page's client JS — so not a secret.
           NEXT_PUBLIC_GA_ID: G-T5F4RS5LCG
+          # Web-push VAPID public key (public by design; private half is a GHA secret).
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: BN4R3zyrXU5zuTRDS5HSVd6ZaU8UVBHNwZ_nVFNdHls5hkdfKJBUjTFMfENBRPYlQjqz8ASe5WnBtxxRDBeuX74

@@ -45,8 +45,7 @@ next-env.d.ts
 /data/*.png
 /data/*.json
 
-# PWA generated files
-/public/sw.js
+# Old next-pwa generated files (public/sw.js is now our hand-written push worker)
 /public/sw.js.map
 /public/workbox-*.js
 /public/workbox-*.js.map

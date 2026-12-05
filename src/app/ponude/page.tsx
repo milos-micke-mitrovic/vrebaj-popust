@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getPrisma } from "@/lib/db";
 import { DealsGrid } from "@/components/deals-grid";
 import { Header } from "@/components/header";
+import { DealAlertsCTA } from "@/components/deal-alerts";
 import { Footer } from "@/components/footer";
 import { safeJsonLd } from "@/lib/json-ld";
 
@@ -206,6 +207,8 @@ export default async function PonudePage() {
             <DealsGrid />
           </Suspense>
         </main>
+
+        <DealAlertsCTA />
 
         <Footer />
       </div>

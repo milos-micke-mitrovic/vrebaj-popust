@@ -67,3 +67,14 @@ model ContactMessage {
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
 }
+
+// Browser push subscriber with their alert preferences (see src/lib/push-match.ts).
+model PushSubscription {
+  id             String    @id @default(cuid())
+  endpoint       String    @unique
+  p256dh         String
+  auth           String
+  prefs          String // JSON PushPrefs: gender, categories, shoe/clothing sizes, min discount
+  createdAt      DateTime  @default(now())
+  lastNotifiedAt DateTime?
+}

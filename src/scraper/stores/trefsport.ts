@@ -2,6 +2,8 @@ import { createHash } from "crypto";
 import { JSDOM } from "jsdom";
 import { upsertDeal, logScrapeRun, disconnect, cleanupStaleProducts, Store } from "../db-writer";
 import { fetchHtml } from "../fetch-html";
+import { mapCategory } from "../../lib/category-mapper";
+import { extractGenderFromNameUrl } from "../../lib/gender-mapper";
 
 const STORE: Store = "trefsport";
 const BASE_URL = "https://trefsport.com";
@@ -202,6 +204,10 @@ async function scrapeTrefSport(): Promise<void> {
             discountPercent,
             url: product.url,
             imageUrl: product.imageUrl,
+            // Best guess from the listing so new deals are filterable right away; the
+            // details scraper refines both from the product page's breadcrumb/"Pol".
+            categories: [mapCategory(product.name + " " + product.url)].filter((c) => c !== null),
+            gender: extractGenderFromNameUrl(product.name, product.url),
           });
           totalDeals++;
         } catch (err) {

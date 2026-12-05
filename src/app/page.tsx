@@ -7,6 +7,7 @@ import { TopDealsCarousel } from "@/components/top-deals-carousel";
 import { StoresCarousel } from "@/components/stores-carousel";
 import { PopularCategories } from "@/components/popular-categories";
 import { TelegramCTA } from "@/components/telegram-cta";
+import { DealAlertsCTA } from "@/components/deal-alerts";
 import { FAQSection } from "@/components/faq-section";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { WaveText } from "@/components/wave-text";
@@ -228,6 +229,11 @@ export default async function Home() {
         {/* Popular Categories - Internal Links for SEO */}
         <ScrollReveal>
           <PopularCategories />
+        </ScrollReveal>
+
+        {/* Targeted push alerts - retention / return visitors */}
+        <ScrollReveal>
+          <DealAlertsCTA />
         </ScrollReveal>
 
         {/* Telegram channel CTA - retention / return visitors */}

@@ -70,6 +70,11 @@ export async function POST(request: NextRequest) {
             body.minDiscount as number | undefined,
           ),
         });
+      case "getPushWork":
+        return NextResponse.json(await db.getPushWork(body.sinceHours as number | undefined));
+      case "finishPushRun":
+        await db.finishPushRun((body.processed as string[]) ?? [], (body.gone as string[]) ?? []);
+        return NextResponse.json({ ok: true });
       default:
         return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 });
     }

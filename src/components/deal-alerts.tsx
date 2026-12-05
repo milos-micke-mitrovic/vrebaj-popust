@@ -1,0 +1,305 @@
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { CATEGORY_PATH_NAMES, CLOTHING_SIZES, SHOE_SIZES } from "@/lib/display-constants";
+import { PUSH_CATEGORIES, PUSH_DISCOUNTS, describePrefs, parsePushPrefs, type PushGender, type PushPrefs } from "@/lib/push-match";
+
+// Targeted deal alerts (web push): the visitor picks gender, categories and sizes, and
+// gets one notification a night only about new deals that fit. The bell lives in the
+// header; any page can open the dialog with `openDealAlerts()`.
+
+const VAPID_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+const OPEN_EVENT = "open-deal-alerts";
+const STORAGE_KEY = "dealAlertPrefs";
+
+export function openDealAlerts() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+type Support = "yes" | "ios-install" | "no";
+
+function detectSupport(): Support {
+  if (!VAPID_KEY) return "no";
+  if ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window) return "yes";
+  // iOS only supports web push for sites added to the home screen.
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) ? "ios-install" : "no";
+}
+
+// Browser capability never changes after load; read it without a setState-in-effect.
+const noSubscribe = () => () => {};
+const useSupport = () => useSyncExternalStore(noSubscribe, detectSupport, () => "no" as Support);
+
+function urlBase64ToUint8Array(base64: string) {
+  const padded = (base64 + "=".repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+}
+
+function loadSaved(): PushPrefs | null {
+  try {
+    return parsePushPrefs(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"));
+  } catch {
+    return null;
+  }
+}
+
+function BellIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+    </svg>
+  );
+}
+
+/** Header bell; also hosts the dialog so it's mounted once per page. */
+export function DealAlertsBell({ size = "w-5 h-5" }: { size?: string }) {
+  const support = useSupport();
+  const [active, setActive] = useState(() => typeof window !== "undefined" && !!loadSaved());
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, []);
+
+  if (support === "no") return null;
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="relative p-2 rounded-lg transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white cursor-pointer"
+        title="Obaveštenja o popustima"
+        aria-label="Obaveštenja o popustima"
+      >
+        <BellIcon className={size} />
+        {active && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500" />}
+      </button>
+      {open && <DealAlertsDialog support={support} onClose={() => setOpen(false)} onChange={setActive} />}
+    </>
+  );
+}
+
+const EMPTY: PushPrefs = { gender: "muski", categories: ["obuca/patike"], shoeSizes: [], clothingSizes: [], minDiscount: 50 };
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={`rounded-full border px-3 py-1.5 text-sm transition-colors cursor-pointer ${
+        on
+          ? "border-red-500 bg-red-500 text-white"
+          : "border-gray-200 text-gray-700 hover:border-red-300 dark:border-gray-700 dark:text-gray-300"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function DealAlertsDialog({ support, onClose, onChange }: { support: Support; onClose: () => void; onChange: (active: boolean) => void }) {
+  const [saved, setSaved] = useState<PushPrefs | null>(loadSaved);
+  const [prefs, setPrefs] = useState<PushPrefs>(() => loadSaved() ?? EMPTY);
+  const [status, setStatus] = useState<"idle" | "saving" | "done" | "error" | "denied">("idle");
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const toggle = (key: "categories" | "shoeSizes" | "clothingSizes", v: string) =>
+    setPrefs((p) => ({ ...p, [key]: p[key].includes(v) ? p[key].filter((x) => x !== v) : [...p[key], v] }));
+
+  const needsShoe = prefs.categories.some((c) => c.startsWith("obuca/"));
+  const needsClothing = prefs.categories.some((c) => c.startsWith("odeca/"));
+  const clean: PushPrefs = {
+    ...prefs,
+    shoeSizes: needsShoe ? prefs.shoeSizes : [],
+    clothingSizes: needsClothing ? prefs.clothingSizes : [],
+  };
+  const valid = !!parsePushPrefs(clean);
+
+  async function save() {
+    setStatus("saving");
+    try {
+      if ((await Notification.requestPermission()) !== "granted") {
+        setStatus("denied");
+        return;
+      }
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      const sub =
+        (await reg.pushManager.getSubscription()) ??
+        (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_KEY!) }));
+      const res = await fetch("/api/push", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: sub.toJSON(), prefs: clean }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+      setSaved(clean);
+      onChange(true);
+      setStatus("done");
+    } catch (err) {
+      console.error("deal alerts subscribe failed:", err);
+      setStatus("error");
+    }
+  }
+
+  async function unsubscribe() {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+      const sub = await reg?.pushManager.getSubscription();
+      if (sub) {
+        await fetch("/api/push", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: sub.endpoint }),
+        });
+        await sub.unsubscribe();
+      }
+    } catch (err) {
+      console.error("deal alerts unsubscribe failed:", err);
+    }
+    localStorage.removeItem(STORAGE_KEY);
+    setSaved(null);
+    onChange(false);
+    onClose();
+  }
+
+  const section = "mt-5";
+  const label = "mb-2 text-sm font-semibold text-gray-900 dark:text-white";
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="deal-alerts-title">
+      <div className="absolute inset-0 bg-black/40 animate-[fadeIn_0.15s_ease-out]" onClick={onClose} />
+      <div className="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-gray-900 p-5 sm:p-6 shadow-xl animate-[slideDown_0.2s_ease-out]">
+        <button onClick={onClose} className="absolute right-3 top-3 p-2 text-gray-400 hover:text-gray-700 dark:hover:text-white cursor-pointer" aria-label="Zatvori">
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+        <h2 id="deal-alerts-title" className="pr-8 text-lg font-bold text-gray-900 dark:text-white">Obavesti me o popustima</h2>
+        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          Jednom dnevno, samo za nove ponude koje odgovaraju tvom izboru i tvojoj veličini.
+        </p>
+
+        {support === "ios-install" ? (
+          <p className="mt-5 rounded-lg bg-gray-50 dark:bg-gray-800 p-4 text-sm text-gray-700 dark:text-gray-300">
+            Na iPhone-u obaveštenja rade kada sajt dodaš na početni ekran: dodirni <strong>Podeli</strong> →{" "}
+            <strong>Dodaj na početni ekran</strong>, otvori VrebajPopust odatle i ponovo dodirni zvonce.
+          </p>
+        ) : status === "done" ? (
+          <div className="mt-5 rounded-lg bg-green-50 dark:bg-green-900/20 p-4 text-sm text-green-800 dark:text-green-300">
+            Sačuvano! Javićemo ti kad se pojave novi popusti: {describePrefs(clean)}.
+          </div>
+        ) : (
+          <>
+            {saved && (
+              <p className="mt-4 rounded-lg bg-gray-50 dark:bg-gray-800 p-3 text-xs text-gray-600 dark:text-gray-400">
+                Trenutno pratiš: {describePrefs(saved)}
+              </p>
+            )}
+            <div className={section}>
+              <p className={label}>Za koga?</p>
+              <div className="flex flex-wrap gap-2">
+                {([["muski", "Muškarci"], ["zenski", "Žene"], ["deciji", "Deca"]] as [PushGender, string][]).map(([g, l]) => (
+                  <Chip key={g} on={prefs.gender === g} onClick={() => setPrefs((p) => ({ ...p, gender: g }))}>{l}</Chip>
+                ))}
+              </div>
+            </div>
+            <div className={section}>
+              <p className={label}>Šta te zanima?</p>
+              <div className="flex flex-wrap gap-2">
+                {PUSH_CATEGORIES.map((c) => (
+                  <Chip key={c} on={prefs.categories.includes(c)} onClick={() => toggle("categories", c)}>{CATEGORY_PATH_NAMES[c]}</Chip>
+                ))}
+              </div>
+            </div>
+            {needsShoe && (
+              <div className={section}>
+                <p className={label}>Broj obuće</p>
+                <div className="flex flex-wrap gap-2">
+                  {SHOE_SIZES.map((s) => (
+                    <Chip key={s} on={prefs.shoeSizes.includes(s)} onClick={() => toggle("shoeSizes", s)}>{s}</Chip>
+                  ))}
+                </div>
+              </div>
+            )}
+            {needsClothing && (
+              <div className={section}>
+                <p className={label}>Veličina odeće</p>
+                <div className="flex flex-wrap gap-2">
+                  {CLOTHING_SIZES.filter((s) => s !== "XXL").map((s) => (
+                    <Chip key={s} on={prefs.clothingSizes.includes(s)} onClick={() => toggle("clothingSizes", s)}>{s}</Chip>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className={section}>
+              <p className={label}>Minimalni popust</p>
+              <div className="flex flex-wrap gap-2">
+                {PUSH_DISCOUNTS.map((d) => (
+                  <Chip key={d} on={prefs.minDiscount === d} onClick={() => setPrefs((p) => ({ ...p, minDiscount: d }))}>{d}%+</Chip>
+                ))}
+              </div>
+            </div>
+
+            {status === "denied" && (
+              <p className="mt-4 text-sm text-red-600">Obaveštenja su blokirana u pregledaču. Dozvoli ih u podešavanjima sajta pa pokušaj ponovo.</p>
+            )}
+            {status === "error" && <p className="mt-4 text-sm text-red-600">Nešto nije uspelo. Pokušaj ponovo.</p>}
+
+            <div className="mt-6 flex flex-col-reverse sm:flex-row gap-2 sm:justify-between">
+              {saved ? (
+                <button onClick={unsubscribe} className="px-4 py-2.5 text-sm text-gray-500 hover:text-red-600 cursor-pointer">
+                  Isključi obaveštenja
+                </button>
+              ) : <span />}
+              <button
+                onClick={save}
+                disabled={!valid || status === "saving"}
+                className="rounded-full bg-red-500 px-6 py-2.5 font-semibold text-white transition-colors hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {status === "saving" ? "Čuvanje..." : saved ? "Sačuvaj izmene" : "Uključi obaveštenja"}
+              </button>
+            </div>
+            {!valid && (
+              <p className="mt-2 text-right text-xs text-gray-500">
+                {prefs.categories.length === 0 ? "Izaberi bar jednu kategoriju." : "Izaberi svoju veličinu."}
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Inline banner for listing/home pages that opens the dialog. */
+export function DealAlertsCTA() {
+  const support = useSupport();
+  if (support === "no") return null;
+  return (
+    <section className="mx-auto w-full max-w-7xl px-4 py-4">
+      <button
+        onClick={openDealAlerts}
+        className="group flex w-full flex-col sm:flex-row items-center gap-4 rounded-2xl border border-red-100 dark:border-red-900/40 bg-red-50/60 dark:bg-red-950/20 p-5 text-left transition-colors hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+      >
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-500 text-white">
+          <BellIcon className="h-6 w-6" />
+        </span>
+        <span className="flex-1 text-center sm:text-left">
+          <span className="block font-bold text-gray-900 dark:text-white">Popusti u tvojoj veličini, čim se pojave</span>
+          <span className="mt-0.5 block text-sm text-gray-600 dark:text-gray-400">
+            Izaberi šta nosiš i koji broj — javljamo samo za nove ponude koje ti odgovaraju.
+          </span>
+        </span>
+        <span className="shrink-0 rounded-full bg-red-500 px-5 py-2.5 text-sm font-semibold text-white group-hover:bg-red-600">
+          Uključi obaveštenja
+        </span>
+      </button>
+    </section>
+  );
+}

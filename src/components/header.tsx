@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useWishlistContext } from "@/context/wishlist-context";
 import { useTheme } from "@/context/theme-context";
+import { DealAlertsBell } from "@/components/deal-alerts";
 
 export function Header() {
   const pathname = usePathname();
@@ -69,6 +70,7 @@ export function Header() {
                 </svg>
               )}
             </button>
+            <DealAlertsBell />
             {/* Wishlist icon */}
             <button
               onClick={openDrawer}
@@ -104,6 +106,7 @@ export function Header() {
                 </svg>
               )}
             </button>
+            <DealAlertsBell size="w-6 h-6" />
             {/* Mobile wishlist icon */}
             <button
               onClick={openDrawer}

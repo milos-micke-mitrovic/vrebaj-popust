@@ -2,7 +2,7 @@
 // (where the D1 binding lives) via the per-request Prisma client. The scrapers no
 // longer touch the DB directly — they POST here (see src/scraper/db-writer.ts).
 import { getPrisma } from "@/lib/db";
-import { stringifyStringArray } from "@/lib/json-array";
+import { parseStringArray, stringifyStringArray } from "@/lib/json-array";
 import type {
   DealInput,
   DealDetailsInput,
@@ -95,10 +95,12 @@ export async function upsertDeals(
           salePrice: deal.salePrice,
           discountPercent: deal.discountPercent,
           imageUrl: deal.imageUrl,
-          categories: stringifyStringArray(deal.categories),
-          gender: deal.gender || "unisex",
           scrapedAt,
-          // Only overwrite detail-scraper fields if explicitly provided.
+          // Only overwrite detail-scraper fields if explicitly provided — list scrapers
+          // that don't know a product's category/gender (trefsport) used to blank them
+          // nightly, undoing the details scraper's work for up to a week.
+          ...(deal.categories && deal.categories.length > 0 && { categories: stringifyStringArray(deal.categories) }),
+          ...(deal.gender && deal.gender !== "unisex" && { gender: deal.gender }),
           ...(sizes && sizes.length > 0 && { sizes: stringifyStringArray(sizes) }),
           ...(deal.description != null && { description: deal.description }),
           ...(deal.detailImageUrl != null && { detailImageUrl: deal.detailImageUrl }),
@@ -293,4 +295,56 @@ export async function getTopDeals(
     if (out.length >= limit) break;
   }
   return out;
+}
+
+/**
+ * Everything the nightly push-alert job needs in one call: every subscription, plus
+ * the deals that first appeared within `sinceHours` (the job filters per subscriber by
+ * its own lastNotifiedAt, so this window only needs to cover the longest gap).
+ */
+export async function getPushWork(sinceHours = 48) {
+  const prisma = await getPrisma();
+  const since = new Date(Date.now() - sinceHours * 60 * 60 * 1000);
+  const [subscriptions, deals] = await Promise.all([
+    prisma.pushSubscription.findMany({
+      select: { endpoint: true, p256dh: true, auth: true, prefs: true, lastNotifiedAt: true, createdAt: true },
+    }),
+    prisma.deal.findMany({
+      where: { createdAt: { gte: since }, discountPercent: { gte: 50 } },
+      select: {
+        id: true, name: true, brand: true, discountPercent: true, salePrice: true,
+        gender: true, categories: true, sizes: true, createdAt: true,
+      },
+    }),
+  ]);
+  return {
+    subscriptions: subscriptions.map((s) => ({
+      ...s,
+      lastNotifiedAt: (s.lastNotifiedAt ?? s.createdAt).toISOString(),
+      createdAt: s.createdAt.toISOString(),
+    })),
+    deals: deals.map((d) => ({
+      ...d,
+      categories: parseStringArray(d.categories),
+      sizes: parseStringArray(d.sizes),
+      createdAt: d.createdAt.toISOString(),
+    })),
+  };
+}
+
+/** Record a push run: advance processed subscribers' window, drop expired subscriptions. */
+export async function finishPushRun(processed: string[], gone: string[]): Promise<void> {
+  const prisma = await getPrisma();
+  const now = new Date();
+  for (let i = 0; i < gone.length; i += 50) {
+    await prisma.pushSubscription.deleteMany({ where: { endpoint: { in: gone.slice(i, i + 50) } } });
+  }
+  const goneSet = new Set(gone);
+  const keep = processed.filter((e) => !goneSet.has(e));
+  for (let i = 0; i < keep.length; i += 50) {
+    await prisma.pushSubscription.updateMany({
+      where: { endpoint: { in: keep.slice(i, i + 50) } },
+      data: { lastNotifiedAt: now },
+    });
+  }
 }
