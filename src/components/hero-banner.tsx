@@ -45,7 +45,7 @@ export function HeroBanner({ totalDeals, storeCount, topDeals }: HeroBannerProps
 
           <h1 className="mt-5 text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl dark:text-white">
             Sportski popusti{" "}
-            <span className="bg-gradient-to-r from-red-600 to-orange-500 bg-clip-text text-transparent">preko 50%</span>
+            <span className="whitespace-nowrap bg-gradient-to-r from-red-600 to-orange-500 bg-clip-text text-transparent">preko 50%</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg text-gray-600 lg:mx-0 dark:text-gray-400">
             Svaki dan pretražujemo najveće sportske prodavnice u Srbiji i izdvajamo samo najveća sniženja. Uštedi vreme i novac.
