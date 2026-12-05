@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { CATEGORY_PATH_NAMES, CLOTHING_SIZES, SHOE_SIZES } from "@/lib/display-constants";
 import { PUSH_CATEGORIES, PUSH_DISCOUNTS, describePrefs, parsePushPrefs, type PushGender, type PushPrefs } from "@/lib/push-match";
 
@@ -74,7 +75,8 @@ export function DealAlertsBell({ size = "w-5 h-5" }: { size?: string }) {
         <BellIcon className={size} />
         {active && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500" />}
       </button>
-      {open && <DealAlertsDialog support={support} onClose={() => setOpen(false)} onChange={setActive} />}
+      {/* Portal: the sticky header is its own stacking context, so the cookie banner would cover the dialog. */}
+      {open && createPortal(<DealAlertsDialog support={support} onClose={() => setOpen(false)} onChange={setActive} />, document.body)}
     </>
   );
 }
