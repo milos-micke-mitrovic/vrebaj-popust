@@ -18,6 +18,7 @@ const WORKER = "vrebaj-popust";
 const DB_ID = "5ffae0d7-fc3d-4c66-8a12-2ebe1e735d87";
 const SITE = "https://www.vrebajpopust.rs";
 const GSC_SITE = "sc-domain:vrebajpopust.rs";
+const RUM_SITE = "197087fe68164f79a923af7e6cebbfe4"; // CF Web Analytics siteTag
 const DAYS = Number(process.env.DAYS || 2);
 
 // CF API token: env var wins; otherwise fall back to a durable, gitignored file
@@ -153,6 +154,19 @@ async function main() {
         }
       }
     } catch (e) { console.log(`⚠️ worker analytics: ${e.message}`); }
+
+    // 2b. Real visitors (Cloudflare Web Analytics / RUM). Filtered to this site's tag: the
+    // account hosts other sites too. Visits, not page views — /ponude rewrites its URL on every
+    // filter change and the beacon counts each one as a page view. Sampled at low volume.
+    try {
+      const day = (n) => iso(daysAgo(n)).slice(0, 10);
+      const data = await cfGraphQL(`{viewer{accounts(filter:{accountTag:"${ACCT}"}){rumPageloadEventsAdaptiveGroups(limit:20,filter:{siteTag:"${RUM_SITE}",date_geq:"${day(8)}",date_leq:"${day(1)}"},orderBy:[date_ASC]){sum{visits} dimensions{date}}}}}`);
+      const rows = data.viewer.accounts[0].rumPageloadEventsAdaptiveGroups;
+      const last = rows.at(-1)?.sum.visits ?? 0;
+      const prior = rows.slice(0, -1);
+      const avg = prior.length ? Math.round(prior.reduce((s, r) => s + r.sum.visits, 0) / prior.length) : 0;
+      console.log(`✅ visitors: ${last} visits yesterday (prior ${prior.length}d avg ~${avg}/day) — ${rows.map((r) => r.sum.visits).join(" ")}`);
+    } catch (e) { console.log(`⚠️ web analytics: ${e.message}`); }
 
     // 3. Scraper runs — latest per store + which stores ran in the last 26h
     try {
