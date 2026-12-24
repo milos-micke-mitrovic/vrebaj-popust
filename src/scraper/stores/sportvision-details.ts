@@ -9,6 +9,9 @@ interface ProductDetails {
   sizes: string[];
   categories: string[];
   gender: Gender | null;
+  // False when the page has no size picker at all — i.e. the markup changed and
+  // "no sizes" can't be trusted to mean sold out.
+  hasSizeList: boolean;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -46,81 +49,40 @@ function extractProductDetails(html: string): ProductDetails {
     sizes: [],
     categories: [],
     gender: null,
+    hasSizeList: false,
   };
 
-  // Extract sizes from .product-attributes li:not(.disabled) with data-productsize-name
-  // Only get plain "Velicina", not "Velicina EU", "Velicina CM"
-  const sizeSection = doc.querySelector('.product-attributes');
-  if (sizeSection) {
-    // Find the header that says just "Veličina" (not "Veličina EU" or "Veličina CM")
-    const headers = sizeSection.querySelectorAll('.product-attribute-header');
-    for (const header of headers) {
-      const headerText = header.textContent?.trim() || "";
-      // Only process plain "Veličina" section
-      if (headerText === "Veličina" || headerText === "Velicina") {
-        // Get the next sibling which should contain the size list
-        let sibling = header.nextElementSibling;
-        while (sibling) {
-          const sizeItems = sibling.querySelectorAll('li:not(.disabled)');
-          for (const item of sizeItems) {
-            const size = item.getAttribute('data-productsize-name') ||
-                        item.querySelector('.original-size')?.textContent?.trim() ||
-                        item.textContent?.trim();
-            if (size && !result.sizes.includes(size)) {
-              result.sizes.push(size);
-            }
-          }
-          if (sizeItems.length > 0) break;
-          sibling = sibling.nextElementSibling;
-        }
-        break;
-      }
+  // Sizes (NBSHOP 7 markup, Dec 2026): each size is a [data-productsize-name]
+  // box in .nb-product-size-list-*; out-of-stock sizes carry .disabled. Only the
+  // first list is read — the "change size" modal repeats the same boxes.
+  const sizeList = doc.querySelector('[class*="nb-product-size-list"]');
+  result.hasSizeList = !!sizeList;
+  if (sizeList) {
+    for (const el of sizeList.querySelectorAll('[data-productsize-name]:not(.disabled)')) {
+      // data-filter_sizeName_value is the plain "Veličina" (EU for shoes);
+      // data-productsize-name is US for shoes, so it's only a fallback.
+      const size = (el.getAttribute('data-filter_sizeName_value') || el.getAttribute('data-productsize-name'))?.trim();
+      if (size && !result.sizes.includes(size)) result.sizes.push(size);
     }
   }
 
-  // Fallback: try generic size selectors if no sizes found
-  if (result.sizes.length === 0) {
-    const sizeElements = doc.querySelectorAll('.product-attributes li:not(.disabled)[data-productsize-name]');
-    for (const el of sizeElements) {
-      const size = el.getAttribute('data-productsize-name');
-      if (size && !result.sizes.includes(size)) {
-        result.sizes.push(size);
-      }
-    }
-  }
-
-  // Extract gender from Specifikacija table - tr.attr-pol
-  const genderRow = doc.querySelector('tr.attr-pol');
-  if (genderRow) {
-    const cells = genderRow.querySelectorAll('td');
-    if (cells.length >= 2) {
-      const genderText = cells[1].textContent?.trim() || "";
-      result.gender = mapGender(genderText);
-    }
-  }
-
-  // Extract category from Specifikacija table - row with "Kategorija"
-  const specTable = doc.querySelector('.specification-table, table');
-  if (specTable) {
-    const rows = specTable.querySelectorAll('tr');
-    for (const row of rows) {
-      const cells = row.querySelectorAll('td');
-      if (cells.length >= 2) {
-        const label = cells[0].textContent?.trim().toLowerCase() || "";
-        if (label === "kategorija" || label.includes("kategorija")) {
-          const categoryText = cells[1].textContent?.trim() || "";
-          const category = mapCategory(categoryText);
-          if (category && !result.categories.includes(category)) {
-            result.categories.push(category);
-          }
-        }
-      }
+  // Specification grid: rows of <p>label</p><p|a>value</p> ("Pol", "Kategorija").
+  for (const row of doc.querySelectorAll('.nb-product-specification-1 .nb-items-wrapper > .nb-item')) {
+    const [labelEl, valueEl] = Array.from(row.children) as Element[];
+    const label = labelEl?.textContent?.trim().toLowerCase() || "";
+    const value = valueEl?.textContent?.trim() || "";
+    if (!value) continue;
+    if (label === "pol" && !result.gender) {
+      result.gender = mapGender(value);
+    } else if (label === "kategorija") {
+      const category = mapCategory(value);
+      if (category && !result.categories.includes(category)) result.categories.push(category);
     }
   }
 
   // Fallback: extract categories from breadcrumbs
   if (result.categories.length === 0) {
-    const breadcrumbs = doc.querySelectorAll('.breadcrumb a, .breadcrumbs a, nav[aria-label="breadcrumb"] a');
+    const breadcrumbs = doc.querySelectorAll('nav[aria-label="breadcrumb"] a');
     for (const el of breadcrumbs) {
       const text = el.textContent?.trim() || "";
       const category = mapCategory(text);
@@ -187,6 +149,13 @@ async function scrapeSportVisionDetails(): Promise<void> {
       console.log(`  Categories: ${details.categories.join(", ") || "none"}`);
       console.log(`  Gender: ${details.gender || "not detected"}`);
 
+      if (details.sizes.length === 0 && !details.hasSizeList) {
+        // Unrecognized page markup: skip rather than delete the whole catalogue.
+        errors++;
+        console.log(`  ⚠ No size picker found (markup changed?) — skipped`);
+        continue;
+      }
+
       if (details.sizes.length === 0) {
         const cat = mapCategory(deal.name + " " + deal.url);
         if (cat && (cat.startsWith("obuca/") || cat.startsWith("odeca/"))) {
@@ -228,4 +197,4 @@ if (process.argv[1]?.includes('sportvision-details.ts')) {
   scrapeSportVisionDetails().catch(console.error);
 }
 
-export { scrapeSportVisionDetails };
+export { scrapeSportVisionDetails, extractProductDetails };

@@ -96,8 +96,9 @@ async function fetchPageProducts(page: Page, pageNum: number): Promise<{ product
         const doc = parser.parseFromString(html, 'text/html');
 
         var results = [];
-        // Only select real product items with data-productname attribute
-        var items = doc.querySelectorAll('.product-item[data-productname]');
+        // Product cards carry their data in data-product* attributes (the
+        // wrapper class changed in the Dec 2026 NBSHOP 7 redesign, so don't key on it)
+        var items = doc.querySelectorAll('[data-productname][data-productprice]');
 
         items.forEach(function(container) {
           // Use data attributes directly - most reliable source
@@ -108,11 +109,11 @@ async function fetchPageProducts(page: Page, pageNum: number): Promise<{ product
           var discountPercent = parseInt(container.dataset.productdiscount, 10) || 0;
 
           // Get URL from product link
-          var linkEl = container.querySelector('.title a') || container.querySelector('a.product-link');
+          var linkEl = container.querySelector('a[href*="sportvision.rs/"][title]') || container.querySelector('a[href]');
           var url = linkEl ? linkEl.href : '';
 
           // Get image - look for actual product image, not status icons
-          var imgEl = container.querySelector('.img-wrapper img');
+          var imgEl = container.querySelector('img.nb-img') || container.querySelector('img');
           var imageUrl = '';
           if (imgEl) {
             imageUrl = imgEl.src || imgEl.dataset.src || '';
@@ -158,7 +159,9 @@ async function fetchPageProducts(page: Page, pageNum: number): Promise<{ product
   const products: RawProduct[] = result.products.map(p => {
     const original = parsePrice(p.originalPrice);
     const sale = parsePrice(p.salePrice);
-    const discount = p.discountPercent || calcDiscount(original, sale);
+    // data-productdiscount no longer matches the shown markdown (e.g. "20" on an
+    // 8.399 → 4.999 item), so trust the prices and keep the attribute as a fallback.
+    const discount = calcDiscount(original, sale) || p.discountPercent;
     return {
       name: p.name,
       originalPrice: original,
