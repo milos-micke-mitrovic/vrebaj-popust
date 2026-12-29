@@ -29,6 +29,7 @@ export interface DealInput {
 
 export interface DealDetailsInput {
   sizes?: string[];
+  brand?: string | null;
   description?: string | null;
   detailImageUrl?: string | null;
   categories?: string[];

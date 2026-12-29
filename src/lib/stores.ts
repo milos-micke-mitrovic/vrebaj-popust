@@ -15,7 +15,7 @@ export interface StoreConfig {
   url: string;
   /** Tailwind background for logo fallbacks. */
   color: string;
-  /** Below this many deals a run counts as broken (health check, stale cleanup). */
+  /** Below this many deals a run looks broken, so stale cleanup is skipped. */
   minDeals: number;
 }
 
@@ -26,6 +26,8 @@ export const STORES = {
   nsport: { name: "N Sport", cardName: "N Sport", badge: "N-SPORT", slug: "n-sport", logo: "/logos/nsport.jpg", url: "https://www.n-sport.net", color: "bg-green-600", minDeals: 5 },
   buzz: { name: "Buzz Sneakers", cardName: "Buzz", badge: "BUZZ", slug: "buzz", logo: "/logos/buzz.png", url: "https://www.buzzsneakers.rs", color: "bg-yellow-500", minDeals: 10 },
   intersport: { name: "Intersport", cardName: "Intersport", badge: "INTER", slug: "intersport", logo: "/logos/intersport.jpg", url: "https://www.intersport.rs", color: "bg-blue-700", minDeals: 10 },
+  extrasports: { name: "Extra Sports", cardName: "Extra Sports", badge: "EXTRA", slug: "extra-sports", logo: "/logos/extrasports.png", url: "https://www.extrasports.com/SRB_rs", color: "bg-sky-600", minDeals: 20 },
+  sportdepot: { name: "Sport Depot", cardName: "Sport Depot", badge: "DEPOT", slug: "sport-depot", logo: "/logos/sportdepot.png", url: "https://www.sportdepot.rs", color: "bg-emerald-700", minDeals: 10 },
   trefsport: { name: "Tref Sport", cardName: "Tref Sport", badge: "TREF", slug: "tref-sport", logo: "/logos/trefsport.png", url: "https://trefsport.com", color: "bg-teal-600", minDeals: 5 },
 } as const satisfies Record<string, StoreConfig>;
 

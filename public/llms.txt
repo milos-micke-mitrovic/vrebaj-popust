@@ -6,14 +6,16 @@
 
 ## O sajtu
 
-VrebajPopust automatski skenira 7 najvecih sportskih prodavnica u Srbiji:
+VrebajPopust automatski skenira 9 najvecih sportskih prodavnica u Srbiji:
 1. Djak Sport (djaksport.com)
 2. Planeta Sport (planetasport.rs)
 3. Sport Vision (sportvision.rs)
 4. N Sport (n-sport.net)
 5. Buzz Sneakers (buzzsneakers.rs)
 6. Intersport (intersport.rs)
-7. Tref Sport (trefsport.com)
+7. Extra Sports (extrasports.com)
+8. Sport Depot (sportdepot.rs)
+9. Tref Sport (trefsport.com)
 
 Prikazujemo samo proizvode sa popustom **preko 50%** - prave ustede za kupce.
 
@@ -63,7 +65,7 @@ Nike, Adidas, Puma, New Balance, Under Armour, Reebok, Converse, Fila, Champion,
 ## Cesto postavljana pitanja
 
 ### Gde mogu da nadjem najvece popuste na patike u Srbiji?
-Na VrebajPopust.rs mozete pronaci patike sa popustom preko 50% iz svih velikih sportskih prodavnica u Srbiji. Pratimo Djak Sport, Planeta Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport i Tref Sport.
+Na VrebajPopust.rs mozete pronaci patike sa popustom preko 50% iz svih velikih sportskih prodavnica u Srbiji. Pratimo Djak Sport, Planeta Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport, Extra Sports, Sport Depot i Tref Sport.
 
 ### Koliko cesto se azuriraju ponude?
 Ponude se azuriraju svakodnevno. Nasi skeneri automatski pretrazuju prodavnice svakih 24 sata.
@@ -72,7 +74,7 @@ Ponude se azuriraju svakodnevno. Nasi skeneri automatski pretrazuju prodavnice s
 Pratimo preko 80 sportskih brendova ukljucujuci: Nike, Adidas, Puma, New Balance, Reebok, Converse, Vans, ASICS, Under Armour, Fila, Champion, The North Face, Skechers, Jordan, Columbia, Hoka, Timberland, Lacoste, Tommy Hilfiger, Calvin Klein i mnoge druge.
 
 ### Koje prodavnice pratite?
-Pratimo 7 najvecih sportskih prodavnica u Srbiji: Djak Sport, Planeta Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport i Tref Sport.
+Pratimo 9 najvecih sportskih prodavnica u Srbiji: Djak Sport, Planeta Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport, Extra Sports, Sport Depot i Tref Sport.
 
 ### Da li je kupovina sigurna?
 VrebajPopust samo prikazuje ponude. Kupovina se vrsi direktno na sajtu prodavnice koje su proverene i pouzdane kompanije sa dugogodisnjim iskustvom na srpskom trzistu.
@@ -88,7 +90,7 @@ Kliknite na ikonu srca na bilo kom proizvodu da ga dodate u omiljene. Vase omilj
 
 ## Statistike
 
-- 7 prodavnica
+- 9 prodavnica
 - Preko 80 brendova
 - Prosecni popust oko 60%
 - Azuriranje svakih 24 sata

@@ -86,7 +86,9 @@ export async function upsertDeals(
         where: { url: deal.url },
         update: {
           name: deal.name,
-          brand: deal.brand,
+          // null = "listing doesn't know" (sportdepot gets brands from product pages), so
+          // don't erase a brand the details pass found.
+          ...(deal.brand != null && { brand: deal.brand }),
           originalPrice: deal.originalPrice,
           salePrice: deal.salePrice,
           discountPercent: deal.discountPercent,
@@ -140,6 +142,7 @@ export async function updateDealDetails(url: string, details: DealDetailsInput):
       description: details.description,
       detailImageUrl: details.detailImageUrl,
       ...(details.categories && { categories: stringifyStringArray(details.categories) }),
+      ...(details.brand && { brand: details.brand }),
       gender: details.gender,
       detailsScrapedAt: new Date(),
     },

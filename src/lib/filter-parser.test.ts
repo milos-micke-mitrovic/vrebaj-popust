@@ -38,10 +38,14 @@ describe("parseFilterSlug", () => {
     expect(p.store).toBe("planeta");
     expect(p.brand).toBe("NIKE");
     expect(buildFilterSlug(p)).toBe("planeta-sport-nike");
+    expect(parseFilterSlug("extra-sports").store).toBe("extrasports");
+    expect(parseFilterSlug("sport-depot").store).toBe("sportdepot");
+    const e = parseFilterSlug("extra-sports-nike-patike");
+    expect([e.store, e.brand, e.category]).toEqual(["extrasports", "NIKE", "patike"]);
   });
 
   it("lists every store page in the sitemap set", () => {
-    for (const slug of ["djak-sport", "planeta-sport", "sport-vision", "n-sport", "buzz", "intersport", "tref-sport"]) {
+    for (const slug of ["djak-sport", "planeta-sport", "sport-vision", "n-sport", "buzz", "intersport", "extra-sports", "sport-depot", "tref-sport"]) {
       expect(SEO_FILTER_PAGES).toContain(slug);
     }
   });
