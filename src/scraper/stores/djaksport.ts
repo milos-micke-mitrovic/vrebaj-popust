@@ -22,6 +22,10 @@ const BASE_URL = "https://www.djaksport.com";
 // datacenter IPs like GitHub Actions, while plain category URLs pass. AJAX pagination
 // (?shopbyAjax=1) is Cloudflare-blocked too, so we do a full page.goto per ?p=N page.
 const savingSorted = (path: string) => `${BASE_URL}/${path}?product_list_order=saving`;
+// Preferred: the storefront's "Najveći popust" sort, strictly by discount % descending
+// (Dec 2026), so we can stop at the first pages below MIN_DISCOUNT (~45 pages instead of
+// ~270 for the whole discounted section under "saving", which sorts by RSD saved).
+const DISCOUNT_LISTING = `${BASE_URL}/all-products?product_list_order=promotion_calculated_discount_percent`;
 const SALE_LISTING = savingSorted("all-products");
 const FALLBACK_LISTINGS = ["muskarci", "zene", "deca"].map(savingSorted);
 const MIN_DISCOUNT = 50;
@@ -343,11 +347,12 @@ async function scrapeDjakSport(): Promise<void> {
 
     await sleep(2000);
 
-    const listings = [SALE_LISTING];
+    const listings = [DISCOUNT_LISTING];
     for (const listingUrl of listings) {
       // Paginate through all pages
       let currentPage = 1;
       let consecutiveEmpty = 0;
+      let consecutiveBelowMin = 0;
 
       while (currentPage <= MAX_PAGES_PER_LISTING && consecutiveEmpty < 2) {
         console.log(`\n=== ${listingUrl} page ${currentPage} ===`);
@@ -370,8 +375,14 @@ async function scrapeDjakSport(): Promise<void> {
             console.log("Sample product:", JSON.stringify(products[0], null, 2));
           } else {
             // A whole listing with zero on-sale items means markup/URL changed.
-            errors.push(`${listingUrl} returned no products`);
-            if (listingUrl === SALE_LISTING) listings.push(...FALLBACK_LISTINGS);
+            if (listingUrl === DISCOUNT_LISTING) {
+              // Sort param blocked or renamed: fall back to the whole "saving"-sorted crawl.
+              console.log("Discount-sorted listing empty, falling back to saving sort");
+              listings.push(SALE_LISTING);
+            } else {
+              errors.push(`${listingUrl} returned no products`);
+              if (listingUrl === SALE_LISTING) listings.push(...FALLBACK_LISTINGS);
+            }
           }
         }
 
@@ -425,6 +436,18 @@ async function scrapeDjakSport(): Promise<void> {
         }
 
         console.log(`Running total: ${totalDeals} deals (${totalScraped} scraped)`);
+
+        // Discount-sorted: two straight pages with nothing at MIN_DISCOUNT = past the sale.
+        // (Two, not one, since configurable products' "Već od" price can differ a little
+        // from the % Djak sorts by.)
+        if (listingUrl === DISCOUNT_LISTING && products.length > 0) {
+          const qualifying = products.filter((p) => p.discountPercent >= MIN_DISCOUNT).length;
+          consecutiveBelowMin = qualifying === 0 ? consecutiveBelowMin + 1 : 0;
+          if (consecutiveBelowMin >= 2) {
+            console.log(`Two pages below ${MIN_DISCOUNT}% in the discount-sorted listing, stopping`);
+            break;
+          }
+        }
 
         currentPage++;
         await sleep(500 + Math.random() * 500);
