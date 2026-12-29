@@ -37,8 +37,7 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
   `scrape-<store>.yml`. Office Shoes stays dropped (Cloudflare blocks GHA; reviving needs a non-GHA IP).
   Scrapers break when a retailer changes markup or **rotates their sale-listing URL** (djaksport did this repeatedly).
 - Prefer crawling a store's **whole catalogue sorted by discount and stopping below 50%** over sale/campaign
-  pages, which rotate and miss items: djaksport (`product_list_order=promotion_calculated_discount_percent`),
-  buzz and extrasports (`sort=justDiscountByPriceDesc&limit=100`), sportdepot (outlet is discount-sorted).
+  pages, which rotate and miss items: buzz and extrasports (`sort=justDiscountByPriceDesc&limit=100`), sportdepot (outlet is discount-sorted).
 - Store specifics: **planeta** reads its Constructor.io search API (planetasport.rs itself is Cloudflare-blocked
   from GHA; if it returns 0, the public key/zone in the page source rotated). **sportdepot** must space requests
   6 s apart (it returns 429 faster). **sportvision** reads the shown final price (outlet items stack "+10%").
@@ -53,6 +52,8 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
   store's `SALE_URL` / sale param. djaksport no longer uses campaign slugs — it crawls
   `/all-products?product_list_order=saving` (discounted items first), so it's immune to campaign
   rotations and category renames (falls back to muskarci/zene/deca if that listing is empty). Its `?am_on_sale=1` filter is Cloudflare-blocked from GHA — don't use it.
+  Don't use its discount sort (`promotion_calculated_discount_percent`) either: it leaves out items, and stopping
+  below 50% there lost ~340 of ~1,500 valid deals (Dec 2026).
 - Scrapers never touch the DB directly: they write through the authed `POST /api/ingest` endpoint
   (`INGEST_URL` / `INGEST_SECRET` GitHub secrets), so they need the live Worker to run.
 - Every scraper: appends an md5 URL-hash suffix to the deal `id` (prevents unique-constraint
