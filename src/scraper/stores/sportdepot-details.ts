@@ -61,13 +61,19 @@ export function extractProductDetails(html: string): ProductDetails {
   const brand = typeof product.brand === "string" ? product.brand : product.brand?.name;
   result.brand = brand?.trim() || null;
 
-  // Sizes: variant names end in "(Veličinu: M)"; keep the in-stock ones.
+  // Sizes: variant names end in "(<option label>: <size>)" — the label varies per product
+  // ("Veličinu: M", "Size: 32", …), so accept any; keep the in-stock ones.
   const variants = product.hasVariant || [];
   result.hasVariants = variants.length > 0;
+  let parsed = 0;
   for (const v of variants) {
-    const size = v.name?.match(/\(Veli[čc]in[a-z]*:\s*([^)]+)\)\s*$/i)?.[1]?.trim();
+    const size = v.name?.match(/\(([^():]+):\s*([^()]+)\)\s*$/)?.[2]?.trim();
+    if (size) parsed++;
     if (size && inStock(v.offers) && !result.sizes.includes(size)) result.sizes.push(size);
   }
+  // Variants exist but none had a readable size: the name format changed, so "no sizes"
+  // would wrongly mean sold out. Report it as unrecognized instead (skipped, not deleted).
+  if (variants.length > 0 && parsed === 0) result.found = false;
 
   // "Outlet - rasprodaja > Zene > Odeca > Ski jakne i pantalone": gender from the
   // Muskarci/Zene/Deca segment, category from the most specific segment that maps.
