@@ -31,8 +31,19 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
   only web-app changes need a deploy.
 
 ## Scrapers — the main source of breakage
-- 6 store scrapers (planeta and officeshoes were dropped in 2026 over permanent Cloudflare blocks) in `src/scraper/stores/*.ts` (+ `*-details.ts`). They break when a retailer
-  changes markup or **rotates their sale-listing URL** (djaksport did this repeatedly).
+- 9 stores. **`src/lib/stores.ts` is the single store registry**: UI, filters, sitemap, health check,
+  Telegram and site copy ("Pratimo N prodavnica") all derive from it. Adding a store = registry entry +
+  `public/logos/` + `src/scraper/stores/<store>.ts` (+ `-details.ts`) + jobs in `nightly-scrape.yml` and a
+  `scrape-<store>.yml`. Office Shoes stays dropped (Cloudflare blocks GHA; reviving needs a non-GHA IP).
+  Scrapers break when a retailer changes markup or **rotates their sale-listing URL** (djaksport did this repeatedly).
+- Prefer crawling a store's **whole catalogue sorted by discount and stopping below 50%** over sale/campaign
+  pages, which rotate and miss items: djaksport (`product_list_order=promotion_calculated_discount_percent`),
+  buzz and extrasports (`sort=justDiscountByPriceDesc&limit=100`), sportdepot (outlet is discount-sorted).
+- Store specifics: **planeta** reads its Constructor.io search API (planetasport.rs itself is Cloudflare-blocked
+  from GHA; if it returns 0, the public key/zone in the page source rotated). **sportdepot** must space requests
+  6 s apart (it returns 429 faster). **sportvision** reads the shown final price (outlet items stack "+10%").
+- Details scrapers delete footwear/clothing with no in-stock sizes, but must **skip, not delete, when no size
+  picker can be read** (markup changed) — a redesign once wiped deals this way.
 - `src/scraper/health-check.ts` runs nightly and fails the job (GitHub emails) when a store drops below threshold.
 - **When a store scrapes ~0 deals:** the sale URL almost certainly rotated. Find the current
   discount listing on the live site (puppeteer-stealth gets past Cloudflare) and update that
