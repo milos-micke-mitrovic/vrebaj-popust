@@ -267,7 +267,8 @@ async function fetchPageProducts(page: Page, listingUrl: string, pageNum: number
                 if (sizeMatch) {
                   var size = sizeMatch[1];
                   // Filter out non-size labels (colors, etc)
-                  if (size && !sizes.includes(size) && size.length <= 5) {
+                  // length <= 5 drops colour labels; Adidas third sizes ("44 2/3") are 6 chars
+                  if (size && !sizes.includes(size) && (size.length <= 5 || /^\\d{2} [12]\\/3$/.test(size))) {
                     sizes.push(size);
                   }
                 }

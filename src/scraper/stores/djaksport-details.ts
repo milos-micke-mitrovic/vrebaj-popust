@@ -50,7 +50,8 @@ async function extractProductDetails(page: Page): Promise<ProductDetails> {
       sizeContainers.forEach(function(container) {
         container.querySelectorAll('.swatch-option.text').forEach(function(el) {
           var size = el.getAttribute('data-option-label') || (el.textContent || '').trim();
-          if (size && size.length <= 5 && /^[A-Za-z0-9.\\/]+$/.test(size)) {
+          // Also accept Adidas third sizes ("44 2/3") — normalizeSizes maps them to 44/45.
+          if (size && ((size.length <= 5 && /^[A-Za-z0-9.\\/]+$/.test(size)) || /^\\d{2} [12]\\/3$/.test(size))) {
             if (sizes.indexOf(size) === -1) sizes.push(size);
           }
         });
