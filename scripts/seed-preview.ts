@@ -11,15 +11,13 @@
  */
 import type { DealInput } from "../src/lib/ingest-types";
 import type { Store, Gender } from "../src/types/deal";
+import { STORE_IDS } from "../src/lib/stores";
 
 const BASE = process.env.PREVIEW_URL || "http://localhost:8787";
 const SECRET = process.env.INGEST_SECRET || "dev-ingest-secret";
 const INGEST = `${BASE}/api/ingest`;
 
-const STORES: Store[] = [
-  "djaksport", "nsport", "buzz",
-  "intersport", "sportvision", "trefsport",
-];
+const STORES: Store[] = STORE_IDS;
 const GENDERS: Gender[] = ["muski", "zenski", "deciji", "unisex"];
 // Mixed casing on purpose — the brand filter must match all of these via variants.
 const BRANDS = ["NIKE", "Nike", "adidas", "ADIDAS", "Puma", "New Balance", "NEW BALANCE", "Reebok"];

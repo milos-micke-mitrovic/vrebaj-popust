@@ -7,6 +7,7 @@ import { X, Share2 } from "lucide-react";
 import { Deal, Store } from "@/types/deal";
 import { formatPrice, getProxiedImageUrl } from "@/lib/utils";
 import { WishlistButton } from "@/components/wishlist-button";
+import { STORES } from "@/lib/stores";
 
 const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
 
@@ -16,14 +17,9 @@ function isNewDeal(createdAt: Date | string): boolean {
   return now - created < TWENTY_FOUR_HOURS;
 }
 
-const STORE_INFO: Record<Store, { name: string; logo: string; url: string }> = {
-  djaksport: { name: "Djak Sport", logo: "/logos/djaksport.png", url: "https://www.djaksport.com" },
-  sportvision: { name: "Sport Vision", logo: "/logos/sportvision.png", url: "https://www.sportvision.rs" },
-  nsport: { name: "N Sport", logo: "/logos/nsport.jpg", url: "https://www.n-sport.net" },
-  buzz: { name: "Buzz", logo: "/logos/buzz.png", url: "https://www.buzzsneakers.rs" },
-  intersport: { name: "Intersport", logo: "/logos/intersport.jpg", url: "https://www.intersport.rs" },
-  trefsport: { name: "Tref Sport", logo: "/logos/trefsport.png", url: "https://trefsport.com" },
-};
+const STORE_INFO = Object.fromEntries(
+  Object.entries(STORES).map(([id, s]) => [id, { name: s.cardName, logo: s.logo, url: s.url }])
+) as Record<Store, { name: string; logo: string; url: string }>;
 
 interface QuickViewModalProps {
   deal: Deal | null;

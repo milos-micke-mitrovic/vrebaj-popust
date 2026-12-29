@@ -7,6 +7,7 @@ import { ServiceWorkerCleanup } from "@/components/sw-cleanup";
 import { safeJsonLd } from "@/lib/json-ld";
 import "./globals.css";
 import "@/styles/effects.css";
+import { STORES, STORE_IDS } from "@/lib/stores";
 
 // Replace with your GA4 Measurement ID
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID || "";
@@ -150,7 +151,7 @@ export default async function RootLayout({
         <meta name="revisit-after" content="1 day" />
         {/* AI Search Optimization */}
         <meta name="ai-content-declaration" content="This website aggregates sports discounts from Serbian retailers. Content is factual and updated daily." />
-        <meta name="ai-summary" content="VrebajPopust - Serbian sports discount aggregator. Find Nike, Adidas, Puma and more with 50%+ discounts from Djak Sport, Sport Vision, N Sport, Buzz, Intersport, Tref Sport." />
+        <meta name="ai-summary" content={`VrebajPopust - Serbian sports discount aggregator. Find Nike, Adidas, Puma and more with 50%+ discounts from ${STORE_IDS.map((s) => STORES[s].cardName).join(", ")}.`} />
         <link rel="author" href="https://www.vrebajpopust.rs/o-nama" />
         <script
           type="application/ld+json"

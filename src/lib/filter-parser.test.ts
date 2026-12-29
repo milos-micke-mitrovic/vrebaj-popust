@@ -29,6 +29,22 @@ describe("parseFilterSlug", () => {
   it("marks an empty/unknown slug invalid", () => {
     expect(parseFilterSlug("").isValid).toBe(false);
   });
+
+  it("resolves every registry store slug, alone and with a brand", () => {
+    expect(parseFilterSlug("buzz").store).toBe("buzz");
+    expect(parseFilterSlug("intersport").store).toBe("intersport");
+    expect(parseFilterSlug("tref-sport").store).toBe("trefsport");
+    const p = parseFilterSlug("planeta-sport-nike");
+    expect(p.store).toBe("planeta");
+    expect(p.brand).toBe("NIKE");
+    expect(buildFilterSlug(p)).toBe("planeta-sport-nike");
+  });
+
+  it("lists every store page in the sitemap set", () => {
+    for (const slug of ["djak-sport", "planeta-sport", "sport-vision", "n-sport", "buzz", "intersport", "tref-sport"]) {
+      expect(SEO_FILTER_PAGES).toContain(slug);
+    }
+  });
 });
 
 describe("generateSeoTitle / brandDisplay", () => {

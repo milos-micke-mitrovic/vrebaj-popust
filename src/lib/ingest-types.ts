@@ -19,6 +19,9 @@ export interface DealInput {
   detailImageUrl?: string | null;
   categories?: string[];
   gender?: Gender;
+  // True when the listing already carries everything the details pass would add (sizes,
+  // gender, category) — e.g. planeta's search API — so the deal is marked detail-scraped.
+  detailsComplete?: boolean;
   // ISO-8601, stamped client-side so cleanupStaleProducts compares scrapedAt and
   // scrapeStartTime against the same (scraper) clock — avoids cross-clock skew.
   scrapedAt?: string;

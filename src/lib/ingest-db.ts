@@ -10,6 +10,7 @@ import type {
   ScrapeRunSummary,
 } from "@/lib/ingest-types";
 import type { Store } from "@/types/deal";
+import { STORES } from "@/lib/stores";
 
 /**
  * Expand compound sizes so exact-match filtering works.
@@ -60,14 +61,9 @@ export function normalizeSizes(sizes: string[]): string[] {
 
 // Minimum products for a scrape to be considered successful. If a run finds fewer,
 // cleanup is skipped so a broken scraper can't wipe a store's catalogue.
-const MIN_PRODUCTS_THRESHOLD: Record<Store, number> = {
-  djaksport: 10,
-  nsport: 5,
-  sportvision: 10,
-  buzz: 10,
-  intersport: 10,
-  trefsport: 5,
-};
+const MIN_PRODUCTS_THRESHOLD = Object.fromEntries(
+  Object.entries(STORES).map(([id, s]) => [id, s.minDeals])
+) as Record<Store, number>;
 
 /**
  * Upsert a batch of deals. Each is wrapped in its own try/catch so one bad product
@@ -104,6 +100,7 @@ export async function upsertDeals(
           ...(sizes && sizes.length > 0 && { sizes: stringifyStringArray(sizes) }),
           ...(deal.description != null && { description: deal.description }),
           ...(deal.detailImageUrl != null && { detailImageUrl: deal.detailImageUrl }),
+          ...(deal.detailsComplete && { detailsScrapedAt: scrapedAt }),
         },
         create: {
           id: deal.id,
@@ -121,6 +118,7 @@ export async function upsertDeals(
           categories: stringifyStringArray(deal.categories),
           gender: deal.gender || "unisex",
           scrapedAt,
+          ...(deal.detailsComplete && { detailsScrapedAt: scrapedAt }),
         },
       });
       ok++;

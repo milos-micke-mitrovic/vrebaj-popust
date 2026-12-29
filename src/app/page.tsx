@@ -13,6 +13,7 @@ import { ScrollReveal } from "@/components/scroll-reveal";
 import { getAllDealsAsync, STORE_INFO } from "@/lib/deals";
 import { Store } from "@/types/deal";
 import { safeJsonLd } from "@/lib/json-ld";
+import { STORE_IDS, storeNameList } from "@/lib/stores";
 
 // Revalidate every 5 minutes
 export const revalidate = 300;
@@ -20,7 +21,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Popusti preko 50% na patike i sportsku opremu | VrebajPopust",
   description:
-    "Najveći popusti i akcije preko 50% na patike, sportsku odeću i opremu na jednom mestu. Pratimo Djak Sport, Sport Vision, Intersport, N Sport, Buzz i Tref Sport. Ažurirano svakog dana.",
+    `Najveći popusti i akcije preko 50% na patike, sportsku odeću i opremu na jednom mestu. Pratimo ${storeNameList()}. Ažurirano svakog dana.`,
   keywords: [
     "popusti",
     "akcije",
@@ -93,7 +94,7 @@ export default async function Home() {
         name: "Koje prodavnice pratite?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Pratimo 6 najvećih sportskih prodavnica: Djak Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport i Tref Sport. Svi proizvodi se ažuriraju svakodnevno.",
+          text: `Pratimo ${STORE_IDS.length} najvećih sportskih prodavnica: ${storeNameList()}. Svi proizvodi se ažuriraju svakodnevno.`,
         },
       },
       {

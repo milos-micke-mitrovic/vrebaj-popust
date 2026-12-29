@@ -118,6 +118,24 @@ jobs:
         run: pnpm tsx src/scraper/stores/trefsport.ts
         timeout-minutes: 30
 
+  # Planeta: plain fetch against its hosted search API (planetasport.rs itself is
+  # Cloudflare-blocked from GHA). Sizes/gender come with it, so no details job.
+  scrape-planeta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - run: pnpm install
+      - run: pnpm prisma generate
+      - name: Run Planeta Sport scraper
+        run: pnpm tsx src/scraper/stores/planeta.ts
+        timeout-minutes: 30
+
   # Detail scrapers run in parallel, each waits only for its list scraper
   scrape-buzz-details:
     runs-on: ubuntu-latest
@@ -243,6 +261,7 @@ jobs:
       - scrape-sportvision
       - scrape-intersport
       - scrape-trefsport
+      - scrape-planeta
     if: always()
     steps:
       - uses: actions/checkout@v7
@@ -266,6 +285,7 @@ jobs:
       - scrape-sportvision
       - scrape-intersport
       - scrape-trefsport
+      - scrape-planeta
     if: always()
     # Best-effort: posting deals is secondary to scraping, so a Telegram/network hiccup
     # must never mark the whole Nightly Scrape run as failed (the script already retries).
@@ -295,6 +315,7 @@ jobs:
       - scrape-sportvision-details
       - scrape-intersport-details
       - scrape-trefsport-details
+      - scrape-planeta
     if: always()
     # Best-effort like Telegram: a push hiccup must never fail the nightly scrape.
     continue-on-error: true

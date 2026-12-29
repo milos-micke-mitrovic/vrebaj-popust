@@ -5,6 +5,7 @@ import { mapCategory } from "./category-mapper";
 import { extractGenderFromNameUrl } from "./gender-mapper";
 import { normalizeBrand } from "./brand-utils";
 import { parseStringArray } from "./json-array";
+import { STORES } from "@/lib/stores";
 
 // Map CategoryPath (e.g., "obuca/patike") to legacy Category type
 function mapCategoryPathToCategory(categoryPath: string): Category {
@@ -57,41 +58,9 @@ function getCategory(categories: string[], name: string, url?: string): Category
 }
 
 
-export const STORE_INFO: Record<
-  Store,
-  { name: string; logo: string; url: string }
-> = {
-  djaksport: {
-    name: "Djak Sport",
-    logo: "/logos/djaksport.png",
-    url: "https://www.djaksport.com",
-  },
-  sportvision: {
-    name: "Sport Vision",
-    logo: "/logos/sportvision.png",
-    url: "https://www.sportvision.rs",
-  },
-  nsport: {
-    name: "N Sport",
-    logo: "/logos/nsport.jpg",
-    url: "https://www.n-sport.net",
-  },
-  buzz: {
-    name: "Buzz Sneakers",
-    logo: "/logos/buzz.png",
-    url: "https://www.buzzsneakers.rs",
-  },
-  intersport: {
-    name: "Intersport",
-    logo: "/logos/intersport.jpg",
-    url: "https://www.intersport.rs",
-  },
-  trefsport: {
-    name: "Tref Sport",
-    logo: "/logos/trefsport.png",
-    url: "https://trefsport.com",
-  },
-};
+export const STORE_INFO = Object.fromEntries(
+  Object.entries(STORES).map(([id, s]) => [id, { name: s.name, logo: s.logo, url: s.url }])
+) as Record<Store, { name: string; logo: string; url: string }>;
 
 // Convert Prisma deal to app Deal type
 function convertDeal(prismaDeal: PrismaDeal): Deal {

@@ -1,15 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { TelegramFooterLink } from "@/components/telegram-cta";
+import { STORES, STORE_IDS } from "@/lib/stores";
 
-const STORES = [
-  { name: "Djak Sport", logo: "/logos/djaksport.png", slug: "djak-sport" },
-  { name: "Sport Vision", logo: "/logos/sportvision.png", slug: "sport-vision" },
-  { name: "N Sport", logo: "/logos/nsport.jpg", slug: "n-sport" },
-  { name: "Buzz", logo: "/logos/buzz.png", slug: "buzz" },
-  { name: "Intersport", logo: "/logos/intersport.jpg", slug: "intersport" },
-  { name: "Tref Sport", logo: "/logos/trefsport.png", slug: "tref-sport" },
-];
+const FOOTER_STORES = STORE_IDS.map((id) => ({ name: STORES[id].cardName, logo: STORES[id].logo, slug: STORES[id].slug }));
 
 export function Footer() {
   return (
@@ -27,7 +21,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-              Pronađi najveće sportske popuste preko 50% u Srbiji. Pratimo cene u 6 prodavnica i ažuriramo ponude svakodnevno.
+              Pronađi najveće sportske popuste preko 50% u Srbiji. Pratimo cene u {STORE_IDS.length} prodavnica i ažuriramo ponude svakodnevno.
             </p>
             <div className="mt-4">
               <TelegramFooterLink />
@@ -65,7 +59,7 @@ export function Footer() {
           <div>
             <h3 className="font-semibold text-gray-900 dark:text-white">Pratimo prodavnice</h3>
             <div className="mt-3 flex flex-wrap gap-3">
-              {STORES.map((store) => (
+              {FOOTER_STORES.map((store) => (
                 <Link
                   key={store.name}
                   href={`/ponude/${store.slug}`}

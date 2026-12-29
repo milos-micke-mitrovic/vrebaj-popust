@@ -1,11 +1,11 @@
 import { Category, Gender, Store } from "@/types/deal";
+import { STORES, STORE_BY_SLUG, STORE_IDS, storeNameList } from "@/lib/stores";
 
-// Known stores (URL slug → internal Store value)
-// Must match sitemap.ts exactly
-const STORE_SLUGS: Record<string, Store> = {
-  buzz: "buzz",
-  intersport: "intersport",
-};
+// Known stores (URL slug → internal Store value), from the store registry.
+// Single-word slugs are matched per dash-separated part; multi-word ones first, by substring.
+const STORE_SLUGS: Record<string, Store> = Object.fromEntries(
+  Object.entries(STORE_BY_SLUG).filter(([slug]) => !slug.includes("-"))
+);
 
 // Known genders (URL slug → internal value)
 const GENDER_SLUGS: Record<string, Gender> = {
@@ -28,14 +28,9 @@ const CATEGORY_SLUGS: Record<string, Category> = {
   ranac: "ranac",
 };
 
-// Known multi-word stores (URL slug → Store value)
-// Must match sitemap.ts exactly
-const MULTI_WORD_STORES: Record<string, Store> = {
-  "djak-sport": "djaksport",
-  "sport-vision": "sportvision",
-  "n-sport": "nsport",
-  "tref-sport": "trefsport",
-};
+const MULTI_WORD_STORES: Record<string, Store> = Object.fromEntries(
+  Object.entries(STORE_BY_SLUG).filter(([slug]) => slug.includes("-"))
+);
 
 // Known multi-word brands (URL slug → brand name for API)
 // These must be matched FIRST before splitting by dash
@@ -81,14 +76,9 @@ const CATEGORY_DISPLAY: Record<Category, string> = {
 };
 
 // Display names for stores
-const STORE_DISPLAY: Record<Store, string> = {
-  djaksport: "Djak Sport",
-  sportvision: "Sport Vision",
-  nsport: "N Sport",
-  buzz: "Buzz",
-  intersport: "Intersport",
-  trefsport: "Tref Sport",
-};
+const STORE_DISPLAY = Object.fromEntries(
+  Object.entries(STORES).map(([id, s]) => [id, s.cardName])
+) as Record<Store, string>;
 
 export interface ParsedFilter {
   gender: Gender | null;
@@ -205,7 +195,7 @@ export const SEO_FILTER_PAGES = [
   // Genders
   "muski", "zenski", "deciji",
   // Stores
-  "djak-sport", "sport-vision", "n-sport", "buzz", "intersport", "tref-sport",
+  ...STORE_IDS.map((s) => STORES[s].slug),
   // Brand + gender / brand + category / category + gender
   "nike-muski", "nike-zenski", "nike-patike", "nike-duksevi", "nike-jakne",
   "adidas-muski", "adidas-zenski", "adidas-patike", "adidas-duksevi", "adidas-jakne",
@@ -215,6 +205,7 @@ export const SEO_FILTER_PAGES = [
   "duksevi-muski", "duksevi-zenski", "helanke-zenski", "majice-muski", "majice-zenski",
   // Store + brand
   "djak-sport-nike", "djak-sport-adidas", "sport-vision-nike", "sport-vision-adidas",
+  "planeta-sport-nike", "planeta-sport-adidas",
   // Brand + category driven by search trends / Search Console
   "new-balance-patike", "jordan-patike", "the-north-face-jakne", "columbia-jakne",
   "under-armour-majice", "reebok-patike", "converse-patike", "vans-patike",
@@ -322,7 +313,7 @@ export function generateSeoIntro(parsed: ParsedFilter, count: number): string {
     count > 0
       ? `Trenutno izdvajamo ${count} ${count === 1 ? "proizvod" : "proizvoda"} na sniženju preko 50%.`
       : "Pratimo sniženja preko 50% i dodajemo nove ponude svakog dana.";
-  return `${subject} na popustu — sve na jednom mestu. ${countText} Cene poredimo iz vodećih sportskih prodavnica u Srbiji (Djak Sport, Sport Vision, N Sport, Buzz, Intersport i Tref Sport) kako biste lako pronašli najveće popuste. Ponude se ažuriraju svakodnevno.`;
+  return `${subject} na popustu — sve na jednom mestu. ${countText} Cene poredimo iz vodećih sportskih prodavnica u Srbiji (${storeNameList()}) kako biste lako pronašli najveće popuste. Ponude se ažuriraju svakodnevno.`;
 }
 
 /**

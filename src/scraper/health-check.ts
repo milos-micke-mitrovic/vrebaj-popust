@@ -2,6 +2,7 @@ import "dotenv/config";
 import type { Store } from "../types/deal";
 import type { ScrapeRunSummary } from "../lib/ingest-types";
 import { parseStringArray } from "../lib/json-array";
+import { STORE_IDS } from "../lib/stores";
 
 const INGEST_URL = process.env.INGEST_URL;
 const INGEST_SECRET = process.env.INGEST_SECRET;
@@ -22,14 +23,7 @@ async function fetchRecentRuns(sinceHours: number): Promise<ScrapeRunSummary[]> 
   return runs;
 }
 
-const ALL_STORES: Store[] = [
-  "djaksport",
-  "sportvision",
-  "nsport",
-  "buzz",
-  "intersport",
-  "trefsport",
-];
+const ALL_STORES: Store[] = STORE_IDS;
 
 // `--only <store>` checks a single store (used by a store's own retry workflow).
 const onlyIdx = process.argv.indexOf("--only");

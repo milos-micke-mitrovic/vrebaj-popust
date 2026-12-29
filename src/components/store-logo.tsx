@@ -3,15 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Store } from "@/types/deal";
+import { STORES } from "@/lib/stores";
 
-const STORE_STYLES: Record<Store, { name: string; color: string }> = {
-  djaksport: { name: "DJAK", color: "bg-red-600" },
-  sportvision: { name: "SV", color: "bg-orange-600" },
-  nsport: { name: "N-SPORT", color: "bg-green-600" },
-  buzz: { name: "BUZZ", color: "bg-yellow-500" },
-  intersport: { name: "INTER", color: "bg-blue-700" },
-  trefsport: { name: "TREF", color: "bg-teal-600" },
-};
+const STORE_STYLES = Object.fromEntries(
+  Object.entries(STORES).map(([id, s]) => [id, { name: s.badge, color: s.color }])
+) as Record<Store, { name: string; color: string }>;
 
 interface StoreLogoProps {
   store: Store;

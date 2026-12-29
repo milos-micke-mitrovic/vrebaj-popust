@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { STORE_IDS, storeNameList } from "@/lib/stores";
 
 interface FAQItem {
   question: string;
@@ -18,7 +19,7 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: "Koje prodavnice pratite?",
     answer:
-      "Pratimo 6 najvećih sportskih prodavnica: Djak Sport, Sport Vision, N Sport, Buzz Sneakers, Intersport i Tref Sport. Svi proizvodi se ažuriraju svakodnevno.",
+      `Pratimo ${STORE_IDS.length} najvećih sportskih prodavnica: ${storeNameList()}. Svi proizvodi se ažuriraju svakodnevno.`,
     icon: "🏪",
   },
   {

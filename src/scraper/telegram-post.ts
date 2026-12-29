@@ -6,6 +6,7 @@
 // Env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL_ID (@handle or -100… id),
 //      INGEST_URL, INGEST_SECRET, optional SITE_URL / TELEGRAM_COUNT.
 import "dotenv/config";
+import { STORES } from "../lib/stores";
 
 const BOT = process.env.TELEGRAM_BOT_TOKEN;
 const CHANNEL = process.env.TELEGRAM_CHANNEL_ID;
@@ -27,14 +28,9 @@ interface TopDeal {
   detailImageUrl: string | null;
 }
 
-const STORE_NAMES: Record<string, string> = {
-  djaksport: "Djak Sport",
-  sportvision: "Sport Vision",
-  nsport: "N Sport",
-  buzz: "Buzz",
-  intersport: "Intersport",
-  trefsport: "Tref Sport",
-};
+const STORE_NAMES: Record<string, string> = Object.fromEntries(
+  Object.entries(STORES).map(([id, s]) => [id, s.cardName])
+);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const fmt = (n: number) => Math.round(n).toLocaleString("de-DE"); // dot thousands: 1.234

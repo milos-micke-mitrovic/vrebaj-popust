@@ -58,7 +58,8 @@ export interface Deal extends Omit<RawDeal, "category"> {
   categories?: CategoryPath[];
 }
 
-export type Store = "djaksport" | "sportvision" | "nsport" | "buzz" | "intersport" | "trefsport";
+import type { Store } from "@/lib/stores";
+export type { Store };
 
 export interface ScrapeResult {
   store: Store;

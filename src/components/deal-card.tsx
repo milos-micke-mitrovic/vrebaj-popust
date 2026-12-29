@@ -12,6 +12,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useQuickView } from "@/context/quick-view-context";
 import { useRecentlyViewedContext } from "@/context/recently-viewed-context";
 import { Eye } from "lucide-react";
+import { STORES } from "@/lib/stores";
 
 const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
 
@@ -25,14 +26,9 @@ interface DealCardProps {
   deal: Deal;
 }
 
-const STORE_INFO: Record<Store, { name: string; logo: string; fallbackColor: string }> = {
-  djaksport: { name: "Djak Sport", logo: "/logos/djaksport.png", fallbackColor: "bg-red-600" },
-  sportvision: { name: "Sport Vision", logo: "/logos/sportvision.png", fallbackColor: "bg-orange-600" },
-  nsport: { name: "N Sport", logo: "/logos/nsport.jpg", fallbackColor: "bg-green-600" },
-  buzz: { name: "Buzz", logo: "/logos/buzz.png", fallbackColor: "bg-yellow-500" },
-  intersport: { name: "Intersport", logo: "/logos/intersport.jpg", fallbackColor: "bg-blue-700" },
-  trefsport: { name: "Tref Sport", logo: "/logos/trefsport.png", fallbackColor: "bg-teal-600" },
-};
+const STORE_INFO = Object.fromEntries(
+  Object.entries(STORES).map(([id, s]) => [id, { name: s.cardName, logo: s.logo, fallbackColor: s.color }])
+) as Record<Store, { name: string; logo: string; fallbackColor: string }>;
 
 export function DealCardSkeleton() {
   return (

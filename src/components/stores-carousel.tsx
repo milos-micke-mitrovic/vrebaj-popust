@@ -4,16 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Store } from "@/types/deal";
 import { STORE_INFO } from "@/lib/deals";
+import { STORES } from "@/lib/stores";
 
 // Store slugs for linking
-const STORE_SLUGS: Record<Store, string> = {
-  djaksport: "djak-sport",
-  sportvision: "sport-vision",
-  nsport: "n-sport",
-  buzz: "buzz",
-  intersport: "intersport",
-  trefsport: "tref-sport",
-};
+const STORE_SLUGS = Object.fromEntries(
+  Object.entries(STORES).map(([id, s]) => [id, s.slug])
+) as Record<Store, string>;
 
 interface StoresCarouselProps {
   stores: Store[];

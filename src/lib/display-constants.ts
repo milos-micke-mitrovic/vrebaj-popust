@@ -1,15 +1,11 @@
 import type { Store, Gender, Category, MainCategory, Subcategory } from "@/types/deal";
+import { STORES } from "@/lib/stores";
 
 export const ITEMS_PER_PAGE = 32;
 
-export const STORE_NAMES: Record<Store, string> = {
-  djaksport: "Djak Sport",
-  sportvision: "Sport Vision",
-  nsport: "N Sport",
-  buzz: "Buzz Sneakers",
-  intersport: "Intersport",
-  trefsport: "Tref Sport",
-};
+export const STORE_NAMES = Object.fromEntries(
+  Object.entries(STORES).map(([id, s]) => [id, s.name])
+) as Record<Store, string>;
 
 export const GENDER_NAMES: Record<Gender, string> = {
   muski: "Muškarci",
