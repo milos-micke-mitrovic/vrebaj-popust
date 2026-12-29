@@ -12,8 +12,11 @@ const BASE_URL = "https://www.n-sport.net";
 // Promo pages with discounts - outlet has the most products with high discounts
 const PROMO_PAGES = [
   `${BASE_URL}/index.php?mod=catalog&op=browse&view=promo&filters%5Bpromo%5D%5B0%5D=outlet`,
-  `${BASE_URL}/promos/popusti-od-40-do-70-sport.html`,
-  `${BASE_URL}/promos/popusti-do--60.html`,
+  // The /promos/<slug>.html URLs ignore ?pg=N (always page 1), so use the index.php
+  // form their pager links to, which paginates. Their pager also skips real pages
+  // (page 2 of "do -60" doesn't link to an existing page 3), so we don't follow it.
+  `${BASE_URL}/index.php?mod=catalog&op=browse&view=promo&sef_name=popusti-od-40-do-70-sport&filters%5Bpromo%5D%5B0%5D=Popusti+od+40%25+do+70%25+Sport`,
+  `${BASE_URL}/index.php?mod=catalog&op=browse&view=promo&sef_name=popusti-do--60&filters%5Bpromo%5D%5B0%5D=Popusti+do+-60%25`,
 ];
 
 const MIN_DISCOUNT = 50;
@@ -295,14 +298,11 @@ async function scrapeNSport(): Promise<void> {
       console.log(`\n=== Scraping: ${promoPage} ===`);
 
       let currentPage = 1;
-      const maxPages = 100; // Outlet has ~90 pages
-      let consecutivePagesWithNoNewDeals = 0;
-      const maxConsecutiveEmpty = 5; // Stop if 5 consecutive pages have no new deals
+      const maxPages = 100; // Outlet has ~40 pages (Dec 2026)
+      let pageUrl: string | null = promoPage;
+      const listingSeen = new Set<string>();
 
-      while (currentPage <= maxPages) {
-        // Handle pagination - use & if URL already has query params, otherwise use ?
-        const separator = promoPage.includes('?') ? '&' : '?';
-        const pageUrl = currentPage === 1 ? promoPage : `${promoPage}${separator}pg=${currentPage}`;
+      while (pageUrl && currentPage <= maxPages) {
         console.log(`\nPage ${currentPage}: ${pageUrl}`);
 
       try {
@@ -391,15 +391,15 @@ async function scrapeNSport(): Promise<void> {
           `Deals with ${MIN_DISCOUNT}%+ discount: ${totalDeals} (+${newDealsThisPage} new) (total scraped: ${totalScraped})`
         );
 
-        // Track consecutive pages with no new deals
-        if (newDealsThisPage === 0) {
-          consecutivePagesWithNoNewDeals++;
-          if (consecutivePagesWithNoNewDeals >= maxConsecutiveEmpty) {
-            console.log(`No new deals for ${maxConsecutiveEmpty} consecutive pages, moving to next promo page`);
-            break;
-          }
+        // Listings aren't sorted by discount, so keep paging until a page is empty or only
+        // repeats products we've already seen in this listing (past the last page).
+        const fresh = products.filter((p) => !listingSeen.has(p.url));
+        fresh.forEach((p) => listingSeen.add(p.url));
+        if (fresh.length === 0) {
+          console.log("No new products on this page — end of listing");
+          pageUrl = null;
         } else {
-          consecutivePagesWithNoNewDeals = 0;
+          pageUrl = `${promoPage}${promoPage.includes("?") ? "&" : "?"}pg=${currentPage + 1}`;
         }
 
         currentPage++;
