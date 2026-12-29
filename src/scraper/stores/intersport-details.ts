@@ -14,7 +14,7 @@ interface ProductDetails extends CartSizes {
   categories: string[];
 }
 
-async function fetchProductDetails(url: string, productName: string): Promise<ProductDetails> {
+export async function fetchProductDetails(url: string, productName: string): Promise<ProductDetails> {
   const result: ProductDetails = { sizes: [], stockLeft: null, soldOut: false, description: null, categories: [] };
 
   try {
@@ -36,17 +36,7 @@ async function fetchProductDetails(url: string, productName: string): Promise<Pr
 
     Object.assign(result, parseCartSizes(html));
 
-    // Extract categories from breadcrumbs
-    const breadcrumbs = doc.querySelectorAll('.breadcrumbs a, .breadcrumb a, nav a');
-    for (const el of breadcrumbs) {
-      const text = el.textContent?.trim() || "";
-      const category = mapCategory(text);
-      if (category && !result.categories.includes(category)) {
-        result.categories.push(category);
-      }
-    }
-
-    // Fallback: extract category from URL path
+    // Category from the URL path (more specific than the breadcrumb, e.g. sorc vs trenerka)
     if (result.categories.length === 0) {
       const urlLower = url.toLowerCase();
       if (urlLower.includes('/patike/') || urlLower.includes('-patike-')) result.categories.push('obuca/patike');
@@ -64,7 +54,7 @@ async function fetchProductDetails(url: string, productName: string): Promise<Pr
       else if (urlLower.includes('/kupaci/') || urlLower.includes('-kupaci-')) result.categories.push('odeca/kupaci');
     }
 
-    // Final fallback: extract category from product name
+    // Fallback: extract category from product name
     if (result.categories.length === 0 && productName) {
       const category = mapCategory(productName);
       if (category) {
@@ -72,11 +62,23 @@ async function fetchProductDetails(url: string, productName: string): Promise<Pr
       }
     }
 
-    // Extract description from product declaration
-    const descEl = doc.querySelector('#product-declaration p');
-    if (descEl) {
-      result.description = descEl.textContent?.trim().substring(0, 500) || null;
+    // Last resort: breadcrumb, often vaguer than the name ("Muškarci > Aksesoari > Torbe"),
+    // most specific level first
+    if (result.categories.length === 0) {
+      const crumbs = Array.from(doc.querySelectorAll('.breadcrumb_wrap a')) as Element[];
+      for (const el of crumbs.reverse()) {
+        const category = mapCategory(el.textContent || "");
+        if (category) {
+          result.categories.push(category);
+          break;
+        }
+      }
     }
+
+    // First paragraph of the product text. About half the products have none; don't fall
+    // back to #product-declaration, which is the legal label (importer, origin).
+    const descEl = doc.querySelector('#product-description-wrapper p');
+    result.description = descEl?.textContent?.replace(/\s+/g, " ").replace(/""/g, '"').trim().substring(0, 500) || null;
 
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

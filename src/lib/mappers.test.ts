@@ -18,6 +18,17 @@ describe("mapCategory", () => {
     // "Sneaker" + a clothing keyword must NOT resolve to obuca/patike
     expect(mapCategory("Sneaker majica")).not.toBe("obuca/patike");
   });
+
+  it("files tracksuit bottoms (\"donji deo\") under trenerke, not underwear", () => {
+    expect(mapCategory("Muška trenerka donji deo Nike Tech")).toBe("odeca/trenerke");
+    expect(mapCategory("RANG Donji deo stefan M")).toBe("odeca/trenerke");
+    expect(mapCategory("HUMMEL DONJI VEŠ BOXER")).toBe("odeca/donji-ves");
+    expect(mapCategory("Muške bokserice 3 pack")).toBe("odeca/donji-ves");
+  });
+
+  it("files shoe bags under bags, not shoes", () => {
+    expect(mapCategory("Unisex torba adidas Tiro L shoebag")).toBe("oprema/torbe");
+  });
 });
 
 describe("mapGender", () => {

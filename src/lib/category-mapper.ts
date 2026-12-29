@@ -58,7 +58,7 @@ export function mapCategory(text: string): CategoryPath | null {
     t.includes("cipel") ||
     t.includes("mokasine") ||
     t.includes("espadrile") ||
-    (t.includes("shoe") && !t.includes("sneaker"))
+    (t.includes("shoe") && !t.includes("sneaker") && !/shoe ?bag/.test(t))
   ) return "obuca/cipele";
 
   if (
@@ -171,12 +171,14 @@ export function mapCategory(text: string): CategoryPath | null {
 
   if (
     t.includes("bokseric") ||
-    (t.includes("donj") && (t.includes("ves") || t.includes("deo")))
+    (t.includes("donj") && /\bves\b/.test(t))
   ) return "odeca/donji-ves";
 
+  // "Donji deo" on its own is how stores name tracksuit bottoms, not underwear.
   if (
     t.includes("trenerk") ||
-    t.includes("tracksuit")
+    t.includes("tracksuit") ||
+    t.includes("donji deo")
   ) return "odeca/trenerke";
 
   if (
