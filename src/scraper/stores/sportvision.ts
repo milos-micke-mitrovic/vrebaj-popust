@@ -104,8 +104,13 @@ async function fetchPageProducts(page: Page, pageNum: number): Promise<{ product
           // Use data attributes directly - most reliable source
           var name = container.dataset.productname || '';
           var brand = container.dataset.productbrand || null;
-          var salePrice = container.dataset.productprice || '';
-          var originalPrice = container.dataset.productprevprice || '';
+          // Outlet items often stack an extra discount ("Popust 38% + 10%"). The
+          // data-productprice attribute is the price BEFORE that extra cut, so read
+          // the shown final price (.nb-price-sale) and the "Stara cena" (.nb-price-old).
+          var saleEl = container.querySelector('.nb-price-sale .nbf-price-value');
+          var oldEl = container.querySelector('.nb-price-old .nbf-price-value');
+          var salePrice = (saleEl && saleEl.textContent.trim()) || container.dataset.productprice || '';
+          var originalPrice = (oldEl && oldEl.textContent.trim()) || container.dataset.productprevprice || '';
           var discountPercent = parseInt(container.dataset.productdiscount, 10) || 0;
 
           // Get URL from product link
@@ -159,8 +164,8 @@ async function fetchPageProducts(page: Page, pageNum: number): Promise<{ product
   const products: RawProduct[] = result.products.map(p => {
     const original = parsePrice(p.originalPrice);
     const sale = parsePrice(p.salePrice);
-    // data-productdiscount no longer matches the shown markdown (e.g. "20" on an
-    // 8.399 → 4.999 item), so trust the prices and keep the attribute as a fallback.
+    // data-productdiscount is only the stacked extra % (e.g. the "+10%"), not the
+    // total markdown, so compute from the prices and keep it only as a fallback.
     const discount = calcDiscount(original, sale) || p.discountPercent;
     return {
       name: p.name,
