@@ -2,18 +2,20 @@ import { createHash } from "crypto";
 import puppeteer from "puppeteer-extra";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
 import type { Browser, Page } from "puppeteer";
-import { upsertDeal, logScrapeRun, disconnect, cleanupStaleProducts, Store, Gender } from "../db-writer";
+import { upsertDeal, logScrapeRun, disconnect, cleanupStaleProducts, Store } from "../db-writer";
 import { mapCategory } from "../../lib/category-mapper";
 
 puppeteer.use(StealthPlugin());
 
 const STORE: Store = "buzz";
 const BASE_URL = "https://www.buzzsneakers.rs";
-const SALE_PAGES = [
-  { url: `${BASE_URL}/proizvodi/buzz-sale-men`, gender: "muski" as Gender },
-  { url: `${BASE_URL}/proizvodi/buzz-sale-women`, gender: "zenski" as Gender },
-  { url: `${BASE_URL}/proizvodi/buzz-sale-kids`, gender: "deciji" as Gender },
-];
+// The whole catalogue sorted by discount, 100 per page. The buzz-sale-{men,women,kids}
+// sections missed ~40% of the site's 50%+ items (Dec 2026), so crawl the sorted catalogue
+// and stop at the first page with nothing at MIN_DISCOUNT. Gender comes from the
+// product page's "Pol" spec in buzz-details.
+const LISTING_URL = (page: number) =>
+  `${BASE_URL}/proizvodi${page > 1 ? `/page-${page}` : ""}?sort=justDiscountByPriceDesc&limit=100`;
+const MAX_PAGES = 15;
 const MIN_DISCOUNT = 50;
 
 interface RawProduct {
@@ -113,7 +115,8 @@ async function extractProducts(page: Page): Promise<RawProduct[]> {
         var imgEl = el.querySelector('img');
         var imageUrl = '';
         if (imgEl) {
-          imageUrl = imgEl.src || imgEl.dataset.originalImg || '';
+          // Images are lazy-loaded: the real URL is in data-original-img until scrolled into view
+          imageUrl = imgEl.dataset.originalImg || imgEl.src || '';
           if (imageUrl.startsWith('//')) {
             imageUrl = 'https:' + imageUrl;
           } else if (imageUrl.startsWith('/')) {
@@ -139,97 +142,6 @@ async function extractProducts(page: Page): Promise<RawProduct[]> {
   `) as Promise<RawProduct[]>;
 }
 
-async function autoScroll(page: Page): Promise<void> {
-  await page.evaluate(`
-    (function() {
-      return new Promise(function(resolve) {
-        var totalHeight = 0;
-        var distance = 500;
-        var maxScrolls = 30;
-        var scrollCount = 0;
-
-        var timer = setInterval(function() {
-          var scrollHeight = document.body.scrollHeight;
-          window.scrollBy(0, distance);
-          totalHeight += distance;
-          scrollCount++;
-
-          if (totalHeight >= scrollHeight || scrollCount >= maxScrolls) {
-            clearInterval(timer);
-            resolve();
-          }
-        }, 200);
-      });
-    })()
-  `);
-}
-
-async function clickLoadMoreUntilDone(page: Page): Promise<void> {
-  const maxClicks = 50; // Safety limit
-  let clicks = 0;
-
-  while (clicks < maxClicks) {
-    // Click the load more button by finding it via text content
-    const clicked = await page.evaluate(() => {
-      // Try common selectors first
-      const selectors = [
-        'a.load-more',
-        'button.load-more',
-        '.load-more',
-        '.show-more',
-        '[class*="load-more"]',
-        '[class*="show-more"]'
-      ];
-
-      for (const sel of selectors) {
-        const el = document.querySelector(sel);
-        if (el && (el as HTMLElement).offsetParent !== null) {
-          (el as HTMLElement).click();
-          return true;
-        }
-      }
-
-      // Try finding by text content
-      const buttons = document.querySelectorAll('a, button, div[onclick], span[onclick]');
-      for (const btn of buttons) {
-        const text = btn.textContent?.toLowerCase().trim() || '';
-        if (
-          text.includes('prikaži više') ||
-          text.includes('prikazi vise') ||
-          text.includes('load more') ||
-          text.includes('učitaj još') ||
-          text.includes('ucitaj jos') ||
-          text === 'više' ||
-          text === 'vise'
-        ) {
-          // Check if visible
-          const htmlEl = btn as HTMLElement;
-          if (htmlEl.offsetParent !== null) {
-            htmlEl.click();
-            return true;
-          }
-        }
-      }
-      return false;
-    });
-
-    if (!clicked) {
-      console.log("No more 'Load More' button found or clickable");
-      break;
-    }
-
-    clicks++;
-    console.log(`  Clicked 'Load More' (${clicks})`);
-
-    // Wait for new products to load
-    await sleep(2500 + Math.random() * 1500);
-    await autoScroll(page);
-    await sleep(1000);
-  }
-
-  console.log(`Total 'Load More' clicks: ${clicks}`);
-}
-
 async function scrapeBuzz(): Promise<void> {
   const errors: string[] = [];
   const seenUrls = new Set<string>();
@@ -237,8 +149,7 @@ async function scrapeBuzz(): Promise<void> {
   let totalDeals = 0;
   const scrapeStartTime = new Date(); // Track when scrape started for cleanup
 
-  console.log("Starting Buzz Sneakers scraper with stealth mode...");
-  console.log(`Scraping ${SALE_PAGES.length} sale sections`);
+  console.log("Starting Buzz Sneakers scraper (catalogue sorted by discount)...");
   console.log(`Min discount: ${MIN_DISCOUNT}%`);
 
   const browser = await launchBrowser();
@@ -247,111 +158,73 @@ async function scrapeBuzz(): Promise<void> {
     const page = await browser.newPage();
     await page.setViewport({ width: 1920, height: 1080 });
 
-    for (const salePage of SALE_PAGES) {
-      console.log(`\n=== Scraping: ${salePage.url} (${salePage.gender}) ===`);
+    for (let pageNum = 1; pageNum <= MAX_PAGES; pageNum++) {
+      const url = LISTING_URL(pageNum);
+      console.log(`\n=== Page ${pageNum}: ${url} ===`);
 
       try {
-        await page.goto(salePage.url, {
-          waitUntil: "networkidle2",
-          timeout: 90000,
-        });
-
-        // Wait for products to load
+        await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
         try {
-          await page.waitForSelector('.product-item, [data-productid]', { timeout: 15000 });
-          console.log("Product grid loaded");
+          await page.waitForSelector(".product-item[data-productid]", { timeout: 15000 });
         } catch {
-          console.log("Waiting for product grid timed out, continuing...");
+          console.log("Product grid not found");
         }
-
-        await sleep(2000 + Math.random() * 2000);
-        await autoScroll(page);
-        await sleep(2000);
-
-        // Click "Load More" button repeatedly until all products are loaded
-        console.log("Loading all products via 'Load More' button...");
-        await clickLoadMoreUntilDone(page);
-
-        // Final scroll to ensure all images are loaded
-        await autoScroll(page);
-        await sleep(2000);
 
         const products = await extractProducts(page);
-        console.log(`Found ${products.length} product elements after loading all`);
+        console.log(`Found ${products.length} products`);
+        if (products.length === 0) break;
+        if (pageNum === 1) console.log("Sample product:", JSON.stringify(products[0], null, 2));
 
-        if (products.length === 0) {
-          console.log("No products found");
-          continue;
-        }
-
-        if (products.length > 0 && salePage === SALE_PAGES[0]) {
-          console.log("Sample product:", JSON.stringify(products[0], null, 2));
-        }
-
-        let sectionDeals = 0;
+        let pageDeals = 0;
         for (const product of products) {
-          // Skip duplicates
           if (seenUrls.has(product.url)) continue;
           seenUrls.add(product.url);
+          totalScraped++;
 
           const originalPrice = parsePrice(product.originalPrice);
           const salePrice = parsePrice(product.salePrice);
-
           if (originalPrice <= 0 || salePrice <= 0) continue;
           if (salePrice >= originalPrice) continue;
 
-          const discountPercent =
-            product.discountPercent || calcDiscount(originalPrice, salePrice);
+          const discountPercent = product.discountPercent || calcDiscount(originalPrice, salePrice);
+          if (discountPercent < MIN_DISCOUNT) continue;
+          pageDeals++;
 
-          if (discountPercent >= MIN_DISCOUNT) {
-            const cat = mapCategory(product.name + " " + product.url);
-            const categories = cat ? [cat] : [];
-
-            // Debug: log clothing items
-            if (categories.some(c => c.startsWith("odeca/")) || product.name.toLowerCase().includes("majic") || product.name.toLowerCase().includes("duks") || product.name.toLowerCase().includes("jakn")) {
-              console.log(`  [CLOTHING] ${product.name}`);
-              console.log(`    URL: ${product.url}`);
-              console.log(`    Categories: ${categories.join(", ") || "NONE"}`);
-            }
-
-            // Per-deal guard: one malformed product must not abort the run.
-            try {
-              await upsertDeal({
-                id: generateId(product.url),
-                store: STORE,
-                name: product.name,
-                brand: product.brand,
-                originalPrice,
-                salePrice,
-                discountPercent,
-                url: product.url,
-                imageUrl: product.imageUrl,
-                gender: salePage.gender,
-                categories,
-              });
-              sectionDeals++;
-              totalDeals++;
-            } catch (err) {
-              const message = err instanceof Error ? err.message : String(err);
-              errors.push(`upsert ${product.url}: ${message}`);
-              console.error(`Upsert failed for ${product.url}:`, message);
-            }
+          const cat = mapCategory(product.name + " " + product.url);
+          // Per-deal guard: one malformed product must not abort the run.
+          try {
+            await upsertDeal({
+              id: generateId(product.url),
+              store: STORE,
+              name: product.name,
+              brand: product.brand,
+              originalPrice,
+              salePrice,
+              discountPercent,
+              url: product.url,
+              imageUrl: product.imageUrl,
+              // "unisex" never overwrites a stored gender; buzz-details sets it from "Pol".
+              gender: "unisex",
+              categories: cat ? [cat] : [],
+            });
+            totalDeals++;
+          } catch (err) {
+            const message = err instanceof Error ? err.message : String(err);
+            errors.push(`upsert ${product.url}: ${message}`);
+            console.error(`Upsert failed for ${product.url}:`, message);
           }
         }
 
-        totalScraped += products.length;
-        console.log(
-          `Section ${salePage.gender}: ${sectionDeals} deals with ${MIN_DISCOUNT}%+ (total products: ${products.length})`
-        );
-        console.log(`Running total: ${totalDeals} deals (${totalScraped} scraped)`);
+        console.log(`Page ${pageNum}: ${pageDeals} deals at ${MIN_DISCOUNT}%+ (running total ${totalDeals})`);
+        // Sorted by discount: a page with nothing qualifying means we're past the sale.
+        if (pageDeals === 0) break;
 
-        // Delay between sections
-        await sleep(3000 + Math.random() * 2000);
-
+        await sleep(1500 + Math.random() * 1500);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        errors.push(`${salePage.gender}: ${message}`);
-        console.error(`Error scraping ${salePage.gender}:`, message);
+        errors.push(`page ${pageNum}: ${message}`);
+        console.error(`Error on page ${pageNum}:`, message);
+        break;
       }
     }
   } finally {

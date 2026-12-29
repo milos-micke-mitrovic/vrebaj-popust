@@ -3,6 +3,7 @@ import StealthPlugin from "puppeteer-extra-plugin-stealth";
 import type { Browser, Page } from "puppeteer";
 import { getDealsForDetailScraping, updateDealDetails, deleteDealByUrl, disconnect } from "../db-writer";
 import { mapCategory } from "../../lib/category-mapper";
+import { mapGender } from "../../lib/gender-mapper";
 
 puppeteer.use(StealthPlugin());
 
@@ -31,14 +32,24 @@ async function launchBrowser(): Promise<Browser> {
 
 interface ProductDetails {
   sizes: string[];
+  pol: string;
+  // False when the page has no size picker at all (markup changed, e.g. a move to
+  // NBSHOP 7 like Sport Vision did) — then "no sizes" can't be trusted to mean sold out.
+  hasSizeList: boolean;
 }
 
 async function extractProductDetails(page: Page): Promise<ProductDetails> {
   return page.evaluate(`
     (function() {
       var result = {
-        sizes: []
+        sizes: [],
+        pol: '',
+        hasSizeList: !!document.querySelector('.product-attributes li, li[data-productsize-name], [class*="nb-product-size-list"]')
       };
+
+      // Gender from the spec table row <tr class="attr-pol"><td>Pol</td><td>Za žene</td></tr>
+      var polCell = document.querySelector('tr.attr-pol td:nth-child(2)');
+      if (polCell) result.pol = (polCell.textContent || '').trim();
 
       // Extract sizes from Buzz size selector
       // Buzz uses: <li data-productsize-name="5-" class="ease">38 2/3</li>
@@ -106,6 +117,14 @@ async function scrapeBuzzDetails(): Promise<void> {
 
         console.log(`  Sizes: ${details.sizes.length > 0 ? details.sizes.join(", ") : "none"}`);
         console.log(`  Categories: ${categories.join(", ") || "none (keeping existing)"}`);
+        const gender = details.pol ? mapGender(details.pol) : null;
+        console.log(`  Gender: ${gender || "not detected"}${details.pol ? ` (Pol: ${details.pol})` : ""}`);
+
+        if (details.sizes.length === 0 && !details.hasSizeList) {
+          errors++;
+          console.log(`  ⚠ No size picker found (markup changed?) — skipped`);
+          continue;
+        }
 
         if (details.sizes.length === 0) {
           if (cat && (cat.startsWith("obuca/") || cat.startsWith("odeca/"))) {
@@ -115,11 +134,12 @@ async function scrapeBuzzDetails(): Promise<void> {
           }
         }
 
-        // Only update sizes and categories (don't overwrite gender - it's set correctly by list scraper)
-        // Only update categories if we extracted some
+        // Gender comes from "Pol" here: the listing crawls the whole catalogue, which
+        // has no men/women sections. Only update categories/gender when found.
         await updateDealDetails(deal.url, {
           sizes: details.sizes,
           ...(categories.length > 0 && { categories }),
+          ...(gender && { gender }),
         });
 
         processed++;
