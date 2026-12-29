@@ -1,6 +1,7 @@
-import { getDealsForDetailScraping, updateDealDetails, deleteDealByUrl, disconnect } from "../db-writer";
+import { getDealsForDetailScraping, updateDealDetails, deleteDealByUrl, disconnect, REFRESH_NIGHTLY } from "../db-writer";
 import { mapCategory } from "../../lib/category-mapper";
 import { mapGender } from "../../lib/gender-mapper";
+import { parseCartSizes, type CartSizes } from "./cart-sizes";
 
 const STORE = "nsport" as const;
 
@@ -8,13 +9,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-interface ProductDetails {
-  sizes: string[];
-}
-
-async function fetchProductDetails(url: string): Promise<ProductDetails> {
-  const result: ProductDetails = { sizes: [] };
-
+async function fetchProductDetails(url: string): Promise<CartSizes> {
   try {
     const response = await fetch(url, {
       headers: {
@@ -30,45 +25,17 @@ async function fetchProductDetails(url: string): Promise<ProductDetails> {
 
     const html = await response.text();
 
-    // Extract sizes from data-size attributes on input elements
-    // Pattern: <input ... class="fnc-product-cart-size" ... data-size="36-37">
-    const sizeRegex = /<input[^>]+class="fnc-product-cart-size[^"]*"[^>]+data-size="([^"]+)"/g;
-    let match;
-    const seenSizes = new Set<string>();
-
-    while ((match = sizeRegex.exec(html)) !== null) {
-      const size = match[1].trim();
-      // Filter: must be alphanumeric with optional dash/slash (e.g., "42", "36-37", "XL", "S/M")
-      if (size && !seenSizes.has(size) && /^[\dA-Za-z][\dA-Za-z\-\/]*$/.test(size)) {
-        seenSizes.add(size);
-        result.sizes.push(size);
-      }
-    }
-
-    // Alternative pattern: data-size before class
-    if (result.sizes.length === 0) {
-      const altSizeRegex = /<input[^>]+data-size="([^"]+)"[^>]+class="fnc-product-cart-size/g;
-      while ((match = altSizeRegex.exec(html)) !== null) {
-        const size = match[1].trim();
-        if (size && !seenSizes.has(size) && /^[\dA-Za-z][\dA-Za-z\-\/]*$/.test(size)) {
-          seenSizes.add(size);
-          result.sizes.push(size);
-        }
-      }
-    }
-
+    return parseCartSizes(html);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(`Failed to fetch: ${message}`);
   }
-
-  return result;
 }
 
 async function scrapeNSportDetails(): Promise<void> {
   console.log("Starting N-Sport detail scraper (fast HTTP mode)...");
 
-  const deals = await getDealsForDetailScraping(STORE);
+  const deals = await getDealsForDetailScraping(STORE, REFRESH_NIGHTLY);
   console.log(`Found ${deals.length} deals without details`);
 
   if (deals.length === 0) {
@@ -93,6 +60,7 @@ async function scrapeNSportDetails(): Promise<void> {
       const gender = mapGender(deal.name);
 
       if (details.sizes.length === 0) {
+        if (!details.soldOut) throw new Error("no size picker found (markup changed?) - skipped");
         if (cat && (cat.startsWith("obuca/") || cat.startsWith("odeca/"))) {
           await deleteDealByUrl(deal.url);
           console.log(`${progress} ✗ ${deal.name.substring(0, 40)}... | Deleted (no sizes available)`);
@@ -102,6 +70,7 @@ async function scrapeNSportDetails(): Promise<void> {
 
       await updateDealDetails(deal.url, {
         sizes: details.sizes,
+        stockLeft: details.stockLeft,
         ...(cat && { categories: [cat] }),
         ...(gender && { gender }),
       });

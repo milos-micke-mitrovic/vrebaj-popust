@@ -1,6 +1,7 @@
 import { JSDOM } from "jsdom";
-import { getDealsForDetailScraping, updateDealDetails, deleteDealByUrl, disconnect } from "../db-writer";
+import { getDealsForDetailScraping, updateDealDetails, deleteDealByUrl, disconnect, REFRESH_NIGHTLY } from "../db-writer";
 import { mapCategory } from "../../lib/category-mapper";
+import { parseCartSizes, type CartSizes } from "./cart-sizes";
 
 const STORE = "intersport" as const;
 
@@ -8,14 +9,13 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-interface ProductDetails {
-  sizes: string[];
+interface ProductDetails extends CartSizes {
   description: string | null;
   categories: string[];
 }
 
 async function fetchProductDetails(url: string, productName: string): Promise<ProductDetails> {
-  const result: ProductDetails = { sizes: [], description: null, categories: [] };
+  const result: ProductDetails = { sizes: [], stockLeft: null, soldOut: false, description: null, categories: [] };
 
   try {
     const response = await fetch(url, {
@@ -34,28 +34,7 @@ async function fetchProductDetails(url: string, productName: string): Promise<Pr
     const dom = new JSDOM(html);
     const doc = dom.window.document;
 
-    // Extract sizes from input elements with data-size attribute
-    const sizeInputs = doc.querySelectorAll('input.fnc-product-cart-size[data-size]');
-    const seenSizes = new Set<string>();
-    for (const input of sizeInputs) {
-      const size = input.getAttribute('data-size')?.trim();
-      if (size && !seenSizes.has(size)) {
-        seenSizes.add(size);
-        result.sizes.push(size);
-      }
-    }
-
-    // Fallback: try size-list li elements
-    if (result.sizes.length === 0) {
-      const sizeItems = doc.querySelectorAll('.size-list li, .size-values');
-      for (const item of sizeItems) {
-        const size = item.textContent?.trim();
-        if (size && !seenSizes.has(size) && /^[\dA-Za-z][\dA-Za-z\-\/\.\s]*$/.test(size)) {
-          seenSizes.add(size);
-          result.sizes.push(size);
-        }
-      }
-    }
+    Object.assign(result, parseCartSizes(html));
 
     // Extract categories from breadcrumbs
     const breadcrumbs = doc.querySelectorAll('.breadcrumbs a, .breadcrumb a, nav a');
@@ -110,7 +89,7 @@ async function fetchProductDetails(url: string, productName: string): Promise<Pr
 async function scrapeIntersportDetails(): Promise<void> {
   console.log("Starting Intersport detail scraper...");
 
-  const deals = await getDealsForDetailScraping(STORE);
+  const deals = await getDealsForDetailScraping(STORE, REFRESH_NIGHTLY);
   console.log(`Found ${deals.length} deals without details`);
 
   if (deals.length === 0) {
@@ -133,6 +112,7 @@ async function scrapeIntersportDetails(): Promise<void> {
 
       // If no sizes found and product is footwear/clothing, delete it
       if (details.sizes.length === 0) {
+        if (!details.soldOut) throw new Error("no size picker found (markup changed?) - skipped");
         const cat = mapCategory(deal.name + " " + deal.url);
         if (cat && (cat.startsWith("obuca/") || cat.startsWith("odeca/"))) {
           await deleteDealByUrl(deal.url);
@@ -142,6 +122,7 @@ async function scrapeIntersportDetails(): Promise<void> {
       } else {
         await updateDealDetails(deal.url, {
           sizes: details.sizes,
+          stockLeft: details.stockLeft,
           description: details.description,
           ...(details.categories.length > 0 && { categories: details.categories }),
         });

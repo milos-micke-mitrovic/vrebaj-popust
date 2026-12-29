@@ -2,12 +2,20 @@ import { describe, it, expect } from "vitest";
 import {
   parsePrice,
   calcDiscount,
+  isLowStock,
   cleanProductName,
   toTitleCase,
   formatProductName,
   getProxiedImageUrl,
   getAbsoluteImageUrl,
 } from "./utils";
+
+describe("isLowStock", () => {
+  it("flags 1-3 pieces only, never unknown or zero stock", () => {
+    expect([1, 3].map(isLowStock)).toEqual([true, true]);
+    expect([0, 4, null, undefined].map(isLowStock)).toEqual([false, false, false, false]);
+  });
+});
 
 describe("parsePrice", () => {
   it("parses Serbian-formatted prices (dot thousands, comma decimals)", () => {

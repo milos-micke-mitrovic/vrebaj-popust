@@ -30,6 +30,14 @@ export function calcDiscount(original: number, sale: number): number {
   return Math.round(((original - sale) / original) * 100);
 }
 
+// At 3 pieces or fewer a product is about to go (roughly 1 in 5 deals where stock is known).
+const LOW_STOCK_MAX = 3;
+
+/** Whether a deal is down to its last pieces. Unknown stock (null) never counts. */
+export function isLowStock(stockLeft: number | null | undefined): boolean {
+  return stockLeft != null && stockLeft > 0 && stockLeft <= LOW_STOCK_MAX;
+}
+
 /**
  * Generate unique ID for a deal
  */

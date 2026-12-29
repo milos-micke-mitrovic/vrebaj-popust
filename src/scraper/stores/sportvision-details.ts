@@ -1,5 +1,5 @@
 import { JSDOM } from "jsdom";
-import { getDealsForDetailScraping, updateDealDetails, deleteDealByUrl, disconnect, Gender } from "../db-writer";
+import { getDealsForDetailScraping, updateDealDetails, deleteDealByUrl, disconnect, REFRESH_NIGHTLY, Gender } from "../db-writer";
 import { mapCategory } from "../../lib/category-mapper";
 import { mapGender } from "../../lib/gender-mapper";
 
@@ -7,6 +7,7 @@ const STORE = "sportvision" as const;
 
 interface ProductDetails {
   sizes: string[];
+  stockLeft: number | null; // pieces left across the in-stock sizes; null = page does not say
   categories: string[];
   gender: Gender | null;
   // False when the page has no size picker at all — i.e. the markup changed and
@@ -47,6 +48,7 @@ function extractProductDetails(html: string): ProductDetails {
 
   const result: ProductDetails = {
     sizes: [],
+    stockLeft: null,
     categories: [],
     gender: null,
     hasSizeList: false,
@@ -58,12 +60,22 @@ function extractProductDetails(html: string): ProductDetails {
   const sizeList = doc.querySelector('[class*="nb-product-size-list"]');
   result.hasSizeList = !!sizeList;
   if (sizeList) {
+    // Stock sits outside the boxes, as data-combination-quantity-<combid>="3.0000".
+    const stock = new Map(
+      [...html.matchAll(/data-combination-quantity-(\d+)="(\d+)/g)].map((m) => [m[1], parseInt(m[2], 10)])
+    );
+    let stockLeft: number | null = 0;
     for (const el of sizeList.querySelectorAll('[data-productsize-name]:not(.disabled)')) {
       // data-filter_sizeName_value is the plain "Veličina" (EU for shoes);
       // data-productsize-name is US for shoes, so it's only a fallback.
       const size = (el.getAttribute('data-filter_sizeName_value') || el.getAttribute('data-productsize-name'))?.trim();
-      if (size && !result.sizes.includes(size)) result.sizes.push(size);
+      if (size && !result.sizes.includes(size)) {
+        result.sizes.push(size);
+        const pieces = stock.get(el.getAttribute('data-productsize-combid') || '');
+        stockLeft = stockLeft === null || pieces === undefined ? null : stockLeft + pieces;
+      }
     }
+    if (result.sizes.length > 0) result.stockLeft = stockLeft;
   }
 
   // Specification grid: rows of <p>label</p><p|a>value</p> ("Pol", "Kategorija").
@@ -120,7 +132,7 @@ function extractProductDetails(html: string): ProductDetails {
 async function scrapeSportVisionDetails(): Promise<void> {
   console.log("Starting SportVision detail scraper (fetch mode)...");
 
-  const deals = await getDealsForDetailScraping(STORE);
+  const deals = await getDealsForDetailScraping(STORE, REFRESH_NIGHTLY);
   console.log(`Found ${deals.length} deals without details`);
 
   if (deals.length === 0) {
@@ -168,6 +180,7 @@ async function scrapeSportVisionDetails(): Promise<void> {
       // Only update categories/gender if we found values (don't overwrite existing)
       await updateDealDetails(deal.url, {
         sizes: details.sizes,
+        stockLeft: details.stockLeft,
         ...(details.categories.length > 0 && { categories: details.categories }),
         ...(details.gender && { gender: details.gender }),
       });

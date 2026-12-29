@@ -82,6 +82,7 @@ function convertDeal(prismaDeal: PrismaDeal): Deal {
     scrapedAt: prismaDeal.scrapedAt,
     createdAt: prismaDeal.createdAt,
     sizes,
+    stockLeft: prismaDeal.stockLeft,
     description: prismaDeal.description,
     detailImageUrl: prismaDeal.detailImageUrl,
     detailsScrapedAt: prismaDeal.detailsScrapedAt || undefined,

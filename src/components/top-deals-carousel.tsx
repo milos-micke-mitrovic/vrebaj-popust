@@ -11,6 +11,7 @@ import { WishlistButton } from "@/components/wishlist-button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useDragScroll } from "@/hooks/use-drag-scroll";
 import { STORES } from "@/lib/stores";
+import { LowStockBadge } from "@/components/low-stock-badge";
 
 const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
 
@@ -64,6 +65,7 @@ function CarouselCard({ deal, shouldPreventClick }: { deal: Deal; shouldPreventC
           <span className="absolute left-2.5 top-2.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold tabular-nums text-white shadow-sm">
             −{deal.discountPercent}%
           </span>
+          <LowStockBadge deal={deal} className="absolute left-2.5 top-10" />
           <div className="absolute right-2.5 top-2.5">
             {!logoError ? (
               <Image

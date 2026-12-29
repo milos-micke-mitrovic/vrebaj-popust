@@ -6,6 +6,7 @@ import Link from "next/link";
 import { X, Share2 } from "lucide-react";
 import { Deal, Store } from "@/types/deal";
 import { formatPrice, getProxiedImageUrl } from "@/lib/utils";
+import { LowStockBadge } from "@/components/low-stock-badge";
 import { WishlistButton } from "@/components/wishlist-button";
 import { STORES } from "@/lib/stores";
 
@@ -176,6 +177,7 @@ export function QuickViewModal({ deal, onClose }: QuickViewModalProps) {
             <div className="absolute left-3 top-3 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-bold px-3 py-1 rounded-full shadow">
               -{deal.discountPercent}%
             </div>
+            <LowStockBadge deal={deal} className="absolute left-3 top-12 text-xs" />
             {/* Store logo */}
             <div className="absolute right-3 bottom-3 md:bottom-auto md:top-3">
               <Image

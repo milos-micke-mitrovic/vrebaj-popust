@@ -43,6 +43,7 @@ export interface RawDeal {
   createdAt: Date;
   // Detail scraper fields (optional - added by detail-scraper)
   sizes?: string[];
+  stockLeft?: number | null; // pieces left across all sizes; null = unknown
   description?: string | null;
   detailImageUrl?: string | null;
   detailsScrapedAt?: Date;

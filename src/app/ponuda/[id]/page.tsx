@@ -17,6 +17,7 @@ import { ShareButton } from "@/components/share-button";
 import { ProductWishlistButton } from "@/components/product-wishlist-button";
 import { ProductImage } from "@/components/product-image";
 import { ProductBreadcrumb } from "@/components/product-breadcrumb";
+import { LowStockBadge } from "@/components/low-stock-badge";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { TrackProductView } from "@/components/track-product-view";
 import { Deal } from "@/types/deal";
@@ -644,6 +645,7 @@ export default async function DealPage({ params }: Props) {
                       {deal.brand}
                     </span>
                   )}
+                  <LowStockBadge deal={deal} className="px-3 py-1.5 text-sm font-medium shadow-none" />
                 </div>
 
                 {/* Sizes */}

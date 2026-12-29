@@ -139,6 +139,7 @@ export async function updateDealDetails(url: string, details: DealDetailsInput):
     data: {
       // Only overwrite array columns when provided (undefined = leave unchanged).
       ...(details.sizes && { sizes: stringifyStringArray(normalizeSizes(details.sizes)) }),
+      stockLeft: details.stockLeft,
       description: details.description,
       detailImageUrl: details.detailImageUrl,
       ...(details.categories && { categories: stringifyStringArray(details.categories) }),

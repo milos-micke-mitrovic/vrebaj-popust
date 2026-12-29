@@ -44,6 +44,9 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
   6 s apart (it returns 429 faster). **sportvision** reads the shown final price (outlet items stack "+10%").
 - Details scrapers delete footwear/clothing with no in-stock sizes, but must **skip, not delete, when no size
   picker can be read** (markup changed) — a redesign once wiped deals this way.
+- `Deal.stockLeft` (pieces left across all sizes, null = unknown) drives the "Poslednji komadi" badge. Only nsport,
+  intersport and sportvision report stock, so their details scrapers re-read every deal nightly (`REFRESH_NIGHTLY`).
+  nsport/intersport share `cart-sizes.ts`; a disabled buy button is what marks a product as really sold out there.
 - `src/scraper/health-check.ts` runs nightly and fails the job (GitHub emails) when a store drops below threshold.
 - **When a store scrapes ~0 deals:** the sale URL almost certainly rotated. Find the current
   discount listing on the live site (puppeteer-stealth gets past Cloudflare) and update that

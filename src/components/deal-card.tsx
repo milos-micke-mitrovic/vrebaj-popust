@@ -13,6 +13,7 @@ import { useQuickView } from "@/context/quick-view-context";
 import { useRecentlyViewedContext } from "@/context/recently-viewed-context";
 import { Eye } from "lucide-react";
 import { STORES } from "@/lib/stores";
+import { LowStockBadge } from "@/components/low-stock-badge";
 
 const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
 
@@ -101,6 +102,7 @@ export function DealCard({ deal }: DealCardProps) {
           <span className="absolute left-2.5 top-2.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold tabular-nums text-white shadow-sm">
             −{deal.discountPercent}%
           </span>
+          <LowStockBadge deal={deal} className="absolute left-2.5 top-10" />
           <div className="absolute right-2.5 top-2.5">
             {!logoError ? (
               <Image

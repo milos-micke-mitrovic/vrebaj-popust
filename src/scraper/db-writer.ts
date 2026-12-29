@@ -91,6 +91,10 @@ export async function updateDealDetails(url: string, details: DealDetailsInput):
   await callIngest("updateDealDetails", { url, details });
 }
 
+// For stores whose pages report stock: re-read every deal each night, since "last pieces"
+// goes out of date fast. Half a day rather than one absorbs the cron's drifting start time.
+export const REFRESH_NIGHTLY = 0.5;
+
 export async function getDealsForDetailScraping(
   store: Store,
   staleDays = 7

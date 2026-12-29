@@ -29,6 +29,7 @@ export interface DealInput {
 
 export interface DealDetailsInput {
   sizes?: string[];
+  stockLeft?: number | null; // pieces left across all sizes; null = unknown
   brand?: string | null;
   description?: string | null;
   detailImageUrl?: string | null;
