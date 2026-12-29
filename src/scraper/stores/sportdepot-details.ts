@@ -71,6 +71,18 @@ export function extractProductDetails(html: string): ProductDetails {
     if (size) parsed++;
     if (size && inStock(v.offers) && !result.sizes.includes(size)) result.sizes.push(size);
   }
+  // With a single size left there are no variants; the size is only in the option
+  // <select>, whose first (empty) option is its label ("Size", "Veličinu", …).
+  if (variants.length === 0 && inStock(product.offers)) {
+    for (const select of Array.from(doc.querySelectorAll('select[name^="items[product][attributes]"]')) as Element[]) {
+      const options = Array.from(select.querySelectorAll("option")) as Element[];
+      if (!/size|veli[cč]in/i.test(options[0]?.textContent || "")) continue;
+      for (const o of options.slice(1)) {
+        const size = o.textContent?.trim();
+        if (size && !result.sizes.includes(size)) result.sizes.push(size);
+      }
+    }
+  }
   // Variants exist but none had a readable size: the name format changed, so "no sizes"
   // would wrongly mean sold out. Report it as unrecognized instead (skipped, not deleted).
   if (variants.length > 0 && parsed === 0) result.found = false;
