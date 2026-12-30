@@ -36,10 +36,10 @@ export function Snowfall() {
             key={i}
             className="absolute -top-4 rounded-full bg-[#c3d3e0] dark:bg-white/60"
             style={{
-              left: `${(i * 37 + 5) % 100}%`,
+              left: `${(i * i * 17 + i * 41 + 3) % 100}%`,
               width: size,
               height: size,
-              animation: `snowfall ${11 + ((i * 5) % 9)}s linear -${(i * 3.7) % 20}s infinite`,
+              animation: `snowfall ${11 + ((i * 5) % 9)}s linear -${(i * i * 7.3 + i * 2.9) % 20}s infinite`,
             }}
           />
         );
