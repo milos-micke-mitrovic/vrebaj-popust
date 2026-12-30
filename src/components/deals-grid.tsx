@@ -346,6 +346,23 @@ function DealsGridClient({
 
   const countLabel = `${total.toLocaleString("sr-RS")} ${total % 10 === 1 && total % 100 !== 11 ? "proizvod" : "proizvoda"}`;
 
+  // Shown next to the badges and wherever filters are chosen (sidebar, phone filter sheet).
+  const saveFilterButton = (className: string) => (
+    <button
+      onClick={() => toggleFilter(filterKey)}
+      aria-pressed={isFilterSaved}
+      title={isFilterSaved ? "Klikni da ukloniš iz sačuvanih" : "Sačuvaj ovaj izbor za sledeći put"}
+      className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-gray-900 text-sm font-semibold transition-colors dark:border-white ${className} ${
+        isFilterSaved
+          ? "text-gray-900 dark:text-white"
+          : "bg-gray-900 text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+      }`}
+    >
+      <Bookmark className={`h-4 w-4 ${isFilterSaved ? "fill-current" : ""}`} aria-hidden />
+      {isFilterSaved ? "Filter je sačuvan" : "Sačuvaj filter"}
+    </button>
+  );
+
   // ── Render ──
   return (
     <div>
@@ -367,7 +384,8 @@ function DealsGridClient({
             <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-2">
               <DealsFilterSidebar {...filterSidebarProps} />
             </div>
-            <div className="flex shrink-0 gap-3 border-t border-gray-200 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 dark:border-gray-800">
+            <div className="flex shrink-0 flex-wrap gap-3 border-t border-gray-200 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 dark:border-gray-800">
+              {hasActiveFilters && saveFilterButton("w-full px-5 py-2.5")}
               {hasActiveFilters && (
                 <button
                   onClick={resetFilters}
@@ -400,7 +418,8 @@ function DealsGridClient({
               <DealsFilterSidebar {...filterSidebarProps} />
             </div>
             {hasActiveFilters && (
-              <div className="flex-shrink-0 p-4 border-t border-gray-200 dark:border-gray-700">
+              <div className="flex-shrink-0 space-y-2 p-4 border-t border-gray-200 dark:border-gray-700">
+                {saveFilterButton("w-full px-3 py-2")}
                 <Button variant="outline" size="sm" onClick={resetFilters} className="w-full rounded-xl">
                   Resetuj filtere ✕
                 </Button>
@@ -452,6 +471,16 @@ function DealsGridClient({
               <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" aria-hidden />
             </div>
           </div>
+
+          {/* Says how saving works in the spot where the button appears, until the first filter is saved */}
+          {!hasActiveFilters && savedFilters.length === 0 && (
+            <p className="mb-4 flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+              <Bookmark className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <span>
+                Izaberi filtere, pa klikni <b className="font-semibold text-gray-900 dark:text-white">Sačuvaj filter</b> da ti sledeći put budu na jedan klik.
+              </span>
+            </p>
+          )}
 
           {/* Active Filters Row */}
           {hasActiveFilters && (
@@ -509,19 +538,7 @@ function DealsGridClient({
                   Do {maxPrice.toLocaleString()} RSD ✕
                 </Badge>
               )}
-              <button
-                onClick={() => toggleFilter(filterKey)}
-                aria-pressed={isFilterSaved}
-                title={isFilterSaved ? "Klikni da ukloniš iz sačuvanih" : "Sačuvaj ovaj izbor za sledeći put"}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-900 px-3 py-1 text-sm font-semibold transition-colors dark:border-white ${
-                  isFilterSaved
-                    ? "text-gray-900 dark:text-white"
-                    : "bg-gray-900 text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
-                }`}
-              >
-                <Bookmark className={`h-4 w-4 ${isFilterSaved ? "fill-current" : ""}`} aria-hidden />
-                {isFilterSaved ? "Filter je sačuvan" : "Sačuvaj filter"}
-              </button>
+              {saveFilterButton("px-3 py-1")}
             </div>
           )}
 
