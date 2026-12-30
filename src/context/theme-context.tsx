@@ -16,7 +16,6 @@ const THEME_KEY = "vrebajpopust_theme";
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
 
   // Initialize theme on mount
   useEffect(() => {
@@ -32,7 +31,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         setThemeState(prefersDark ? "dark" : "light");
         document.documentElement.classList.toggle("dark", prefersDark);
       }
-      setMounted(true);
     };
     initTheme();
   }, []);
@@ -48,11 +46,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setTheme(theme === "light" ? "dark" : "light");
   }, [theme, setTheme]);
 
-  // Prevent flash of wrong theme
-  if (!mounted) {
-    return null;
-  }
-
+  // Always render children: returning null until mounted once shipped every page with an
+  // empty <body>, so crawlers saw no content. The script in layout.tsx's <head> sets the
+  // "dark" class before first paint, which is what prevents a flash of the wrong theme.
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
       {children}

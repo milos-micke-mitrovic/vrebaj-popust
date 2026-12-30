@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { Suspense, useState, useEffect, useCallback } from "react";
 import { useSearchParams, notFound } from "next/navigation";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 
@@ -28,6 +28,14 @@ interface ConfirmState {
 }
 
 export default function AdminPage() {
+  return (
+    <Suspense>
+      <AdminPageContent />
+    </Suspense>
+  );
+}
+
+function AdminPageContent() {
   const searchParams = useSearchParams();
   const key = searchParams.get("key");
 

@@ -11,6 +11,8 @@ import { STORES, STORE_IDS } from "@/lib/stores";
 // Replace with your GA4 Measurement ID
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID || "";
 
+const THEME_SCRIPT = `try{var t=localStorage.getItem("vrebajpopust_theme");document.documentElement.classList.toggle("dark",t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))}catch(e){}`;
+
 const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin", "latin-ext"],
@@ -130,6 +132,8 @@ export default function RootLayout({
   return (
     <html lang="sr-Latn" dir="ltr" suppressHydrationWarning>
       <head>
+        {/* Set the theme before first paint (same rule as ThemeProvider) — no flash. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
