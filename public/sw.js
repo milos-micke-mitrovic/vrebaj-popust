@@ -10,8 +10,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || "VrebajPopust", {
       body: data.body || "",
-      icon: "/apple-touch-icon.png",
-      badge: "/favicon-32x32.png",
+      icon: "/icons/icon-192x192.png",
+      badge: "/icons/badge.png",
       data: { url: data.url || "/" },
       tag: "vrebaj-deals", // a newer alert replaces an unread older one
     })

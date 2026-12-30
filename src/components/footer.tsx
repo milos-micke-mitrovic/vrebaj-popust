@@ -14,7 +14,7 @@ export function Footer() {
           {/* Logo and description */}
           <div>
             <Link href="/" className="group flex items-center gap-1.5">
-              <Image src="/logos/logo.png" alt="" width={40} height={40} className="h-10 w-10" />
+              <Image src="/logos/vrebajpopust.png" alt="" width={40} height={40} className="h-10 w-10" />
               <span className="text-xl font-bold">
                 <span className="text-gray-900 dark:text-white group-hover:text-red-500 dark:group-hover:text-red-500 transition-colors duration-300">Vrebaj</span>
                 <span className="text-red-500 group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-300">Popust</span>

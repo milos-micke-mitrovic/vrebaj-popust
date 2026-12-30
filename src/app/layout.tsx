@@ -22,7 +22,7 @@ const outfit = Outfit({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ef4444",
+  themeColor: "#c03130",
 };
 
 export const metadata: Metadata = {
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "VrebajPopust | Najveći popusti preko 50% u Srbiji",
     description: "Pronađi najveće popuste preko 50% u Srbiji.",
-    images: ["/opengraph-image.jpeg"],
+    images: ["/opengraph-image.jpeg?v=2"],
   },
   robots: {
     index: true,
@@ -110,7 +110,7 @@ const organizationSchema = {
   "@type": "Organization",
   name: "VrebajPopust",
   url: "https://www.vrebajpopust.rs",
-  logo: "https://www.vrebajpopust.rs/logos/logo.png",
+  logo: "https://www.vrebajpopust.rs/logos/vrebajpopust.png",
   description: "Pronađi najveće popuste preko 50% u Srbiji",
   foundingDate: "2024",
   areaServed: {
@@ -134,8 +134,6 @@ export default function RootLayout({
       <head>
         {/* Set the theme before first paint (same rule as ThemeProvider) — no flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
         {/* Preconnect to image domains for faster loading */}
         <link rel="preconnect" href="https://www.djaksport.com" />

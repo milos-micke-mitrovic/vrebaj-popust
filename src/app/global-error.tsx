@@ -50,7 +50,7 @@ export default function GlobalError({
             }}
           >
             <svg
-              style={{ height: "40px", width: "40px", color: "#ef4444" }}
+              style={{ height: "40px", width: "40px", color: "#c03130" }}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -101,7 +101,7 @@ export default function GlobalError({
               style={{
                 cursor: "pointer",
                 borderRadius: "8px",
-                backgroundColor: "#ef4444",
+                backgroundColor: "#c03130",
                 padding: "12px 24px",
                 fontWeight: 500,
                 color: "white",

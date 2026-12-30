@@ -415,7 +415,7 @@ export default async function DealPage({ params }: Props) {
     ? absoluteImageUrl.includes("/api/image-proxy")
       ? absoluteImageUrl
       : absoluteImageUrl.split("?")[0]
-    : "https://www.vrebajpopust.rs/logos/logo.png";
+    : "https://www.vrebajpopust.rs/logos/vrebajpopust.png";
 
   // Generate a short SKU from deal ID (Google requires max ~50 chars)
   // Use hash of full ID to ensure uniqueness while keeping it short
