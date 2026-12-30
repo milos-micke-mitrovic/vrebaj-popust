@@ -6,8 +6,10 @@ import { Store, Gender, Category, CategoryPath, MainCategory, Subcategory } from
 import { DealCard, DealCardSkeleton } from "./deal-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { Bookmark, ChevronDown, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { useDealsApi } from "@/hooks/use-deals-api";
+import { useSavedFilters } from "@/hooks/use-saved-filters";
+import { filtersToParams, savedFilterKey } from "@/lib/deal-filters";
 import { DealsFilterSidebar, type FilterSectionId } from "./filters/deals-filter-sidebar";
 import {
   ITEMS_PER_PAGE,
@@ -201,6 +203,14 @@ function DealsGridClient({
   }, [sortBy]);
 
   // ── URL sync ──
+  const filters = useMemo(
+    () => ({
+      search, stores: selectedStores, brands: selectedBrands, genders: selectedGenders,
+      categories: selectedCategories, categoryPaths: selectedCategoryPaths, sizes: selectedSizes,
+      minDiscount, minPrice, maxPrice,
+    }),
+    [search, selectedStores, selectedBrands, selectedGenders, selectedCategories, selectedCategoryPaths, selectedSizes, minDiscount, minPrice, maxPrice],
+  );
   const isUpdatingFromUrl = useRef(false);
   const urlUpdateTimeout = useRef<NodeJS.Timeout | null>(null);
   const isFirstSyncMount = useRef(true);
@@ -209,17 +219,7 @@ function DealsGridClient({
   useEffect(() => {
     if (isFirstSyncMount.current) { isFirstSyncMount.current = false; return; }
     if (filterPageSlug) return;
-    const currentParams = new URLSearchParams();
-    if (search) currentParams.set("q", search);
-    if (selectedStores.length) currentParams.set("stores", selectedStores.join(","));
-    if (selectedBrands.length) currentParams.set("brands", selectedBrands.join(","));
-    if (selectedGenders.length) currentParams.set("genders", selectedGenders.join(","));
-    if (selectedCategories.length) currentParams.set("categories", selectedCategories.join(","));
-    if (selectedCategoryPaths.length) currentParams.set("catPaths", selectedCategoryPaths.join(","));
-    if (selectedSizes.length) currentParams.set("sizes", selectedSizes.join(","));
-    if (minDiscount > 50) currentParams.set("minDiscount", String(minDiscount));
-    if (minPrice !== null) currentParams.set("minPrice", String(minPrice));
-    if (maxPrice !== null) currentParams.set("maxPrice", String(maxPrice));
+    const currentParams = filtersToParams(filters);
     if (sortBy !== "discount") currentParams.set("sort", sortBy);
     if (currentPage > 1) currentParams.set("page", String(currentPage));
     if (currentParams.toString() !== searchParams.toString()) {
@@ -248,17 +248,7 @@ function DealsGridClient({
     if (filterPageSlug && showMobileFilters) return;
     if (urlUpdateTimeout.current) clearTimeout(urlUpdateTimeout.current);
     urlUpdateTimeout.current = setTimeout(() => {
-      const params = new URLSearchParams();
-      if (search) params.set("q", search);
-      if (selectedStores.length) params.set("stores", selectedStores.join(","));
-      if (selectedBrands.length) params.set("brands", selectedBrands.join(","));
-      if (selectedGenders.length) params.set("genders", selectedGenders.join(","));
-      if (selectedCategories.length) params.set("categories", selectedCategories.join(","));
-      if (selectedCategoryPaths.length) params.set("catPaths", selectedCategoryPaths.join(","));
-      if (selectedSizes.length) params.set("sizes", selectedSizes.join(","));
-      if (minDiscount > 50) params.set("minDiscount", String(minDiscount));
-      if (minPrice !== null) params.set("minPrice", String(minPrice));
-      if (maxPrice !== null) params.set("maxPrice", String(maxPrice));
+      const params = filtersToParams(filters);
       if (sortBy !== "discount") params.set("sort", sortBy);
       if (currentPage > 1) params.set("page", String(currentPage));
       const basePath = filterPageSlug ? "/ponude" : pathname;
@@ -266,7 +256,7 @@ function DealsGridClient({
       router.replace(newUrl, { scroll: false });
     }, 300);
     return () => { if (urlUpdateTimeout.current) clearTimeout(urlUpdateTimeout.current); };
-  }, [search, selectedStores, selectedBrands, selectedGenders, selectedCategories, selectedCategoryPaths, selectedSizes, minDiscount, minPrice, maxPrice, sortBy, currentPage, pathname, router, filterPageSlug, showMobileFilters]);
+  }, [filters, sortBy, currentPage, pathname, router, filterPageSlug, showMobileFilters]);
 
   // ── Derived values ──
   const filteredBrands = useMemo(() => {
@@ -336,6 +326,10 @@ function DealsGridClient({
     selectedCategories.length + selectedCategoryPaths.length + selectedBrands.length +
     selectedSizes.length + (minDiscount > 50 ? 1 : 0) +
     (minPrice !== null ? 1 : 0) + (maxPrice !== null ? 1 : 0);
+
+  const { savedFilters, toggleFilter } = useSavedFilters();
+  const filterKey = savedFilterKey(filters);
+  const isFilterSaved = savedFilters.includes(filterKey);
 
   // ── Shared sidebar props ──
   const filterSidebarProps = {
@@ -504,6 +498,15 @@ function DealsGridClient({
                   Do {maxPrice.toLocaleString()} RSD ✕
                 </Badge>
               )}
+              <button
+                onClick={() => toggleFilter(filterKey)}
+                aria-pressed={isFilterSaved}
+                title={isFilterSaved ? "Ukloni iz sačuvanih filtera" : "Sačuvani filteri su u Omiljenim (srce u vrhu strane)"}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-900 px-3 py-1 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-900 hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-gray-900"
+              >
+                <Bookmark className={`h-4 w-4 ${isFilterSaved ? "fill-current" : ""}`} aria-hidden />
+                {isFilterSaved ? "Filter je sačuvan" : "Sačuvaj filter"}
+              </button>
             </div>
           )}
 

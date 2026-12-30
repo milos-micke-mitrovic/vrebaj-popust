@@ -7,6 +7,9 @@ import Image from "next/image";
 import { useWishlistContext } from "@/context/wishlist-context";
 import { useRecentlyViewedContext } from "@/context/recently-viewed-context";
 import { formatPrice, getProxiedImageUrl, formatProductName } from "@/lib/utils";
+import { Bookmark, Eye, Trash2 } from "lucide-react";
+import { useSavedFilters } from "@/hooks/use-saved-filters";
+import { filterLabels } from "@/lib/deal-filters";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ScrollFade } from "@/components/scroll-fade";
 import { Deal } from "@/types/deal";
@@ -25,7 +28,18 @@ function DrawerImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-type TabType = "wishlist" | "recent";
+type TabType = "wishlist" | "recent" | "filters";
+
+const TITLES: Record<TabType, string> = {
+  wishlist: "Omiljene ponude",
+  recent: "Nedavno pregledano",
+  filters: "Sačuvani filteri",
+};
+const CLEAR_MESSAGES: Record<TabType, string> = {
+  wishlist: "Da li ste sigurni da želite da uklonite sve ponude iz liste omiljenih?",
+  recent: "Da li ste sigurni da želite da obrišete istoriju pregledanih proizvoda?",
+  filters: "Da li ste sigurni da želite da obrišete sve sačuvane filtere?",
+};
 
 const ITEMS_PER_PAGE = 10;
 
@@ -35,6 +49,7 @@ export function WishlistDrawer() {
   const { wishlist, isLoaded: wishlistLoaded, isDrawerOpen, closeDrawer, removeFromWishlist, clearWishlist } =
     useWishlistContext();
   const { recentlyViewed, isLoaded: recentLoaded, clearRecentlyViewed } = useRecentlyViewedContext();
+  const { savedFilters, toggleFilter, clearFilters } = useSavedFilters();
   const [activeTab, setActiveTab] = useState<TabType>("wishlist");
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
@@ -65,8 +80,9 @@ export function WishlistDrawer() {
   // Filter recently viewed to only show available products
   const availableRecentlyViewed = recentlyViewed.filter((deal) => isLive(deal.id));
 
-  const isLoaded = activeTab === "wishlist" ? wishlistLoaded : recentLoaded;
-  const currentItems = activeTab === "wishlist" ? wishlist : availableRecentlyViewed;
+  const isLoaded = activeTab === "filters" || (activeTab === "wishlist" ? wishlistLoaded : recentLoaded);
+  const currentItems = activeTab === "wishlist" ? wishlist : activeTab === "recent" ? availableRecentlyViewed : [];
+  const isEmpty = (activeTab === "filters" ? savedFilters : currentItems).length === 0;
   const visibleItems = currentItems.slice(0, visibleCount);
   const hasMore = currentItems.length > visibleCount;
 
@@ -96,6 +112,8 @@ export function WishlistDrawer() {
   const handleClear = () => {
     if (activeTab === "wishlist") {
       clearWishlist();
+    } else if (activeTab === "filters") {
+      clearFilters();
     } else {
       clearRecentlyViewed();
     }
@@ -184,7 +202,50 @@ export function WishlistDrawer() {
     );
   };
 
+  const renderFilter = (query: string) => {
+    const labels = filterLabels(query);
+    const href = `/ponude?${query}`;
+    const iconButton =
+      "rounded-full p-2.5 text-gray-700 transition-colors hover:bg-gray-200 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer";
+    return (
+      <li key={query} className="flex items-center gap-2 rounded-2xl bg-gray-100 py-3 pl-4 pr-2 dark:bg-gray-800/60">
+        <Link href={href} onClick={handleClose} className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+          {labels.map((l) => (
+            <span key={l} className="rounded-full bg-white px-2.5 py-0.5 text-sm font-medium text-gray-900 dark:bg-gray-700 dark:text-white">
+              {l}
+            </span>
+          ))}
+        </Link>
+        <div className="flex shrink-0">
+          <Link href={href} onClick={handleClose} className={iconButton} title="Pogledaj ponude" aria-label={`Pogledaj ponude: ${labels.join(", ")}`}>
+            <Eye className="h-5 w-5" />
+          </Link>
+          <button onClick={() => toggleFilter(query)} className={`${iconButton} hover:text-red-600 dark:hover:text-red-400`} title="Ukloni" aria-label={`Ukloni: ${labels.join(", ")}`}>
+            <Trash2 className="h-5 w-5" />
+          </button>
+        </div>
+      </li>
+    );
+  };
+
   const renderEmptyState = () => {
+    if (activeTab === "filters") {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-[250px] text-center px-6 py-8">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+            <Bookmark className="h-8 w-8 text-gray-500 dark:text-gray-400" strokeWidth={1.5} />
+          </div>
+          <p className="font-bold text-gray-900 dark:text-white">Nemaš sačuvanih filtera</p>
+          <p className="mt-1 mb-4 text-gray-600 dark:text-gray-400">
+            Na strani sa ponudama izaberi šta tražiš, pa klikni „Sačuvaj filter“. Sledeći put ti treba samo jedan klik.
+          </p>
+          <Link href="/ponude" onClick={handleClose} className="rounded-full bg-gray-950 px-6 py-3 text-sm font-semibold text-white dark:bg-white dark:text-gray-900">
+            Izaberi filtere
+          </Link>
+        </div>
+      );
+    }
+
     if (activeTab === "wishlist") {
       return (
         <div className="flex flex-col items-center justify-center min-h-[250px] text-center px-4 py-8">
@@ -241,7 +302,7 @@ export function WishlistDrawer() {
         {/* Header with close button */}
         <div className="flex items-center justify-between border-b dark:border-gray-800 px-4 py-3">
           <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-            {activeTab === "wishlist" ? "Omiljene ponude" : "Nedavno pregledano"}
+            {TITLES[activeTab]}
           </h2>
           <button
             onClick={handleClose}
@@ -255,26 +316,25 @@ export function WishlistDrawer() {
 
         {/* Tabs */}
         <div className="flex border-b dark:border-gray-800">
-          <button
-            onClick={() => handleTabChange("wishlist")}
-            className={`flex-1 py-3 text-sm font-medium transition-colors cursor-pointer ${
-              activeTab === "wishlist"
-                ? "border-b-2 border-gray-900 text-gray-900 dark:border-white dark:text-white"
-                : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-            }`}
-          >
-            Lista želja ({wishlist.length})
-          </button>
-          <button
-            onClick={() => handleTabChange("recent")}
-            className={`flex-1 py-3 text-sm font-medium transition-colors cursor-pointer ${
-              activeTab === "recent"
-                ? "border-b-2 border-gray-900 text-gray-900 dark:border-white dark:text-white"
-                : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-            }`}
-          >
-            Nedavno ({availableRecentlyViewed.length})
-          </button>
+          {(
+            [
+              ["wishlist", "Lista želja", wishlist.length],
+              ["filters", "Filteri", savedFilters.length],
+              ["recent", "Nedavno", availableRecentlyViewed.length],
+            ] as [TabType, string, number][]
+          ).map(([tab, name, count]) => (
+            <button
+              key={tab}
+              onClick={() => handleTabChange(tab)}
+              className={`flex-1 whitespace-nowrap py-3 text-sm font-medium transition-colors cursor-pointer ${
+                activeTab === tab
+                  ? "border-b-2 border-gray-900 text-gray-900 dark:border-white dark:text-white"
+                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200"
+              }`}
+            >
+              {name} ({count})
+            </button>
+          ))}
         </div>
 
         {/* Content */}
@@ -284,8 +344,10 @@ export function WishlistDrawer() {
               <div className="flex items-center justify-center h-32 text-gray-500 dark:text-gray-400">
                 Učitavanje...
               </div>
-            ) : currentItems.length === 0 ? (
+            ) : isEmpty ? (
               renderEmptyState()
+            ) : activeTab === "filters" ? (
+              <ul className="space-y-3 p-4">{savedFilters.map(renderFilter)}</ul>
             ) : (
               <div className="divide-y dark:divide-gray-800">
                 {visibleItems.map((deal) => renderItem(deal, activeTab === "wishlist"))}
@@ -303,7 +365,7 @@ export function WishlistDrawer() {
         </div>
 
         {/* Footer with clear all */}
-        {currentItems.length > 0 && (
+        {!isEmpty && (
           <div className="border-t dark:border-gray-800 p-3">
             <button
               onClick={() => setShowClearConfirm(true)}
@@ -319,11 +381,7 @@ export function WishlistDrawer() {
       <ConfirmDialog
         isOpen={showClearConfirm}
         title="Obriši sve"
-        message={
-          activeTab === "wishlist"
-            ? "Da li ste sigurni da želite da uklonite sve ponude iz liste omiljenih?"
-            : "Da li ste sigurni da želite da obrišete istoriju pregledanih proizvoda?"
-        }
+        message={CLEAR_MESSAGES[activeTab]}
         confirmText="Obriši"
         cancelText="Odustani"
         onConfirm={handleClear}
