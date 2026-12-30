@@ -6,6 +6,10 @@
 /* Redesign: the whole UI is written with Tailwind `gray-*`, whose blue tint read as dated
    navy in dark mode. Remap the gray scale to neutral zinc in one place. */
 @theme {
+  /* Softer than Tailwind's default reds, which glare on large buttons and badges. */
+  --color-red-500: oklch(62% 0.19 25);
+  --color-red-600: oklch(54% 0.18 26);
+  --color-red-700: oklch(47% 0.16 26);
   --color-gray-50: oklch(98.5% 0 0);
   --color-gray-100: oklch(96.7% 0.001 286.375);
   --color-gray-200: oklch(92% 0.004 286.32);

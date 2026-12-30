@@ -15,7 +15,7 @@ function HeroDeal({ deal, large }: { deal: Deal; large?: boolean }) {
   return (
     <Link
       href={`/ponuda/${deal.id}`}
-      className={`group relative flex flex-col overflow-hidden rounded-3xl bg-white p-4 text-gray-900 ${large ? "col-span-2 lg:p-6" : ""}`}
+      className={`group relative flex flex-col overflow-hidden rounded-3xl bg-gray-100 p-4 text-gray-900 dark:bg-gray-200 ${large ? "col-span-2 lg:p-6" : ""}`}
     >
       <div className={`relative ${large ? "h-44 sm:h-64" : "h-24 sm:h-32"}`}>
         <Image
@@ -23,7 +23,7 @@ function HeroDeal({ deal, large }: { deal: Deal; large?: boolean }) {
           alt={deal.name}
           fill
           sizes={large ? "(max-width: 1024px) 90vw, 560px" : "(max-width: 1024px) 45vw, 270px"}
-          className="object-contain transition-transform duration-500 group-hover:scale-105"
+          className="object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
           priority={large}
         />
       </div>
@@ -51,13 +51,13 @@ function HeroDeal({ deal, large }: { deal: Deal; large?: boolean }) {
 
 export function HeroBanner({ totalDeals, storeCount, deals }: HeroBannerProps) {
   return (
-    <section className="bg-red-600 text-white">
+    <section className="border-b border-gray-200/70 bg-white text-gray-900 dark:border-gray-800 dark:bg-gray-950 dark:text-white">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
         <div>
           <h1 className="text-[clamp(2.75rem,12.5vw,6.5rem)] font-black uppercase leading-[0.88] tracking-[-0.035em] lg:text-[clamp(4.5rem,7.6vw,6.5rem)]">
-            Sportski popusti <span className="whitespace-nowrap">preko 50%</span>
+            Sportski popusti <span className="whitespace-nowrap text-red-600 dark:text-red-500">preko 50%</span>
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-white">
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-gray-600 dark:text-gray-400">
             {totalDeals.toLocaleString("sr-RS")} ponuda iz {storeCount} sportskih prodavnica u Srbiji, ažurirano svakog dana.
           </p>
 
@@ -65,7 +65,7 @@ export function HeroBanner({ totalDeals, storeCount, deals }: HeroBannerProps) {
             action="/ponude"
             method="get"
             role="search"
-            className="mt-8 flex max-w-xl items-center gap-2 rounded-full bg-white p-2 focus-within:ring-4 focus-within:ring-white/30"
+            className="mt-8 flex max-w-xl items-center gap-2 rounded-full bg-gray-100 p-2 ring-1 ring-gray-200 focus-within:ring-2 focus-within:ring-gray-900 dark:bg-gray-900 dark:ring-gray-800 dark:focus-within:ring-gray-400"
           >
             <Search className="ml-3 h-5 w-5 shrink-0 text-gray-500" aria-hidden />
             <input
@@ -73,11 +73,11 @@ export function HeroBanner({ totalDeals, storeCount, deals }: HeroBannerProps) {
               name="q"
               placeholder="Šta tražiš?"
               aria-label="Pretraži ponude"
-              className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-lg text-gray-900 placeholder:text-gray-500 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-lg text-gray-900 placeholder:text-gray-500 focus:outline-none dark:text-white dark:placeholder:text-gray-400"
             />
             <button
               type="submit"
-              className="shrink-0 cursor-pointer rounded-full bg-gray-950 px-6 py-3 font-semibold text-white transition-colors hover:bg-gray-800"
+              className="shrink-0 cursor-pointer rounded-full bg-gray-950 px-6 py-3 font-semibold text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
             >
               Traži
             </button>
