@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -25,15 +25,11 @@ function DrawerImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-interface WishlistDrawerProps {
-  availableDealIds: Set<string>;
-}
-
 type TabType = "wishlist" | "recent";
 
 const ITEMS_PER_PAGE = 10;
 
-export function WishlistDrawer({ availableDealIds }: WishlistDrawerProps) {
+export function WishlistDrawer() {
   const router = useRouter();
   const pathname = usePathname();
   const { wishlist, isLoaded: wishlistLoaded, isDrawerOpen, closeDrawer, removeFromWishlist, clearWishlist } =
@@ -43,8 +39,31 @@ export function WishlistDrawer({ availableDealIds }: WishlistDrawerProps) {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
 
+  // Which saved deals are still live — asked for when the drawer opens. Until the answer
+  // arrives (or if it fails) everything is treated as available.
+  const [liveIds, setLiveIds] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const ids = [...new Set([...wishlist, ...recentlyViewed].map((deal) => deal.id))];
+    if (ids.length === 0) return;
+    const controller = new AbortController();
+    fetch("/api/deals/available", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) setLiveIds(new Set<string>(data.ids));
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [isDrawerOpen, wishlist, recentlyViewed]);
+  const isLive = (id: string) => liveIds === null || liveIds.has(id);
+
   // Filter recently viewed to only show available products
-  const availableRecentlyViewed = recentlyViewed.filter((deal) => availableDealIds.has(deal.id));
+  const availableRecentlyViewed = recentlyViewed.filter((deal) => isLive(deal.id));
 
   const isLoaded = activeTab === "wishlist" ? wishlistLoaded : recentLoaded;
   const currentItems = activeTab === "wishlist" ? wishlist : availableRecentlyViewed;
@@ -86,7 +105,7 @@ export function WishlistDrawer({ availableDealIds }: WishlistDrawerProps) {
   if (!isDrawerOpen) return null;
 
   const renderItem = (deal: Deal, showRemove: boolean) => {
-    const isAvailable = availableDealIds.has(deal.id);
+    const isAvailable = isLive(deal.id);
 
     return (
       <div

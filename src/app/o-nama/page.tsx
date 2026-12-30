@@ -2,7 +2,8 @@ import { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { ContactForm } from "@/components/contact-form";
-import { getAllDealsAsync, getUniqueStores } from "@/lib/deals";
+import { countDeals } from "@/lib/deals";
+import { STORE_IDS } from "@/lib/stores";
 import { safeJsonLd } from "@/lib/json-ld";
 
 // Refresh roughly hourly so the deal/store counts stay current rather than frozen
@@ -26,11 +27,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  // Await the async fetch first so the cache is populated — the sync getAllDeals()
-  // returns [] on a cold cache (e.g. a fresh build worker), which made this page
-  // render "0 stores / 0 deals".
-  const deals = await getAllDealsAsync();
-  const stores = getUniqueStores();
+  const dealCount = await countDeals();
 
   // AboutPage structured data
   const aboutSchema = {
@@ -62,7 +59,7 @@ export default async function AboutPage() {
         name: "Kako funkcioniše VrebajPopust?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Naš sistem svakodnevno automatski pretražuje ${stores.length} najvećih sportskih prodavnica u Srbiji i pronalazi proizvode sa popustima preko 50%. Trenutno pratimo preko ${deals.length} aktivnih ponuda.`,
+          text: `Naš sistem svakodnevno automatski pretražuje ${STORE_IDS.length} najvećih sportskih prodavnica u Srbiji i pronalazi proizvode sa popustima preko 50%. Trenutno pratimo preko ${dealCount} aktivnih ponuda.`,
         },
       },
       {
@@ -136,9 +133,9 @@ export default async function AboutPage() {
               Kako funkcionišemo?
             </h2>
             <p className="text-gray-600 dark:text-gray-300 mb-4">
-              Naš sistem svakodnevno automatski pretražuje {stores.length} najvećih
+              Naš sistem svakodnevno automatski pretražuje {STORE_IDS.length} najvećih
               sportskih prodavnica u Srbiji i pronalazi proizvode sa popustima
-              preko 50%. Trenutno pratimo preko {deals.length} aktivnih ponuda.
+              preko 50%. Trenutno pratimo preko {dealCount} aktivnih ponuda.
             </p>
 
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">

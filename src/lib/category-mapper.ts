@@ -171,7 +171,8 @@ export function mapCategory(text: string): CategoryPath | null {
 
   if (
     t.includes("bokseric") ||
-    (t.includes("donj") && /\bves\b/.test(t))
+    // Adjacent words only: a "donji deo" listed under /aktivni-ves/ is a tracksuit bottom.
+    /\bdonj\w*[\s-]+ves\b/.test(t)
   ) return "odeca/donji-ves";
 
   // "Donji deo" on its own is how stores name tracksuit bottoms, not underwear.

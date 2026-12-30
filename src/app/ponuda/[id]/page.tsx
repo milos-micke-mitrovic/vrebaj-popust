@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDealByIdAsync, getAllDealsAsync, STORE_INFO } from "@/lib/deals";
+import { getAlternativeDeals, getDealByIdAsync, getRelatedDeals, STORE_INFO } from "@/lib/deals";
 import { getBrandInfo } from "@/lib/brand-descriptions";
 import { safeJsonLd } from "@/lib/json-ld";
 import { TelegramCTA } from "@/components/telegram-cta";
@@ -20,7 +20,6 @@ import { ProductBreadcrumb } from "@/components/product-breadcrumb";
 import { LowStockBadge } from "@/components/low-stock-badge";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { TrackProductView } from "@/components/track-product-view";
-import { Deal } from "@/types/deal";
 import { CATEGORY_NAMES, CATEGORY_PATH_NAMES } from "@/lib/display-constants";
 
 // Calculate price valid date at build time (7 days from build)
@@ -70,36 +69,6 @@ const GENDER_TEXT: Record<string, string> = {
   deciji: "za decu",
   unisex: "",
 };
-
-// Helper function to get related deals
-async function getRelatedDeals(deal: Deal, limit: number = 8): Promise<Deal[]> {
-  const allDeals = await getAllDealsAsync();
-  const related: Deal[] = [];
-  const seen = new Set<string>([deal.id]);
-
-  const genderMatch = (d: Deal) =>
-    d.gender === deal.gender || d.gender === "unisex" || deal.gender === "unisex";
-
-  for (const d of allDeals) {
-    if (seen.has(d.id)) continue;
-    if (d.brand && d.brand === deal.brand && d.category === deal.category && genderMatch(d)) {
-      related.push(d);
-      seen.add(d.id);
-      if (related.length >= limit) return related;
-    }
-  }
-
-  for (const d of allDeals) {
-    if (seen.has(d.id)) continue;
-    if (d.category === deal.category && genderMatch(d)) {
-      related.push(d);
-      seen.add(d.id);
-      if (related.length >= limit) return related;
-    }
-  }
-
-  return related;
-}
 
 // Brand display names (URL slug -> display name)
 const BRAND_DISPLAY_NAMES: Record<string, string> = {
@@ -191,38 +160,6 @@ function extractInfoFromUrl(productId: string): UrlExtractedInfo {
     categoryDisplay: foundCategory ? CATEGORY_DISPLAY_EXPIRED[foundCategory].plural : null,
     gender: genderNormalized,
   };
-}
-
-// Helper function to get relevant deals based on URL keywords (for missing products)
-async function getRelevantDealsFromUrl(productId: string, limit: number = 8): Promise<Deal[]> {
-  const allDeals = await getAllDealsAsync();
-  const info = extractInfoFromUrl(productId);
-
-  // Score and filter deals based on matches
-  const scored = allDeals.map(deal => {
-    let score = 0;
-    if (info.brandSlug && deal.brand?.toLowerCase().includes(info.brandSlug)) score += 3;
-    if (info.category && deal.category === info.category) score += 2;
-    if (info.gender && deal.gender === info.gender) score += 1;
-    return { deal, score };
-  });
-
-  // Sort by score (highest first), then by discount
-  scored.sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    return b.deal.discountPercent - a.deal.discountPercent;
-  });
-
-  // Return top matches (only if they have some relevance)
-  const relevant = scored.filter(s => s.score > 0).slice(0, limit).map(s => s.deal);
-
-  // If no relevant matches, return top deals by discount
-  if (relevant.length < limit) {
-    const topDeals = allDeals.slice(0, limit - relevant.length);
-    return [...relevant, ...topDeals.filter(d => !relevant.includes(d))].slice(0, limit);
-  }
-
-  return relevant;
 }
 
 // No generateStaticParams - pages render on-demand (not pre-built)
@@ -348,7 +285,11 @@ export default async function DealPage({ params }: Props) {
 
     // Extract brand/category/gender info from URL for personalized messaging
     const urlInfo = extractInfoFromUrl(id);
-    const relevantDeals = await getRelevantDealsFromUrl(id, 8);
+    const relevantDeals = await getAlternativeDeals({
+      brand: urlInfo.brand,
+      categoryPath: urlInfo.category ? CATEGORY_DISPLAY_EXPIRED[urlInfo.category].catPath : null,
+      gender: urlInfo.gender,
+    });
 
     // Build personalized message
     let productDescription = "Ponuda";

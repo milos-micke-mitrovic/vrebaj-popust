@@ -10,7 +10,7 @@ import { TelegramCTA } from "@/components/telegram-cta";
 import { DealAlertsCTA } from "@/components/deal-alerts";
 import { FAQSection } from "@/components/faq-section";
 import { ScrollReveal } from "@/components/scroll-reveal";
-import { getAllDealsAsync, STORE_INFO } from "@/lib/deals";
+import { countDeals, getTopDeals, STORE_INFO } from "@/lib/deals";
 import { Store } from "@/types/deal";
 import { safeJsonLd } from "@/lib/json-ld";
 import { STORE_IDS, storeNameList } from "@/lib/stores";
@@ -49,15 +49,9 @@ function roundToThousand(n: number): number {
 
 
 export default async function Home() {
-  const deals = await getAllDealsAsync();
+  const [totalDeals, topDeals] = await Promise.all([countDeals(), getTopDeals(10)]);
   const stores = Object.keys(STORE_INFO) as Store[];
-  const totalDeals = deals.length;
   const displayCount = roundToThousand(totalDeals);
-
-  // Get top 10 deals by discount for carousel
-  const topDeals = [...deals]
-    .sort((a, b) => b.discountPercent - a.discountPercent)
-    .slice(0, 10);
 
   // WebSite structured data
   const websiteSchema = {

@@ -14,7 +14,6 @@ import { ConditionalAnalytics } from "@/components/conditional-analytics";
 
 interface AppProvidersProps {
   children: ReactNode;
-  availableDealIds: string[];
   gaId?: string;
 }
 
@@ -23,9 +22,7 @@ function QuickViewModalWrapper() {
   return <QuickViewModal deal={deal} onClose={closeQuickView} />;
 }
 
-export function AppProviders({ children, availableDealIds, gaId }: AppProvidersProps) {
-  const availableSet = new Set(availableDealIds);
-
+export function AppProviders({ children, gaId }: AppProvidersProps) {
   return (
     <ThemeProvider>
       <CookieConsentProvider>
@@ -33,7 +30,7 @@ export function AppProviders({ children, availableDealIds, gaId }: AppProvidersP
           <RecentlyViewedProvider>
             <QuickViewProvider>
               {children}
-              <WishlistDrawer availableDealIds={availableSet} />
+              <WishlistDrawer />
               <ScrollToTopButton />
               <QuickViewModalWrapper />
               <CookieConsentBanner />

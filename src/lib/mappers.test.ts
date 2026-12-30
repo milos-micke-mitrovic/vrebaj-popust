@@ -23,6 +23,9 @@ describe("mapCategory", () => {
     expect(mapCategory("Muška trenerka donji deo Nike Tech")).toBe("odeca/trenerke");
     expect(mapCategory("RANG Donji deo stefan M")).toBe("odeca/trenerke");
     expect(mapCategory("HUMMEL DONJI VEŠ BOXER")).toBe("odeca/donji-ves");
+    expect(
+      mapCategory("Ženska trenerka donji deo Tamira3 https://www.intersport.rs/aktivni-ves/zenska-trenerka-donji-deo-tamira3.html")
+    ).toBe("odeca/trenerke");
     expect(mapCategory("Muške bokserice 3 pack")).toBe("odeca/donji-ves");
   });
 

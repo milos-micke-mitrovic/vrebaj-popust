@@ -1,10 +1,10 @@
 import { getPrisma } from "./db";
-import type { Deal as PrismaDeal } from "@prisma/client";
+import type { Deal as PrismaDeal, Prisma } from "@prisma/client";
 import { Deal, Store, Gender, Category } from "@/types/deal";
 import { mapCategory } from "./category-mapper";
 import { extractGenderFromNameUrl } from "./gender-mapper";
-import { normalizeBrand } from "./brand-utils";
-import { parseStringArray } from "./json-array";
+import { getBrandVariants, normalizeBrand } from "./brand-utils";
+import { jsonArrayHasAny, parseStringArray } from "./json-array";
 import { STORES } from "@/lib/stores";
 
 // Map CategoryPath (e.g., "obuca/patike") to legacy Category type
@@ -90,71 +90,9 @@ function convertDeal(prismaDeal: PrismaDeal): Deal {
   };
 }
 
-// In-memory cache for deals (refreshed every request in dev, cached in prod)
-let dealsCache: Deal[] | null = null;
-let lastFetch = 0;
-const CACHE_TTL = process.env.NODE_ENV === "production" ? 60000 : 0; // 1 min in prod, no cache in dev
-
-async function fetchDeals(): Promise<Deal[]> {
-  const now = Date.now();
-  if (dealsCache && now - lastFetch < CACHE_TTL) {
-    return dealsCache;
-  }
-
-  const prisma = await getPrisma();
-  const prismaDeals = await prisma.deal.findMany({
-    orderBy: { discountPercent: "desc" },
-  });
-
-  dealsCache = prismaDeals.map(convertDeal);
-  lastFetch = now;
-  return dealsCache;
-}
-
-export function getAllDeals(): Deal[] {
-  // For SSR/SSG, we use a synchronous approach with cache
-  // This is safe because Next.js will call this during build/request time
-  if (dealsCache) {
-    return dealsCache;
-  }
-
-  // Fallback: return empty array if cache not populated
-  // In production, this should be populated by getStaticProps or similar
-  console.warn("Deals cache not populated, returning empty array");
-  return [];
-}
-
-// Async version for use in API routes or server actions
-export async function getAllDealsAsync(): Promise<Deal[]> {
-  return fetchDeals();
-}
-
-// Lightweight: just the deal IDs. The root layout needs these on every render
-// (to validate wishlist/recently-viewed items) but does NOT need full deal
-// objects — selecting only ids avoids loading and mapping all ~6000 rows per page.
-let dealIdsCache: string[] | null = null;
-let lastIdsFetch = 0;
-export async function getAllDealIdsAsync(): Promise<string[]> {
-  const now = Date.now();
-  if (dealIdsCache && now - lastIdsFetch < CACHE_TTL) {
-    return dealIdsCache;
-  }
-  const prisma = await getPrisma();
-  const rows = await prisma.deal.findMany({ select: { id: true } });
-  dealIdsCache = rows.map((r) => r.id);
-  lastIdsFetch = now;
-  return dealIdsCache;
-}
-
-// Initialize cache (call this in layout or page)
-export async function initDealsCache(): Promise<void> {
-  await fetchDeals();
-}
-
-export function getDealById(id: string): Deal | null {
-  const allDeals = getAllDeals();
-  return allDeals.find((deal) => deal.id === id) || null;
-}
+// NOTE: never load the whole catalogue in a request. A Worker isolate has 128 MB, and
+// materialising ~8,000 full rows per render got requests killed (exceededMemory).
+// Everything below asks D1 for only the rows it needs.
 
 export async function getDealByIdAsync(id: string): Promise<Deal | null> {
   const prisma = await getPrisma();
@@ -164,123 +102,83 @@ export async function getDealByIdAsync(id: string): Promise<Deal | null> {
   return prismaDeal ? convertDeal(prismaDeal) : null;
 }
 
-export function getDealsByStore(store: Store): Deal[] {
-  const allDeals = getAllDeals();
-  return allDeals.filter((deal) => deal.store === store);
+export async function countDeals(): Promise<number> {
+  const prisma = await getPrisma();
+  return prisma.deal.count();
 }
 
-export function getUniqueBrands(): string[] {
-  const allDeals = getAllDeals();
-  const brands = new Set<string>();
-  allDeals.forEach((deal) => {
-    if (deal.brand) brands.add(deal.brand);
-  });
-  return Array.from(brands).sort();
+/** Highest-discount deals first. */
+export async function getTopDeals(limit: number): Promise<Deal[]> {
+  return fillFromTiers([{}], limit);
 }
 
-export function getUniqueStores(): Store[] {
-  const allDeals = getAllDeals();
-  const stores = new Set<Store>();
-  allDeals.forEach((deal) => stores.add(deal.store));
-  return Array.from(stores);
+// D1 allows at most 100 bound parameters per query.
+const ID_CHUNK = 90;
+
+/** Which of `ids` are still live deals (wishlist / recently viewed). */
+export async function getExistingDealIds(ids: string[]): Promise<string[]> {
+  const prisma = await getPrisma();
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += ID_CHUNK) chunks.push(ids.slice(i, i + ID_CHUNK));
+  const rows = await Promise.all(
+    chunks.map((chunk) => prisma.deal.findMany({ where: { id: { in: chunk } }, select: { id: true } }))
+  );
+  return rows.flat().map((r) => r.id);
 }
 
-export function getAllDealIds(): string[] {
-  return getAllDeals().map((deal) => deal.id);
-}
-
-export function getUniqueGenders(): Gender[] {
-  return ["muski", "zenski", "deciji", "unisex"];
-}
-
-export function getUniqueCategories(): Category[] {
-  const allDeals = getAllDeals();
-  const categories = new Set<Category>();
-  allDeals.forEach((deal) => categories.add(deal.category));
-  return Array.from(categories);
-}
-
-export function getPriceRange(): { min: number; max: number } {
-  const allDeals = getAllDeals();
-  if (allDeals.length === 0) {
-    return { min: 0, max: 100000 };
-  }
-  const prices = allDeals.map((d) => d.salePrice);
-  return {
-    min: Math.min(...prices),
-    max: Math.max(...prices),
-  };
-}
-
-export function getTopDeals(limit: number = 8): Deal[] {
-  const allDeals = getAllDeals();
-  // Already sorted by discount (highest first)
-  return allDeals.slice(0, limit);
-}
-
-export function getDealsByCategory(category: Category, limit: number = 8): Deal[] {
-  const allDeals = getAllDeals();
-  return allDeals.filter((d) => d.category === category).slice(0, limit);
-}
-
-export function getRelatedDeals(deal: Deal, limit: number = 8): Deal[] {
-  const allDeals = getAllDeals();
-  const related: Deal[] = [];
-  const seen = new Set<string>([deal.id]);
-
-  // Helper: check if genders are compatible (same gender or unisex)
-  const genderMatch = (d: Deal) =>
-    d.gender === deal.gender || d.gender === "unisex" || deal.gender === "unisex";
-
-  // Priority 1: Same brand, category, and gender
-  for (const d of allDeals) {
-    if (seen.has(d.id)) continue;
-    if (d.brand && d.brand === deal.brand && d.category === deal.category && genderMatch(d)) {
-      related.push(d);
-      seen.add(d.id);
-      if (related.length >= limit) return related;
+/** Fill up to `limit` deals from `tiers`, best tier first, highest discount first within a tier. */
+async function fillFromTiers(
+  tiers: Prisma.DealWhereInput[],
+  limit: number,
+  excludeId?: string
+): Promise<Deal[]> {
+  const prisma = await getPrisma();
+  const found = new Map<string, Deal>();
+  for (const where of tiers) {
+    if (found.size >= limit) break;
+    // Over-fetch by what we already hold: a later tier can return the same deals again.
+    const rows = await prisma.deal.findMany({
+      where,
+      orderBy: { discountPercent: "desc" },
+      take: limit + found.size + 1,
+    });
+    for (const row of rows) {
+      if (found.size >= limit) break;
+      if (row.id !== excludeId && !found.has(row.id)) found.set(row.id, convertDeal(row));
     }
   }
+  return [...found.values()];
+}
 
-  // Priority 2: Same category and gender
-  for (const d of allDeals) {
-    if (seen.has(d.id)) continue;
-    if (d.category === deal.category && genderMatch(d)) {
-      related.push(d);
-      seen.add(d.id);
-      if (related.length >= limit) return related;
-    }
+const inCategory = (path: string) => jsonArrayHasAny("categories", [path]) as Prisma.DealWhereInput;
+
+/** Similar deals for a product page: same brand + category first, then same category. */
+export async function getRelatedDeals(deal: Deal, limit: number = 8): Promise<Deal[]> {
+  const path = deal.categories?.[0] ?? mapCategory(`${deal.name} ${deal.url}`);
+  const gender: Prisma.DealWhereInput =
+    deal.gender === "unisex" ? {} : { gender: { in: [deal.gender, "unisex"] } };
+  const brand: Prisma.DealWhereInput | null = deal.brand ? { brand: { in: getBrandVariants(deal.brand) } } : null;
+
+  const tiers: Prisma.DealWhereInput[] = [];
+  if (path) {
+    if (brand) tiers.push({ AND: [brand, inCategory(path), gender] });
+    tiers.push({ AND: [inCategory(path), gender] });
+  } else if (brand) {
+    tiers.push({ AND: [brand, gender] });
   }
+  return fillFromTiers(tiers, limit, deal.id);
+}
 
-  // Priority 3: Same brand and gender
-  for (const d of allDeals) {
-    if (seen.has(d.id)) continue;
-    if (d.brand && d.brand === deal.brand && genderMatch(d)) {
-      related.push(d);
-      seen.add(d.id);
-      if (related.length >= limit) return related;
-    }
-  }
-
-  // Priority 4: Same gender and store
-  for (const d of allDeals) {
-    if (seen.has(d.id)) continue;
-    if (d.store === deal.store && genderMatch(d)) {
-      related.push(d);
-      seen.add(d.id);
-      if (related.length >= limit) return related;
-    }
-  }
-
-  // Priority 5: Same gender only (fallback)
-  for (const d of allDeals) {
-    if (seen.has(d.id)) continue;
-    if (genderMatch(d)) {
-      related.push(d);
-      seen.add(d.id);
-      if (related.length >= limit) return related;
-    }
-  }
-
-  return related;
+/** Alternatives for an expired product, best match on brand, then category, then gender. */
+export async function getAlternativeDeals(
+  match: { brand: string | null; categoryPath: string | null; gender: string | null },
+  limit: number = 8
+): Promise<Deal[]> {
+  const b = match.brand ? { brand: { in: getBrandVariants(match.brand) } } : null;
+  const c = match.categoryPath ? inCategory(match.categoryPath) : null;
+  const g = match.gender ? { gender: match.gender } : null;
+  const tiers = [[b, c, g], [b, c], [b, g], [b], [c, g], [c], [g]]
+    .filter((parts) => parts.every((part) => part !== null))
+    .map((parts) => ({ AND: parts as Prisma.DealWhereInput[] }));
+  return fillFromTiers([...tiers, {}], limit);
 }
