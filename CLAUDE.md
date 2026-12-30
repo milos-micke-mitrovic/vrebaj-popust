@@ -59,9 +59,12 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
 - Every scraper: appends an md5 URL-hash suffix to the deal `id` (prevents unique-constraint
   collisions), and wraps each `upsertDeal` in try/catch (one bad product can't abort a run).
 
-## Rendering — two rules that were broken once
+## Rendering — rules that were broken once
 - **Never load the whole catalogue in a page or layout** (Worker isolates have 128 MB; ~8,000 rows per render caused
   `exceededMemory` errors in Dec 2026). Use the targeted queries in `src/lib/deals.ts`, and keep deal lists out of the root layout.
+- **Repeated deal queries go through `cachedQuery`** (`src/lib/query-cache.ts`, ~5–10 min old at most), and links to deals and listings
+  use `prefetch={false}`. Without both, seven parallel browsers made D1 answer "DB is overloaded" and visitors saw error pages
+  (Dec 2026). These are HTTP 500s, not Worker crashes, so Cloudflare's error count and `ops-check` do not show them.
 - **Providers must always render `children`** — a `return null` until mounted shipped every page with an empty `<body>`
   to Google. Check with `curl -s <url> | grep -c "<h1"`. Components whose first render reads localStorage must be
   browser-only (see `DealsGrid`), or they cause hydration mismatches.
