@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { fetchRetry } from "@/lib/fetch-retry";
 import { Deal, Store, Gender, Category, CategoryPath } from "@/types/deal";
 
 interface UseDealsApiParams {
@@ -69,7 +70,8 @@ export function useDealsApi(params: UseDealsApiParams): UseDealsApiResult {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
-    abortControllerRef.current = new AbortController();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     setIsLoading(true);
     setError(null);
@@ -90,12 +92,10 @@ export function useDealsApi(params: UseDealsApiParams): UseDealsApiResult {
       if (params.maxPrice !== null) queryParams.set("maxPrice", String(params.maxPrice));
       if (params.sortBy) queryParams.set("sortBy", params.sortBy);
 
-      const response = await fetch(`/api/deals?${queryParams}`, {
-        signal: abortControllerRef.current.signal,
-      });
+      const response = await fetchRetry(`/api/deals?${queryParams}`, { signal: controller.signal });
 
       if (!response.ok) {
-        throw new Error("Failed to fetch deals");
+        throw new Error(`HTTP ${response.status}`);
       }
 
       const data: DealsApiResponse = await response.json();
@@ -109,13 +109,12 @@ export function useDealsApi(params: UseDealsApiParams): UseDealsApiResult {
       setPriceRange(data.filters.priceRange);
       setIsInitialLoad(false);
     } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") {
-        // Ignore abort errors
-        return;
-      }
-      setError(err instanceof Error ? err.message : "Unknown error");
+      if (controller.signal.aborted) return;
+      console.error("deals request failed:", err);
+      setError("Ponude trenutno ne mogu da se učitaju.");
     } finally {
-      setIsLoading(false);
+      // An aborted request was replaced by a newer one, which is still loading.
+      if (!controller.signal.aborted) setIsLoading(false);
     }
   }, [
     params.page,

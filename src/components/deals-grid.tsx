@@ -153,7 +153,7 @@ function DealsGridClient({
 
   // ── Data fetching ──
   const {
-    deals, total, totalPages, isLoading, isInitialLoad, error,
+    deals, total, totalPages, isLoading, isInitialLoad, error, refetch,
     availableBrands: apiBrands,
   } = useDealsApi({
     search, stores: selectedStores, brands: selectedBrands,
@@ -526,7 +526,7 @@ function DealsGridClient({
           )}
 
           {/* Deals Grid */}
-          {isLoading || isInitialLoad ? (
+          {isLoading || (isInitialLoad && !error) ? (
             <div className={GRID}>
               {Array.from({ length: 16 }).map((_, i) => (
                 <DealCardSkeleton key={i} />
@@ -539,6 +539,9 @@ function DealsGridClient({
               </div>
               <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Greška</h3>
               <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-sm">{error}</p>
+              <Button variant="outline" onClick={refetch} className="rounded-xl">
+                Pokušaj ponovo
+              </Button>
             </div>
           ) : deals.length === 0 ? (
             <div className="min-h-[400px] flex flex-col items-center justify-center text-center px-4">

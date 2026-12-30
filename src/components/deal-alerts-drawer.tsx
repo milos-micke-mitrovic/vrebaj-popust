@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Eye, Info, Pencil, Plus, Trash2, X } from "lucide-rea
 import Image from "next/image";
 import { ConfirmDialog } from "./confirm-dialog";
 import { DealAlertsHelp } from "./deal-alerts-help";
+import { fetchRetry } from "@/lib/fetch-retry";
 import { CATEGORY_PATH_NAMES } from "@/lib/display-constants";
 import {
   PUSH_CATEGORIES,
@@ -101,7 +102,7 @@ function ItemCard({ item, onEdit, onRemove }: { item: PushItem; onEdit: () => vo
 let brandNames: Promise<string[]> | null = null;
 /** All brands on the site, the ones with most deals first. */
 function loadBrands() {
-  brandNames ??= fetch("/api/deals?limit=1")
+  brandNames ??= fetchRetry("/api/deals?limit=1")
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
     .then((data: { filters: { brands: { name: string }[] } }) => data.filters.brands.map((b) => b.name))
     .catch(() => {
