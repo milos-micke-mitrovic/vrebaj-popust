@@ -1,11 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { parsePushPrefs, dealMatches, prefsToUrl, buildNotification, type PushDeal, type PushPrefs, prefLabels } from "./push-match";
+import { parsePushPrefs, dealMatches, prefsToUrl, buildNotification, prefLabels, type PushDeal, type PushPrefs } from "./push-match";
 
 const prefs: PushPrefs = {
   gender: "muski",
   categories: ["obuca/patike", "odeca/jakne", "oprema/torbe"],
-  shoeSizes: ["43"],
-  clothingSizes: ["XXL"],
+  sizes: { "obuca/patike": ["43"], "odeca/jakne": ["XXL"] },
   minDiscount: 50,
 };
 const deal = (over: Partial<PushDeal>): PushDeal => ({
@@ -15,15 +14,19 @@ const deal = (over: Partial<PushDeal>): PushDeal => ({
 
 describe("parsePushPrefs", () => {
   it("accepts valid prefs and drops unknown values", () => {
-    const p = parsePushPrefs({ ...prefs, categories: [...prefs.categories, "evil"], shoeSizes: ["43", "99"] });
+    const p = parsePushPrefs({ ...prefs, categories: [...prefs.categories, "evil"], sizes: { ...prefs.sizes, "obuca/patike": ["43", "99"] } });
     expect(p?.categories).toEqual(prefs.categories);
-    expect(p?.shoeSizes).toEqual(["43"]);
+    expect(p?.sizes).toEqual(prefs.sizes);
   });
   it("rejects missing gender, no categories, or a sized category without a size", () => {
     expect(parsePushPrefs({ ...prefs, gender: "unisex" })).toBeNull();
     expect(parsePushPrefs({ ...prefs, categories: [] })).toBeNull();
-    expect(parsePushPrefs({ ...prefs, shoeSizes: [] })).toBeNull();
-    expect(parsePushPrefs({ ...prefs, categories: ["oprema/torbe"], shoeSizes: [], clothingSizes: [] })).not.toBeNull();
+    expect(parsePushPrefs({ ...prefs, sizes: { "obuca/patike": ["43"] } })).toBeNull();
+    expect(parsePushPrefs({ ...prefs, categories: ["oprema/torbe"], sizes: {} })).not.toBeNull();
+  });
+  it("reads prefs saved with one size list for all categories", () => {
+    const old = { gender: "muski", categories: ["obuca/patike", "odeca/majice", "odeca/trenerke"], shoeSizes: ["45"], clothingSizes: ["L"], minDiscount: 70 };
+    expect(parsePushPrefs(old)?.sizes).toEqual({ "obuca/patike": ["45"], "odeca/majice": ["L"], "odeca/trenerke": ["L"] });
   });
 });
 
@@ -45,6 +48,16 @@ describe("dealMatches", () => {
   });
 });
 
+describe("sizes per category", () => {
+  const p: PushPrefs = { ...prefs, categories: ["odeca/majice", "odeca/trenerke"], sizes: { "odeca/majice": ["XL"], "odeca/trenerke": ["L"] } };
+  it("follows XL shirts and L tracksuits without mixing them up", () => {
+    expect(dealMatches(deal({ categories: ["odeca/majice"], sizes: ["XL"] }), p)).toBe(true);
+    expect(dealMatches(deal({ categories: ["odeca/majice"], sizes: ["L"] }), p)).toBe(false);
+    expect(dealMatches(deal({ categories: ["odeca/trenerke"], sizes: ["L"] }), p)).toBe(true);
+    expect(dealMatches(deal({ categories: ["odeca/trenerke"], sizes: ["XL"] }), p)).toBe(false);
+  });
+});
+
 describe("notification", () => {
   it("links a single match to the deal and many to the filtered grid", () => {
     expect(buildNotification([deal({})], prefs).url).toBe("/ponuda/d1");
@@ -57,9 +70,7 @@ describe("notification", () => {
 });
 
 describe("prefLabels", () => {
-  it("names every choice, including the minimum discount", () => {
-    expect(
-      prefLabels({ gender: "muski", categories: ["obuca/patike", "odeca/jakne"], shoeSizes: ["45"], clothingSizes: ["XL"], minDiscount: 70 }),
-    ).toEqual(["Muškarci", "Patike", "Jakne", "Broj 45", "Veličina XL", "Popust 70%+"]);
+  it("names every choice with its size, including the minimum discount", () => {
+    expect(prefLabels({ ...prefs, minDiscount: 70 })).toEqual(["Muškarci", "Patike 43", "Jakne XXL", "Torbe", "Popust 70%+"]);
   });
 });

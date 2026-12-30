@@ -8,10 +8,9 @@ export type PushGender = "muski" | "zenski" | "deciji";
 
 export interface PushPrefs {
   gender: PushGender;
-  categories: string[];    // category paths, e.g. "obuca/patike"
-  shoeSizes: string[];     // EU sizes, e.g. "43"
-  clothingSizes: string[]; // e.g. "M", "XL"
-  minDiscount: number;     // 50 | 60 | 70
+  categories: string[];            // category paths, e.g. "obuca/patike"
+  sizes: Record<string, string[]>; // per category, e.g. { "odeca/majice": ["XL"], "odeca/trenerke": ["L"] }
+  minDiscount: number;             // 50 | 60 | 70
 }
 
 // Categories offered in the alert form (the ones people actually shop for).
@@ -24,6 +23,13 @@ export const PUSH_CATEGORIES = [
 
 export const PUSH_DISCOUNTS = [50, 60, 70] as const;
 
+/** Sizes offered for a category, or null when it has none (bags, caps, gloves). */
+export function sizeOptions(category: string): readonly string[] | null {
+  if (category.startsWith("obuca/")) return SHOE_SIZES;
+  if (category.startsWith("odeca/")) return CLOTHING_SIZES;
+  return null;
+}
+
 /** Validate untrusted input (API body / stored JSON) into PushPrefs, or null. */
 export function parsePushPrefs(raw: unknown): PushPrefs | null {
   if (!raw || typeof raw !== "object") return null;
@@ -35,14 +41,20 @@ export function parsePushPrefs(raw: unknown): PushPrefs | null {
   if (gender !== "muski" && gender !== "zenski" && gender !== "deciji") return null;
   const categories = pick(r.categories, PUSH_CATEGORIES);
   if (categories.length === 0) return null;
-  const shoeSizes = pick(r.shoeSizes, SHOE_SIZES);
-  const clothingSizes = pick(r.clothingSizes, CLOTHING_SIZES);
-  // Sized categories need a size, otherwise we'd alert about sizes they can't wear.
-  if (categories.some((c) => c.startsWith("obuca/")) && shoeSizes.length === 0) return null;
-  if (categories.some((c) => c.startsWith("odeca/")) && clothingSizes.length === 0) return null;
+  const rawSizes = (r.sizes && typeof r.sizes === "object" ? r.sizes : {}) as Record<string, unknown>;
+  const sizes: Record<string, string[]> = {};
+  for (const c of categories) {
+    const options = sizeOptions(c);
+    if (!options) continue;
+    // Older saved prefs have one shoe and one clothing size list for all categories.
+    const picked = pick(rawSizes[c] ?? (c.startsWith("obuca/") ? r.shoeSizes : r.clothingSizes), options);
+    // Sized categories need a size, otherwise we'd alert about sizes they can't wear.
+    if (picked.length === 0) return null;
+    sizes[c] = picked;
+  }
   const minDiscount = PUSH_DISCOUNTS.includes(r.minDiscount as 50) ? (r.minDiscount as number) : 50;
 
-  return { gender, categories, shoeSizes, clothingSizes, minDiscount };
+  return { gender, categories, sizes, minDiscount };
 }
 
 export interface PushDeal {
@@ -70,11 +82,9 @@ export function dealMatches(deal: PushDeal, prefs: PushPrefs): boolean {
   if (deal.discountPercent < prefs.minDiscount) return false;
   // Exact gender only: "unisex" is also the default for "unknown", so it can't be trusted.
   if (deal.gender !== prefs.gender) return false;
-  const cat = deal.categories.find((c) => prefs.categories.includes(c));
-  if (!cat) return false;
-  if (cat.startsWith("obuca/")) return overlaps(deal.sizes, prefs.shoeSizes);
-  if (cat.startsWith("odeca/")) return overlaps(deal.sizes, prefs.clothingSizes);
-  return true; // bags, caps, gloves — no size
+  return deal.categories.some(
+    (c) => prefs.categories.includes(c) && (!sizeOptions(c) || overlaps(deal.sizes, prefs.sizes[c] ?? [])),
+  );
 }
 
 /** /ponude link that opens the grid pre-filtered to the subscriber's preferences. */
@@ -82,7 +92,7 @@ export function prefsToUrl(prefs: PushPrefs): string {
   const q = new URLSearchParams({ genders: prefs.gender, catPaths: prefs.categories.join(",") });
   // Stores write both "XXL" and "2XL"; include both spellings so the grid finds them.
   const alias: Record<string, string> = { "2XL": "XXL", "3XL": "XXXL" };
-  const sizes = [...prefs.shoeSizes, ...prefs.clothingSizes.flatMap((s) => (alias[s] ? [s, alias[s]] : [s]))];
+  const sizes = [...new Set(Object.values(prefs.sizes).flat().flatMap((s) => (alias[s] ? [s, alias[s]] : [s])))];
   if (sizes.length > 0) q.set("sizes", sizes.join(","));
   if (prefs.minDiscount > 50) q.set("minDiscount", String(prefs.minDiscount));
   q.set("sort", "newest");
@@ -108,13 +118,11 @@ export function buildNotification(matches: PushDeal[], prefs: PushPrefs) {
   };
 }
 
-/** Saved prefs as short badge labels, e.g. ["Muškarci", "Patike", "Broj 45", "Popust 70%+"]. */
+/** Saved prefs as short badge labels, e.g. ["Muškarci", "Patike 45", "Majice XL", "Popust 70%+"]. */
 export function prefLabels(prefs: PushPrefs): string[] {
   return [
     { muski: "Muškarci", zenski: "Žene", deciji: "Deca" }[prefs.gender],
-    ...prefs.categories.map((c) => CATEGORY_PATH_NAMES[c] ?? c),
-    ...prefs.shoeSizes.map((s) => `Broj ${s}`),
-    ...prefs.clothingSizes.map((s) => `Veličina ${s}`),
+    ...prefs.categories.map((c) => [CATEGORY_PATH_NAMES[c] ?? c, prefs.sizes[c]?.join(", ")].filter(Boolean).join(" ")),
     `Popust ${prefs.minDiscount}%+`,
   ];
 }

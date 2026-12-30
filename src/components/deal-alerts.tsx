@@ -4,8 +4,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { CATEGORY_PATH_NAMES, CLOTHING_SIZES, SHOE_SIZES } from "@/lib/display-constants";
-import { PUSH_CATEGORIES, PUSH_DISCOUNTS, parsePushPrefs, prefLabels, prefsToUrl, type PushGender, type PushPrefs } from "@/lib/push-match";
+import { CATEGORY_PATH_NAMES } from "@/lib/display-constants";
+import { PUSH_CATEGORIES, PUSH_DISCOUNTS, parsePushPrefs, prefLabels, prefsToUrl, sizeOptions, type PushGender, type PushPrefs } from "@/lib/push-match";
 
 // Targeted deal alerts (web push): the visitor picks gender, categories and sizes, and
 // gets one notification a night only about new deals that fit. The bell lives in the
@@ -99,7 +99,7 @@ export function DealAlertsHost() {
   );
 }
 
-const EMPTY: PushPrefs = { gender: "muski", categories: ["obuca/patike"], shoeSizes: [], clothingSizes: [], minDiscount: 50 };
+const EMPTY: PushPrefs = { gender: "muski", categories: ["obuca/patike"], sizes: {}, minDiscount: 50 };
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -127,22 +127,31 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
   }, [onClose]);
 
-  const toggle = (key: "categories" | "shoeSizes" | "clothingSizes", v: string) =>
-    setPrefs((p) => ({ ...p, [key]: p[key].includes(v) ? p[key].filter((x) => x !== v) : [...p[key], v] }));
+  const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-  const needsShoe = prefs.categories.some((c) => c.startsWith("obuca/"));
-  const needsClothing = prefs.categories.some((c) => c.startsWith("odeca/"));
-  const clean: PushPrefs = {
-    ...prefs,
-    shoeSizes: needsShoe ? prefs.shoeSizes : [],
-    clothingSizes: needsClothing ? prefs.clothingSizes : [],
-  };
-  const valid = !!parsePushPrefs(clean);
+  const toggleCategory = (c: string) =>
+    setPrefs((p) => {
+      // Start from the size already picked for a similar item; most people wear the same one.
+      const similar = p.categories.find((o) => o !== c && sizeOptions(o) === sizeOptions(c) && p.sizes[o]?.length);
+      const sizes = sizeOptions(c) && !p.sizes[c]?.length && similar ? { ...p.sizes, [c]: p.sizes[similar] } : p.sizes;
+      return { ...p, categories: flip(p.categories, c), sizes };
+    });
+
+  const toggleSize = (c: string, size: string) =>
+    setPrefs((p) => ({ ...p, sizes: { ...p.sizes, [c]: flip(p.sizes[c] ?? [], size) } }));
+
+  const clean = parsePushPrefs(prefs);
+  const missingSize = prefs.categories.find((c) => sizeOptions(c) && !prefs.sizes[c]?.length);
 
   async function save() {
+    if (!clean) return;
     setStatus("saving");
     try {
       if ((await Notification.requestPermission()) !== "granted") {
@@ -193,36 +202,49 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
     onClose();
   }
 
+  const summary = editing ? null : saved;
   const section = "mt-6";
+  const body = "flex-1 overflow-y-auto overscroll-contain px-5 py-6";
+  const footer = "border-t border-gray-200 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-gray-800";
   const label = "mb-2.5 font-bold text-gray-900 dark:text-white";
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="deal-alerts-title">
+    <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-labelledby="deal-alerts-title">
       <div className="absolute inset-0 bg-black/40 animate-[fadeIn_0.15s_ease-out]" onClick={onClose} />
-      <div className="relative w-full sm:max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-gray-900 p-5 sm:p-6 shadow-xl animate-[slideDown_0.2s_ease-out]">
-        <button onClick={onClose} className="absolute right-4 top-4 rounded-full bg-gray-100 p-2 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 cursor-pointer" aria-label="Zatvori">
-          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-        {saved && !editing ? (
-          <div className="text-center">
-            <Image src="/logos/vrebajpopust.png" alt="" width={96} height={96} className="mx-auto h-24 w-24" />
-            <h2 id="deal-alerts-title" className="mt-3 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-              {status === "done" ? "Sačuvano!" : "Vrebamo popuste za tebe"}
-            </h2>
-            <p className="mt-1 text-gray-600 dark:text-gray-400">Javićemo ti kad se pojave novi popusti za:</p>
-            <ul className="mt-5 flex flex-wrap justify-center gap-2">
-              {prefLabels(saved).map((l) => (
-                <li key={l} className="rounded-full bg-gray-200/80 px-3.5 py-1.5 text-sm font-semibold text-gray-900 dark:bg-gray-800 dark:text-white">
-                  {l}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-5 text-sm text-gray-600 dark:text-gray-400">Najviše jedno obaveštenje dnevno.</p>
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+      <div className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-xl animate-[slideInRight_0.2s_ease-out] dark:bg-gray-900">
+        <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-3 dark:border-gray-800">
+          <h2 id="deal-alerts-title" className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+            {summary ? "Tvoja obaveštenja" : "Obavesti me o popustima"}
+          </h2>
+          <button onClick={onClose} className="rounded-full bg-gray-100 p-2 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 cursor-pointer" aria-label="Zatvori">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+        {summary ? (
+          <>
+            <div className={`${body} text-center`}>
+              <Image src="/logos/vrebajpopust.png" alt="" width={96} height={96} className="mx-auto h-24 w-24" />
+              <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+                {status === "done" ? "Sačuvano!" : "Vrebamo popuste za tebe"}
+              </h3>
+              <p className="mt-1 text-gray-600 dark:text-gray-400">Javićemo ti kad se pojave novi popusti za:</p>
+              <ul className="mt-5 flex flex-wrap justify-center gap-2">
+                {prefLabels(summary).map((l) => (
+                  <li key={l} className="rounded-full bg-gray-200/80 px-3.5 py-1.5 text-sm font-semibold text-gray-900 dark:bg-gray-800 dark:text-white">
+                    {l}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 text-sm text-gray-600 dark:text-gray-400">Najviše jedno obaveštenje dnevno.</p>
+              <button onClick={unsubscribe} className="mt-4 text-sm text-gray-600 underline underline-offset-4 hover:text-red-600 dark:text-gray-400 cursor-pointer">
+                Isključi obaveštenja
+              </button>
+            </div>
+            <div className={`${footer} flex gap-2 text-center`}>
               <Link
-                href={prefsToUrl(saved)}
+                href={prefsToUrl(summary)}
                 onClick={onClose}
-                className="flex-1 rounded-full bg-red-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-red-700"
+                className="flex-1 rounded-full bg-red-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-red-700"
               >
                 Pogledaj ponude
               </Link>
@@ -231,79 +253,74 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
                   setStatus("idle");
                   setEditing(true);
                 }}
-                className="flex-1 rounded-full border border-gray-300 px-5 py-3 font-semibold text-gray-900 transition-colors hover:border-gray-900 dark:border-gray-700 dark:text-white dark:hover:border-gray-400 cursor-pointer"
+                className="flex-1 rounded-full border border-gray-300 px-4 py-3 font-semibold text-gray-900 transition-colors hover:border-gray-900 dark:border-gray-700 dark:text-white dark:hover:border-gray-400 cursor-pointer"
               >
                 Izmeni izbor
               </button>
             </div>
-            <button onClick={unsubscribe} className="mt-4 text-sm text-gray-600 underline underline-offset-4 hover:text-red-600 dark:text-gray-400 cursor-pointer">
-              Isključi obaveštenja
-            </button>
-          </div>
+          </>
         ) : (
           <>
-            <h2 id="deal-alerts-title" className="pr-8 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">Obavesti me o popustima</h2>
-            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-              Jednom dnevno, samo za nove ponude koje odgovaraju tvom izboru i tvojoj veličini.
-            </p>
-
-            {support === "ios-install" ? (
-              <p className="mt-5 rounded-2xl bg-gray-100 dark:bg-gray-800 p-4 text-sm text-gray-700 dark:text-gray-300">
-                Na iPhone-u obaveštenja rade kada sajt dodaš na početni ekran: dodirni <strong>Podeli</strong> →{" "}
-                <strong>Dodaj na početni ekran</strong>, otvori VrebajPopust odatle i ponovo dodirni zvonce.
+            <div className={body}>
+              <p className="text-gray-600 dark:text-gray-400">
+                Jednom dnevno, samo za nove ponude koje odgovaraju tvom izboru i tvojoj veličini.
               </p>
-            ) : (
-              <>
-                <div className={section}>
-                  <p className={label}>Za koga?</p>
-                  <div className="flex flex-wrap gap-2">
-                    {([["muski", "Muškarci"], ["zenski", "Žene"], ["deciji", "Deca"]] as [PushGender, string][]).map(([g, l]) => (
-                      <Chip key={g} on={prefs.gender === g} onClick={() => setPrefs((p) => ({ ...p, gender: g }))}>{l}</Chip>
-                    ))}
-                  </div>
-                </div>
-                <div className={section}>
-                  <p className={label}>Šta te zanima?</p>
-                  <div className="flex flex-wrap gap-2">
-                    {PUSH_CATEGORIES.map((c) => (
-                      <Chip key={c} on={prefs.categories.includes(c)} onClick={() => toggle("categories", c)}>{CATEGORY_PATH_NAMES[c]}</Chip>
-                    ))}
-                  </div>
-                </div>
-                {needsShoe && (
-                  <div className={section}>
-                    <p className={label}>Broj obuće</p>
-                    <div className="flex flex-wrap gap-2">
-                      {SHOE_SIZES.map((s) => (
-                        <Chip key={s} on={prefs.shoeSizes.includes(s)} onClick={() => toggle("shoeSizes", s)}>{s}</Chip>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {needsClothing && (
-                  <div className={section}>
-                    <p className={label}>Veličina odeće</p>
-                    <div className="flex flex-wrap gap-2">
-                      {CLOTHING_SIZES.filter((s) => s !== "XXL").map((s) => (
-                        <Chip key={s} on={prefs.clothingSizes.includes(s)} onClick={() => toggle("clothingSizes", s)}>{s}</Chip>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <div className={section}>
-                  <p className={label}>Minimalni popust</p>
-                  <div className="flex flex-wrap gap-2">
-                    {PUSH_DISCOUNTS.map((d) => (
-                      <Chip key={d} on={prefs.minDiscount === d} onClick={() => setPrefs((p) => ({ ...p, minDiscount: d }))}>{d}%+</Chip>
-                    ))}
-                  </div>
-                </div>
 
+              {support === "ios-install" ? (
+                <p className="mt-5 rounded-2xl bg-gray-100 dark:bg-gray-800 p-4 text-sm text-gray-700 dark:text-gray-300">
+                  Na iPhone-u obaveštenja rade kada sajt dodaš na početni ekran: dodirni <strong>Podeli</strong> →{" "}
+                  <strong>Dodaj na početni ekran</strong>, otvori VrebajPopust odatle i ponovo dodirni zvonce.
+                </p>
+              ) : (
+                <>
+                  <div className={section}>
+                    <p className={label}>Za koga?</p>
+                    <div className="flex flex-wrap gap-2">
+                      {([["muski", "Muškarci"], ["zenski", "Žene"], ["deciji", "Deca"]] as [PushGender, string][]).map(([g, l]) => (
+                        <Chip key={g} on={prefs.gender === g} onClick={() => setPrefs((p) => ({ ...p, gender: g }))}>{l}</Chip>
+                      ))}
+                    </div>
+                  </div>
+                  <div className={section}>
+                    <p className={label}>Šta te zanima?</p>
+                    <div className="flex flex-wrap gap-2">
+                      {PUSH_CATEGORIES.map((c) => (
+                        <Chip key={c} on={prefs.categories.includes(c)} onClick={() => toggleCategory(c)}>{CATEGORY_PATH_NAMES[c]}</Chip>
+                      ))}
+                    </div>
+                  </div>
+                  {prefs.categories.map((c) => {
+                    const options = sizeOptions(c);
+                    if (!options) return null;
+                    return (
+                      <div key={c} className={section}>
+                        <p className={label}>{c.startsWith("obuca/") ? "Broj" : "Veličina"}: {CATEGORY_PATH_NAMES[c]}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {options.filter((s) => s !== "XXL").map((s) => (
+                            <Chip key={s} on={!!prefs.sizes[c]?.includes(s)} onClick={() => toggleSize(c, s)}>{s}</Chip>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <div className={section}>
+                    <p className={label}>Minimalni popust</p>
+                    <div className="flex flex-wrap gap-2">
+                      {PUSH_DISCOUNTS.map((d) => (
+                        <Chip key={d} on={prefs.minDiscount === d} onClick={() => setPrefs((p) => ({ ...p, minDiscount: d }))}>{d}%+</Chip>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+            {support === "yes" && (
+              <div className={footer}>
                 {status === "denied" && (
-                  <p className="mt-4 text-sm text-red-600">Obaveštenja su blokirana u pregledaču. Dozvoli ih u podešavanjima sajta pa pokušaj ponovo.</p>
+                  <p className="mb-3 text-sm text-red-600 dark:text-red-400">Obaveštenja su blokirana u pregledaču. Dozvoli ih u podešavanjima sajta pa pokušaj ponovo.</p>
                 )}
                 {status === "blocked" && (
-                  <p className="mt-4 text-sm text-red-600 dark:text-red-400">
+                  <p className="mb-3 text-sm text-red-600 dark:text-red-400">
                     {"brave" in navigator ? (
                       <>
                         Brave podrazumevano blokira obaveštenja. Otvori <strong>brave://settings/privacy</strong>, uključi „Use Google services for push
@@ -314,27 +331,23 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
                     )}
                   </p>
                 )}
-                {status === "error" && <p className="mt-4 text-sm text-red-600">Nešto nije uspelo. Pokušaj ponovo.</p>}
-
-                {/* Stays in view while the choices scroll. */}
-                <div className="sticky -bottom-5 -mx-5 mt-6 -mb-5 border-t border-gray-200 bg-white px-5 py-4 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 dark:border-gray-800 dark:bg-gray-900">
-                  <button
-                    onClick={save}
-                    disabled={!valid || status === "saving"}
-                    className="w-full rounded-full bg-red-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-red-700 disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-gray-800 dark:disabled:text-gray-400 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    {status === "saving"
-                      ? "Čuvanje..."
-                      : prefs.categories.length === 0
-                        ? "Izaberi bar jednu kategoriju"
-                        : !valid
-                          ? "Izaberi svoju veličinu"
-                          : saved
-                            ? "Sačuvaj izmene"
-                            : "Uključi obaveštenja"}
-                  </button>
-                </div>
-              </>
+                {status === "error" && <p className="mb-3 text-sm text-red-600 dark:text-red-400">Nešto nije uspelo. Pokušaj ponovo.</p>}
+                <button
+                  onClick={save}
+                  disabled={!clean || status === "saving"}
+                  className="w-full rounded-full bg-red-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-red-700 disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-gray-800 dark:disabled:text-gray-400 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {status === "saving"
+                    ? "Čuvanje..."
+                    : prefs.categories.length === 0
+                      ? "Izaberi bar jednu kategoriju"
+                      : missingSize
+                        ? `Izaberi veličinu: ${CATEGORY_PATH_NAMES[missingSize]}`
+                        : saved
+                          ? "Sačuvaj izmene"
+                          : "Uključi obaveštenja"}
+                </button>
+              </div>
             )}
           </>
         )}
