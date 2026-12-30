@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Heart, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useWishlistContext } from "@/context/wishlist-context";
+import { SantaHat } from "@/components/holiday";
 import { useTheme } from "@/context/theme-context";
 import { DealAlertsBell, DealAlertsHost } from "@/components/deal-alerts";
 
@@ -60,7 +61,10 @@ export function Header() {
     <header className="sticky top-0 z-50 border-b border-gray-200/70 bg-white/80 backdrop-blur-xl backdrop-saturate-150 dark:border-gray-800/80 dark:bg-gray-950/75">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
         <Link href="/" className="flex shrink-0 items-center gap-1.5">
-          <Image src="/logos/vrebajpopust.png" alt="" width={64} height={64} className="h-11 w-11" priority />
+          <span className="relative">
+            <Image src="/logos/vrebajpopust.png" alt="" width={64} height={64} className="h-11 w-11" priority />
+            <SantaHat />
+          </span>
           <span className="text-xl font-bold tracking-tight">
             <span className="text-gray-900 dark:text-white">Vrebaj</span>
             <span className="text-red-600 dark:text-red-500">Popust</span>

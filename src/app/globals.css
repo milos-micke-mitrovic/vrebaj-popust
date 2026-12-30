@@ -145,6 +145,12 @@
 }
 
 /* Drawer animations */
+@keyframes snowfall {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(18px, 50vh); }
+  to { transform: translate(0, 100vh); }
+}
+
 @keyframes slideUp {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }

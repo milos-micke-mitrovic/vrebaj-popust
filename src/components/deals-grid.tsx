@@ -387,7 +387,7 @@ function DealsGridClient({
       <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-6">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block">
-          <div className="sticky top-[5.5rem] rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 flex flex-col max-h-[calc(100vh-6.5rem)]">
+          <div className="sticky top-[5.5rem] rounded-2xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-800 flex flex-col max-h-[calc(100vh-6.5rem)]">
             <div className="flex-1 overflow-y-auto scrollbar-thin p-3">
               <DealsFilterSidebar {...filterSidebarProps} />
             </div>
@@ -425,7 +425,7 @@ function DealsGridClient({
                 value={sortBy}
                 aria-label="Sortiraj"
                 onChange={(e) => { onInteraction(); setSortBy(e.target.value as SortOption); setCurrentPage(1); scrollToTop(); }}
-                className="h-10 cursor-pointer appearance-none rounded-full border border-gray-200 bg-white pl-4 pr-9 text-sm font-medium text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
+                className="h-10 cursor-pointer appearance-none rounded-full border border-gray-300 bg-white pl-4 pr-9 text-sm font-medium text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
               >
                 <option value="discount">Najveći popust</option>
                 <option value="price-low">Cena: niža</option>

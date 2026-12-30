@@ -20,14 +20,14 @@ export function FilterSection({
   children,
 }: FilterSectionProps) {
   return (
-    <div className="border-b border-gray-100 py-4 last:border-b-0 dark:border-gray-800">
+    <div className="border-b border-gray-200 py-4 last:border-b-0 dark:border-gray-800">
       <button
         onClick={onToggle}
         className={`w-full flex items-center justify-between cursor-pointer ${!collapsed ? "mb-3" : ""}`}
       >
         <span className="flex items-center gap-2">
-          <span className="w-4 h-4 text-gray-500">{icon}</span>
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h3>
+          <span className="w-4 h-4 text-gray-700 dark:text-gray-400">{icon}</span>
+          <h3 className="text-base font-bold text-gray-900 dark:text-white">{title}</h3>
           {activeCount !== undefined && activeCount > 0 && (
             <span className="px-1.5 py-0.5 text-xs font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900 rounded-full">
               {activeCount}
@@ -41,13 +41,13 @@ export function FilterSection({
                 e.stopPropagation();
                 onClear();
               }}
-              className="text-xs text-red-500 hover:text-red-600"
+              className="text-xs font-semibold text-red-600 hover:text-red-700 dark:text-red-400"
             >
               Obriši
             </span>
           )}
           <svg
-            className={`w-4 h-4 text-gray-500 transition-transform ${collapsed ? "" : "rotate-180"}`}
+            className={`w-4 h-4 text-gray-700 dark:text-gray-400 transition-transform ${collapsed ? "" : "rotate-180"}`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

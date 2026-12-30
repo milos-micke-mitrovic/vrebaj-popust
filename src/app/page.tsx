@@ -12,6 +12,7 @@ import { FAQSection } from "@/components/faq-section";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { countDeals, getShowcaseDeals, getTopDeals, STORE_INFO } from "@/lib/deals";
 import { Store } from "@/types/deal";
+import { holidayYear } from "@/lib/holiday";
 import { safeJsonLd } from "@/lib/json-ld";
 import { STORE_IDS, storeNameList } from "@/lib/stores";
 
@@ -195,7 +196,7 @@ export default async function Home() {
         <Header />
 
         <main>
-          <HeroBanner totalDeals={totalDeals} storeCount={stores.length} deals={showcase[0].slice(0, HERO_DEALS)} />
+          <HeroBanner totalDeals={totalDeals} storeCount={stores.length} deals={showcase[0].slice(0, HERO_DEALS)} newYear={holidayYear()} />
 
         <CategoryTiles tiles={tiles} />
 

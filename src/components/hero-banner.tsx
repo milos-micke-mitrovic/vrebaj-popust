@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Search } from "lucide-react";
+import { Snowfall } from "@/components/holiday";
 import type { Deal } from "@/types/deal";
 import { formatPrice, formatProductName, getProxiedImageUrl } from "@/lib/utils";
 
@@ -9,6 +10,8 @@ interface HeroBannerProps {
   storeCount: number;
   /** Up to three deals shown next to the headline, the first one large. */
   deals: Deal[];
+  /** Year to greet during the New Year season, otherwise null. */
+  newYear: number | null;
 }
 
 function HeroDeal({ deal, large }: { deal: Deal; large?: boolean }) {
@@ -49,11 +52,15 @@ function HeroDeal({ deal, large }: { deal: Deal; large?: boolean }) {
   );
 }
 
-export function HeroBanner({ totalDeals, storeCount, deals }: HeroBannerProps) {
+export function HeroBanner({ totalDeals, storeCount, deals, newYear }: HeroBannerProps) {
   return (
-    <section className="border-b border-gray-200/70 bg-white text-gray-900 dark:border-gray-800 dark:bg-gray-950 dark:text-white">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
+    <section className="relative overflow-hidden border-b border-gray-200/70 bg-white text-gray-900 dark:border-gray-800 dark:bg-gray-950 dark:text-white">
+      {newYear && <Snowfall />}
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
         <div>
+          {newYear && (
+            <p className="mb-4 inline-flex rounded-full bg-red-600 px-4 py-1.5 font-semibold text-white">Srećna Nova {newYear}!</p>
+          )}
           <h1 className="text-[clamp(2.75rem,12.5vw,6.5rem)] font-black uppercase leading-[0.88] tracking-[-0.035em] lg:text-[clamp(4.5rem,7.6vw,6.5rem)]">
             Sportski popusti <span className="whitespace-nowrap text-red-600 dark:text-red-500">preko 50%</span>
           </h1>
