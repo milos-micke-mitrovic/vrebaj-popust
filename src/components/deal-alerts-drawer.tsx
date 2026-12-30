@@ -37,7 +37,7 @@ function urlBase64ToUint8Array(base64: string) {
 const GENDERS: [PushGender, string][] = [["muski", "Muškarci"], ["zenski", "Žene"], ["deciji", "Deca"]];
 const GENDER_LABEL = Object.fromEntries(GENDERS);
 const CATEGORY_GROUPS = [["obuca/", "Obuća"], ["odeca/", "Odeća"], ["oprema/", "Oprema"]] as const;
-const NEW_ITEM: PushItem = { gender: "muski", category: "", sizes: [], minDiscount: 50 };
+const NEW_ITEM: PushItem = { gender: "muski", category: "", brands: [], sizes: [], minDiscount: 50 };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -69,7 +69,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 /** One row of the list: what is followed, plus show / edit / remove. */
 function ItemCard({ item, onEdit, onRemove }: { item: PushItem; onEdit: () => void; onRemove: () => void }) {
   const name = CATEGORY_PATH_NAMES[item.category];
-  const badges = [GENDER_LABEL[item.gender], ...item.sizes, `${item.minDiscount}%+`];
+  const badges = [GENDER_LABEL[item.gender], ...item.brands, ...item.sizes, `${item.minDiscount}%+`];
   return (
     <li aria-label={name} className="flex items-center gap-2 rounded-2xl bg-gray-100 py-3 pl-4 pr-2 dark:bg-gray-800/60">
       <div className="min-w-0 flex-1">
@@ -95,6 +95,68 @@ function ItemCard({ item, onEdit, onRemove }: { item: PushItem; onEdit: () => vo
         </button>
       </div>
     </li>
+  );
+}
+
+let brandNames: Promise<string[]> | null = null;
+/** All brands on the site, the ones with most deals first. */
+function loadBrands() {
+  brandNames ??= fetch("/api/deals?limit=1")
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+    .then((data: { filters: { brands: { name: string }[] } }) => data.filters.brands.map((b) => b.name))
+    .catch(() => {
+      brandNames = null; // try again next time
+      return [];
+    });
+  return brandNames;
+}
+
+function BrandPicker({ picked, onChange }: { picked: string[]; onChange: (brands: string[]) => void }) {
+  const [brands, setBrands] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    let active = true;
+    loadBrands().then((list) => active && setBrands(list));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const query = search.trim().toLowerCase();
+  const found = brands.filter((b) => !picked.includes(b) && b.toLowerCase().includes(query)).slice(0, 10);
+  return (
+    <div>
+      <p className={LABEL}>
+        Brend <span className="text-sm font-normal text-gray-600 dark:text-gray-400">(ako ti je važan)</span>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Chip on={picked.length === 0} onClick={() => onChange([])}>Svi brendovi</Chip>
+        {picked.map((b) => (
+          <Chip key={b} on onClick={() => onChange(picked.filter((x) => x !== b))}>{b}</Chip>
+        ))}
+        {found.map((b) => (
+          <Chip
+            key={b}
+            on={false}
+            onClick={() => {
+              onChange([...picked, b]);
+              setSearch("");
+            }}
+          >
+            {b}
+          </Chip>
+        ))}
+      </div>
+      {query && found.length === 0 && <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Nema brenda sa tim imenom.</p>}
+      <input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Pronađi drugi brend"
+        aria-label="Pronađi drugi brend"
+        className="mt-3 h-11 w-full rounded-xl border border-gray-300 bg-white px-4 text-base text-gray-900 placeholder:text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
+      />
+    </div>
   );
 }
 
@@ -150,6 +212,7 @@ function ItemForm({ item, onChange }: { item: PushItem; onChange: (item: PushIte
           </div>
         </div>
       )}
+      {item.category && <BrandPicker picked={item.brands} onChange={(brands) => onChange({ ...item, brands })} />}
       <div>
         <p className={LABEL}>Minimalni popust</p>
         <div className="flex flex-wrap gap-2">

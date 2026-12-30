@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { useWishlistContext } from "@/context/wishlist-context";
+import { useWishlistContext, type DrawerTab } from "@/context/wishlist-context";
 import { useRecentlyViewedContext } from "@/context/recently-viewed-context";
 import { formatPrice, getProxiedImageUrl, formatProductName } from "@/lib/utils";
 import { Bookmark, Eye, Trash2 } from "lucide-react";
@@ -28,14 +28,12 @@ function DrawerImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-type TabType = "wishlist" | "recent" | "filters";
-
-const TITLES: Record<TabType, string> = {
+const TITLES: Record<DrawerTab, string> = {
   wishlist: "Omiljene ponude",
   recent: "Nedavno pregledano",
   filters: "Sačuvani filteri",
 };
-const CLEAR_MESSAGES: Record<TabType, string> = {
+const CLEAR_MESSAGES: Record<DrawerTab, string> = {
   wishlist: "Da li ste sigurni da želite da uklonite sve ponude iz liste omiljenih?",
   recent: "Da li ste sigurni da želite da obrišete istoriju pregledanih proizvoda?",
   filters: "Da li ste sigurni da želite da obrišete sve sačuvane filtere?",
@@ -46,11 +44,10 @@ const ITEMS_PER_PAGE = 10;
 export function WishlistDrawer() {
   const router = useRouter();
   const pathname = usePathname();
-  const { wishlist, isLoaded: wishlistLoaded, isDrawerOpen, closeDrawer, removeFromWishlist, clearWishlist } =
+  const { wishlist, isLoaded: wishlistLoaded, isDrawerOpen, drawerTab: activeTab, setDrawerTab, closeDrawer, removeFromWishlist, clearWishlist } =
     useWishlistContext();
   const { recentlyViewed, isLoaded: recentLoaded, clearRecentlyViewed } = useRecentlyViewedContext();
   const { savedFilters, toggleFilter, clearFilters } = useSavedFilters();
-  const [activeTab, setActiveTab] = useState<TabType>("wishlist");
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
 
@@ -92,8 +89,8 @@ export function WishlistDrawer() {
     setVisibleCount(ITEMS_PER_PAGE);
   };
 
-  const handleTabChange = (tab: TabType) => {
-    setActiveTab(tab);
+  const handleTabChange = (tab: DrawerTab) => {
+    setDrawerTab(tab);
     setVisibleCount(ITEMS_PER_PAGE);
   };
 
@@ -237,7 +234,7 @@ export function WishlistDrawer() {
           </div>
           <p className="font-bold text-gray-900 dark:text-white">Nemaš sačuvanih filtera</p>
           <p className="mt-1 mb-4 text-gray-600 dark:text-gray-400">
-            Na strani sa ponudama izaberi šta tražiš, pa klikni „Sačuvaj filter“. Sledeći put ti treba samo jedan klik.
+            Na strani sa ponudama izaberi šta tražiš, pa klikni „Sačuvaj filter“ iznad proizvoda. Sledeći put ti treba samo jedan klik.
           </p>
           <Link href="/ponude" onClick={handleClose} className="rounded-full bg-gray-950 px-6 py-3 text-sm font-semibold text-white dark:bg-white dark:text-gray-900">
             Izaberi filtere
@@ -321,7 +318,7 @@ export function WishlistDrawer() {
               ["wishlist", "Lista želja", wishlist.length],
               ["filters", "Filteri", savedFilters.length],
               ["recent", "Nedavno", availableRecentlyViewed.length],
-            ] as [TabType, string, number][]
+            ] as [DrawerTab, string, number][]
           ).map(([tab, name, count]) => (
             <button
               key={tab}

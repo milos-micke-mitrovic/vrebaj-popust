@@ -2,6 +2,7 @@
 // Precision beats recall — a deal is only sent when its gender, category AND size are
 // known and match, so nobody gets "socks -90%" or the wrong gender/size.
 
+import { normalizeBrand } from "./brand-utils";
 import { CLOTHING_SIZES, SHOE_SIZES } from "./display-constants";
 
 export type PushGender = "muski" | "zenski" | "deciji";
@@ -10,6 +11,7 @@ export type PushGender = "muski" | "zenski" | "deciji";
 export interface PushItem {
   gender: PushGender;
   category: string;    // category path, e.g. "obuca/patike"
+  brands: string[];    // unified names, e.g. "NIKE"; empty = every brand
   sizes: string[];     // empty only for items without sizes (bags, caps, gloves)
   minDiscount: number; // 50 | 60 | 70
 }
@@ -39,7 +41,7 @@ const MAX_ITEMS = 30;
 
 function parseItem(raw: unknown): PushItem | null {
   if (!raw || typeof raw !== "object") return null;
-  const { gender, category, sizes, minDiscount } = raw as Record<string, unknown>;
+  const { gender, category, brands, sizes, minDiscount } = raw as Record<string, unknown>;
   if (gender !== "muski" && gender !== "zenski" && gender !== "deciji") return null;
   if (!PUSH_CATEGORIES.includes(category as (typeof PUSH_CATEGORIES)[number])) return null;
   const options = sizeOptions(category as string);
@@ -49,6 +51,9 @@ function parseItem(raw: unknown): PushItem | null {
   return {
     gender,
     category: category as string,
+    brands: Array.isArray(brands)
+      ? [...new Set(brands.slice(0, MAX_ITEMS).map((b) => (typeof b === "string" ? normalizeBrand(b.slice(0, 60)) : null)))].filter((b) => b !== null)
+      : [],
     sizes: picked,
     minDiscount: PUSH_DISCOUNTS.includes(minDiscount as 50) ? (minDiscount as number) : 50,
   };
@@ -100,6 +105,8 @@ function itemMatches(deal: PushDeal, item: PushItem): boolean {
     // Exact gender only: "unisex" is also the default for "unknown", so it can't be trusted.
     deal.gender === item.gender &&
     deal.categories.includes(item.category) &&
+    // Stores spell brands differently ("Nike", "NIKE"); compare the unified names.
+    (item.brands.length === 0 || (!!deal.brand && item.brands.includes(normalizeBrand(deal.brand) ?? ""))) &&
     (!sizeOptions(item.category) || overlaps(deal.sizes, item.sizes))
   );
 }
@@ -112,6 +119,8 @@ export function itemsToUrl(items: PushItem[]): string {
   const q = new URLSearchParams({ genders: uniq(items.map((i) => i.gender)), catPaths: uniq(items.map((i) => i.category)) });
   // Stores write both "XXL" and "2XL"; include both spellings so the grid finds them.
   const alias: Record<string, string> = { "2XL": "XXL", "3XL": "XXXL" };
+  // A brand filter would hide the items that follow every brand.
+  if (items.every((i) => i.brands.length > 0)) q.set("brands", uniq(items.flatMap((i) => i.brands)));
   // A size filter would hide the items that have no sizes.
   if (items.every((i) => i.sizes.length > 0)) {
     q.set("sizes", uniq(items.flatMap((i) => i.sizes).flatMap((s) => (alias[s] ? [s, alias[s]] : [s]))));

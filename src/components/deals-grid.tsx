@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Bookmark, ChevronDown, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { useDealsApi } from "@/hooks/use-deals-api";
+import { useWishlistContext } from "@/context/wishlist-context";
 import { useSavedFilters } from "@/hooks/use-saved-filters";
 import { filtersToParams, savedFilterKey } from "@/lib/deal-filters";
 import { DealsFilterSidebar, type FilterSectionId } from "./filters/deals-filter-sidebar";
@@ -327,6 +328,7 @@ function DealsGridClient({
     selectedSizes.length + (minDiscount > 50 ? 1 : 0) +
     (minPrice !== null ? 1 : 0) + (maxPrice !== null ? 1 : 0);
 
+  const { openDrawer } = useWishlistContext();
   const { savedFilters, toggleFilter } = useSavedFilters();
   const filterKey = savedFilterKey(filters);
   const isFilterSaved = savedFilters.includes(filterKey);
@@ -426,7 +428,16 @@ function DealsGridClient({
             <p className="hidden whitespace-nowrap text-sm tabular-nums text-gray-600 min-[420px]:block dark:text-gray-400">
               {isLoading || isInitialLoad ? "…" : countLabel}
             </p>
-            <div className="relative ml-auto">
+            <button
+              onClick={() => openDrawer("filters")}
+              aria-label={`Sačuvani filteri (${savedFilters.length})`}
+              className="ml-auto inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-gray-300 bg-white px-3 text-sm font-medium text-gray-900 hover:border-gray-900 sm:px-4 dark:border-gray-800 dark:bg-gray-900 dark:text-white dark:hover:border-gray-500"
+            >
+              <Bookmark className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">Sačuvani filteri</span>
+              {savedFilters.length > 0 && <span className="tabular-nums">{savedFilters.length}</span>}
+            </button>
+            <div className="relative">
               <select
                 value={sortBy}
                 aria-label="Sortiraj"
@@ -501,8 +512,12 @@ function DealsGridClient({
               <button
                 onClick={() => toggleFilter(filterKey)}
                 aria-pressed={isFilterSaved}
-                title={isFilterSaved ? "Ukloni iz sačuvanih filtera" : "Sačuvani filteri su u Omiljenim (srce u vrhu strane)"}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-900 px-3 py-1 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-900 hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-gray-900"
+                title={isFilterSaved ? "Klikni da ukloniš iz sačuvanih" : "Sačuvaj ovaj izbor za sledeći put"}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-900 px-3 py-1 text-sm font-semibold transition-colors dark:border-white ${
+                  isFilterSaved
+                    ? "text-gray-900 dark:text-white"
+                    : "bg-gray-900 text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+                }`}
               >
                 <Bookmark className={`h-4 w-4 ${isFilterSaved ? "fill-current" : ""}`} aria-hidden />
                 {isFilterSaved ? "Filter je sačuvan" : "Sačuvaj filter"}

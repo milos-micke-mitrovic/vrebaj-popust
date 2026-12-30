@@ -5,11 +5,15 @@ import { Deal } from "@/types/deal";
 
 const WISHLIST_KEY = "vrebajpopust_wishlist";
 
+export type DrawerTab = "wishlist" | "filters" | "recent";
+
 interface WishlistContextType {
   wishlist: Deal[];
   isLoaded: boolean;
   isDrawerOpen: boolean;
-  openDrawer: () => void;
+  drawerTab: DrawerTab;
+  setDrawerTab: (tab: DrawerTab) => void;
+  openDrawer: (tab?: DrawerTab) => void;
   closeDrawer: () => void;
   addToWishlist: (deal: Deal) => void;
   removeFromWishlist: (dealId: string) => void;
@@ -25,6 +29,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlist] = useState<Deal[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>("wishlist");
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -61,7 +66,10 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     };
   }, [isDrawerOpen]);
 
-  const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
+  const openDrawer = useCallback((tab: DrawerTab = "wishlist") => {
+    setDrawerTab(tab);
+    setIsDrawerOpen(true);
+  }, []);
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
   const addToWishlist = useCallback((deal: Deal) => {
@@ -101,6 +109,8 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         wishlist,
         isLoaded,
         isDrawerOpen,
+        drawerTab,
+        setDrawerTab,
         openDrawer,
         closeDrawer,
         addToWishlist,

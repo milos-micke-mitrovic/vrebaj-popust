@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { parsePushPrefs, dealMatches, itemsToUrl, buildNotification, type PushDeal, type PushItem } from "./push-match";
 
-const sneakers: PushItem = { gender: "muski", category: "obuca/patike", sizes: ["43"], minDiscount: 50 };
-const jackets: PushItem = { gender: "muski", category: "odeca/jakne", sizes: ["XXL"], minDiscount: 50 };
-const bags: PushItem = { gender: "muski", category: "oprema/torbe", sizes: [], minDiscount: 50 };
+const sneakers: PushItem = { gender: "muski", category: "obuca/patike", brands: [], sizes: ["43"], minDiscount: 50 };
+const jackets: PushItem = { gender: "muski", category: "odeca/jakne", brands: [], sizes: ["XXL"], minDiscount: 50 };
+const bags: PushItem = { gender: "muski", category: "oprema/torbe", brands: [], sizes: [], minDiscount: 50 };
 const prefs = { items: [sneakers, jackets, bags] };
 const deal = (over: Partial<PushDeal>): PushDeal => ({
   id: "d1", name: "Nike Air Max", brand: "NIKE", discountPercent: 60, salePrice: 8990,
@@ -25,8 +25,8 @@ describe("parsePushPrefs", () => {
     const old = { gender: "muski", categories: ["obuca/patike", "odeca/majice"], shoeSizes: ["45"], clothingSizes: ["L"], minDiscount: 70 };
     expect(parsePushPrefs(old)).toEqual({
       items: [
-        { gender: "muski", category: "obuca/patike", sizes: ["45"], minDiscount: 70 },
-        { gender: "muski", category: "odeca/majice", sizes: ["L"], minDiscount: 70 },
+        { gender: "muski", category: "obuca/patike", brands: [], sizes: ["45"], minDiscount: 70 },
+        { gender: "muski", category: "odeca/majice", brands: [], sizes: ["L"], minDiscount: 70 },
       ],
     });
   });
@@ -49,13 +49,31 @@ describe("dealMatches", () => {
     expect(dealMatches(deal({ categories: ["oprema/torbe"], sizes: [] }), prefs)).toBe(true);
   });
   it("keeps person, size and discount of each list item separate", () => {
-    const family = { items: [sneakers, { gender: "zenski", category: "obuca/cizme", sizes: ["38"], minDiscount: 60 } as PushItem] };
+    const family = { items: [sneakers, { gender: "zenski", category: "obuca/cizme", brands: [], sizes: ["38"], minDiscount: 60 } as PushItem] };
     const boots = { gender: "zenski", categories: ["obuca/cizme"], sizes: ["38"] };
     expect(dealMatches(deal(boots), family)).toBe(true);
     expect(dealMatches(deal({ ...boots, discountPercent: 55 }), family)).toBe(false);
     expect(dealMatches(deal({ ...boots, sizes: ["43"] }), family)).toBe(false);
     expect(dealMatches(deal({ ...boots, gender: "muski" }), family)).toBe(false);
     expect(dealMatches(deal({ discountPercent: 55 }), family)).toBe(true);
+  });
+});
+
+describe("brands per item", () => {
+  const shirts: PushItem = { gender: "muski", category: "odeca/majice", brands: ["NIKE"], sizes: ["XL"], minDiscount: 50 };
+  const wanted = { items: [{ ...sneakers, brands: ["ADIDAS"] }, shirts] };
+  it("follows Adidas sneakers and Nike shirts, however the store spells them", () => {
+    expect(dealMatches(deal({ brand: "Adidas" }), wanted)).toBe(true);
+    expect(dealMatches(deal({ brand: "Nike" }), wanted)).toBe(false);
+    expect(dealMatches(deal({ brand: null }), wanted)).toBe(false);
+    const shirt = { categories: ["odeca/majice"], sizes: ["XL"] };
+    expect(dealMatches(deal({ ...shirt, brand: "Nike" }), wanted)).toBe(true);
+    expect(dealMatches(deal({ ...shirt, brand: "ADIDAS" }), wanted)).toBe(false);
+  });
+  it("unifies saved brand names and puts them in the link", () => {
+    expect(parsePushPrefs({ items: [{ ...shirts, brands: ["Nike", "NIKE", 5] }] })).toEqual({ items: [shirts] });
+    expect(itemsToUrl([shirts])).toContain("brands=NIKE");
+    expect(itemsToUrl([shirts, sneakers])).not.toContain("brands=");
   });
 });
 
