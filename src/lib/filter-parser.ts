@@ -26,6 +26,9 @@ const CATEGORY_SLUGS: Record<string, Category> = {
   sorcevi: "sorc",
   helanke: "helanke",
   ranac: "ranac",
+  kopacke: "kopacke",
+  papuce: "papuce",
+  sandale: "sandale",
 };
 
 const MULTI_WORD_STORES: Record<string, Store> = Object.fromEntries(
@@ -42,11 +45,24 @@ const MULTI_WORD_BRANDS: Record<string, string> = {
   "calvin-klein": "CALVIN KLEIN",
   "la-terra": "LA TERRA",  // top organic query cluster ("la terra patike")
   "sergio-tacchini": "SERGIO TACCHINI",
+  "ice-peak": "ICE PEAK",
+  "russell-athletic": "RUSSELL ATHLETIC",
+  "jack-wolfskin": "JACK WOLFSKIN",
+};
+
+// Brands that Title Case would spell wrong.
+const BRAND_SPELLING: Record<string, string> = {
+  "4F": "4F",
+  CMP: "CMP",
+  "ICE PEAK": "Icepeak",
+  MCKINLEY: "McKinley",
 };
 
 // Brands are stored uppercase ("LA TERRA"); display them Title-Cased so search
 // snippets and headings read "La Terra na popustu", not the spammy ALL-CAPS form.
 export function brandDisplay(brand: string): string {
+  const known = BRAND_SPELLING[brand.toUpperCase()];
+  if (known) return known;
   return brand
     .toLocaleLowerCase("sr-Latn")
     .replace(/(^|[\s\-/])(\p{L})/gu, (_m, sep, ch) => sep + ch.toLocaleUpperCase("sr-Latn"));
@@ -72,6 +88,9 @@ const CATEGORY_DISPLAY: Record<Category, string> = {
   sorc: "šorcevi",
   helanke: "helanke",
   ranac: "torbe",
+  kopacke: "kopačke",
+  papuce: "papuče",
+  sandale: "sandale",
   ostalo: "ostalo",
 };
 
@@ -211,6 +230,18 @@ export const SEO_FILTER_PAGES = [
   "under-armour-majice", "reebok-patike", "converse-patike", "vans-patike",
   "la-terra-patike", "joma-patike", "sergio-tacchini-patike", "rang-patike",
   "skechers-patike", "hoka-patike", "asics-patike",
+  // Added 2026-12-30: each had 40+ live deals but no landing page.
+  "kopacke", "papuce", "sandale",
+  "lotto", "eastbound", "kronos", "slazenger", "wink", "sugi", "ice-peak", "russell-athletic",
+  "energetics", "cmp", "4f", "lonsdale", "nautica", "mckinley", "jack-wolfskin",
+  "kopacke-muski", "kopacke-deciji", "papuce-muski", "papuce-zenski", "papuce-deciji",
+  "sandale-deciji", "cipele-muski", "cipele-deciji", "cizme-zenski", "cizme-deciji",
+  "jakne-deciji", "trenerke-deciji", "majice-deciji", "duksevi-deciji",
+  "sorcevi-muski", "sorcevi-zenski", "sorcevi-deciji",
+  "nike-deciji", "adidas-deciji", "puma-deciji", "nike-patike-deciji", "adidas-patike-deciji",
+  "nike-kopacke", "adidas-kopacke", "nike-majice", "adidas-majice", "puma-majice", "nike-trenerke",
+  "lotto-patike", "umbro-patike", "champion-patike", "hummel-patike", "kronos-patike", "wink-patike",
+  "rang-majice", "rang-duksevi", "rang-trenerke", "sergio-tacchini-papuce",
 ];
 
 /**
@@ -233,74 +264,47 @@ export function getRelatedFilters(parsed: ParsedFilter, limit = 12): { slug: str
     .map(({ slug, label }) => ({ slug, label }));
 }
 
+// Adjective form per gender: [feminine plural ("muške patike"), masculine plural ("muški duksevi")]
+const GENDER_ADJECTIVE: Partial<Record<Gender, [string, string]>> = {
+  muski: ["muške", "muški"],
+  zenski: ["ženske", "ženski"],
+  deciji: ["dečije", "dečiji"],
+};
+const MASCULINE_CATEGORIES: Category[] = ["duks", "sorc"];
+
+/**
+ * Noun phrase for the filter, worded the way people search: "Muške Nike patike", "Dečiji
+ * duksevi" — and "Nike za muškarce" when there is no category for the adjective to describe.
+ */
+export function getFilterSubject(parsed: ParsedFilter, storePrefix = "u prodavnici"): string {
+  const parts: string[] = [];
+  const adjective = parsed.category && parsed.gender ? GENDER_ADJECTIVE[parsed.gender] : undefined;
+  if (adjective) parts.push(adjective[MASCULINE_CATEGORIES.includes(parsed.category!) ? 1 : 0]);
+  if (parsed.brand) parts.push(brandDisplay(parsed.brand));
+  if (parsed.category) parts.push(CATEGORY_DISPLAY[parsed.category]);
+  if (parsed.gender && !adjective) parts.push(`za ${GENDER_DISPLAY[parsed.gender]}`);
+  if (parsed.store) parts.push(`${storePrefix} ${STORE_DISPLAY[parsed.store]}`);
+  const subject = parts.join(" ") || "Sportska oprema";
+  return subject.charAt(0).toUpperCase() + subject.slice(1);
+}
+
 /**
  * Generate SEO title from parsed filter
  */
 export function generateSeoTitle(parsed: ParsedFilter): string {
-  const parts: string[] = [];
-
-  if (parsed.brand) {
-    parts.push(brandDisplay(parsed.brand));
-  }
-
-  if (parsed.category) {
-    parts.push(CATEGORY_DISPLAY[parsed.category]);
-  }
-
-  if (parsed.gender) {
-    parts.push(`za ${GENDER_DISPLAY[parsed.gender]}`);
-  }
-
-  if (parsed.store) {
-    parts.push(`u ${STORE_DISPLAY[parsed.store]}`);
-  }
-
-  if (parts.length === 0) {
-    return "Proizvodi na popustu";
-  }
-
-  // Capitalize first letter
-  const title = parts.join(" ");
-  return title.charAt(0).toUpperCase() + title.slice(1) + " na popustu";
+  return `${getFilterSubject(parsed, "u")} na popustu`;
 }
 
 /**
  * Generate SEO description from parsed filter (for meta tags)
  */
 export function generateSeoDescription(parsed: ParsedFilter): string {
-  // Build the main subject
-  const brandText = parsed.brand ? brandDisplay(parsed.brand) : "";
-  const categoryText = parsed.category ? CATEGORY_DISPLAY[parsed.category] : "";
-  const genderText = parsed.gender ? `za ${GENDER_DISPLAY[parsed.gender]}` : "";
-  const storeText = parsed.store ? `u ${STORE_DISPLAY[parsed.store]}` : "";
-
-  // Combine parts intelligently
-  const parts: string[] = [];
-  if (brandText) parts.push(brandText);
-  if (categoryText) parts.push(categoryText);
-  if (genderText) parts.push(genderText);
-  if (storeText) parts.push(storeText);
-
-  const subject = parts.length > 0 ? parts.join(" ") : "Sportska oprema";
-
   // For brand-only pages, mention stores to improve CTR in search results
   const storesMention = parsed.brand && !parsed.store
     ? " Pratimo Djak Sport, Sport Vision i druge prodavnice."
     : "";
 
-  return `${subject} sa sniženjima preko 50%. Uporedi cene i pronađi najveće popuste u Srbiji.${storesMention}`;
-}
-
-/**
- * Title-cased noun phrase for the filter, e.g. "Joma patike za muškarce".
- */
-export function getFilterSubject(parsed: ParsedFilter): string {
-  const parts: string[] = [];
-  if (parsed.brand) parts.push(brandDisplay(parsed.brand));
-  if (parsed.category) parts.push(CATEGORY_DISPLAY[parsed.category]);
-  if (parsed.gender) parts.push(`za ${GENDER_DISPLAY[parsed.gender]}`);
-  if (parsed.store) parts.push(`u prodavnici ${STORE_DISPLAY[parsed.store]}`);
-  return parts.join(" ") || "Sportska oprema";
+  return `${getFilterSubject(parsed, "u")} sa sniženjima preko 50%. Uporedi cene i pronađi najveće popuste u Srbiji.${storesMention}`;
 }
 
 /**

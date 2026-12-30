@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import type { Store, Gender } from "@/types/deal";
 import { normalizeBrand, getBrandVariants } from "@/lib/brand-utils";
 import { jsonArrayHasAny, parseStringArray } from "@/lib/json-array";
+import { CATEGORY_TO_PATH } from "@/lib/category-mapper";
 import { blockBots } from "@/lib/bot-guard";
 
 const ITEMS_PER_PAGE = 32;
@@ -129,21 +130,6 @@ export async function GET(request: NextRequest) {
     where.gender = { in: genders as Gender[] };
   }
 
-  // Legacy category filter - map to category paths
-  // This is for backwards compatibility with SEO filter pages
-  const CATEGORY_TO_PATH: Record<string, string[]> = {
-    patike: ["obuca/patike"],
-    cipele: ["obuca/cipele"],
-    cizme: ["obuca/cizme"],
-    jakna: ["odeca/jakne"],
-    majica: ["odeca/majice"],
-    duks: ["odeca/duksevi"],
-    trenerka: ["odeca/trenerke"],
-    sorc: ["odeca/sortevi"],
-    helanke: ["odeca/helanke"],
-    ranac: ["oprema/torbe"],
-  };
-
   // Category path aliases - treat these as equivalent
   const CATEGORY_PATH_ALIASES: Record<string, string[]> = {
     "odeca/duksevi": ["odeca/dukserice"],
@@ -157,10 +143,9 @@ export async function GET(request: NextRequest) {
     if (cat === "ostalo") {
       filterOstalo = true;
     } else {
-      const paths = CATEGORY_TO_PATH[cat];
-      if (paths) {
-        allCategoryPaths.push(...paths);
-      }
+      // Unknown names from the URL are ignored.
+      const path = (CATEGORY_TO_PATH as Record<string, string | undefined>)[cat];
+      if (path) allCategoryPaths.push(path);
     }
   });
 

@@ -62,6 +62,31 @@ describe("generateSeoTitle / brandDisplay", () => {
   });
 });
 
+describe("landing-page wording", () => {
+  const title = (slug: string) => generateSeoTitle(parseFilterSlug(slug));
+  it("uses the gender adjective people search for, agreeing with the noun", () => {
+    expect(title("patike-muski")).toBe("Muške patike na popustu");
+    expect(title("kopacke-deciji")).toBe("Dečije kopačke na popustu");
+    expect(title("duksevi-zenski")).toBe("Ženski duksevi na popustu");
+    expect(title("nike-patike-deciji")).toBe("Dečije Nike patike na popustu");
+    expect(title("nike-muski")).toBe("Nike za muškarce na popustu");
+    expect(title("djak-sport-nike")).toMatch(/^Nike u .+ na popustu$/);
+  });
+  it("treats kopacke/papuce/sandale as categories, not brands", () => {
+    const p = parseFilterSlug("sergio-tacchini-papuce");
+    expect([p.brand, p.category]).toEqual(["SERGIO TACCHINI", "papuce"]);
+    expect(parseFilterSlug("kopacke").brand).toBeNull();
+  });
+  it("spells brands Title Case gets wrong", () => {
+    expect(title("cmp")).toBe("CMP na popustu");
+    expect(title("mckinley")).toBe("McKinley na popustu");
+    expect(title("ice-peak")).toBe("Icepeak na popustu");
+  });
+  it("has no duplicate sitemap pages", () => {
+    expect(new Set(SEO_FILTER_PAGES).size).toBe(SEO_FILTER_PAGES.length);
+  });
+});
+
 describe("buildFilterSlug", () => {
   it("orders parts store → brand → category → gender", () => {
     expect(buildFilterSlug(parseFilterSlug("muski-patike"))).toBe("patike-muski");

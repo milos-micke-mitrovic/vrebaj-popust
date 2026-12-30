@@ -1,4 +1,21 @@
-import type { CategoryPath } from "@/types/deal";
+import type { Category, CategoryPath } from "@/types/deal";
+
+/** Landing-page category → the path stored in `Deal.categories`. "ostalo" has none. */
+export const CATEGORY_TO_PATH: Record<Exclude<Category, "ostalo">, CategoryPath> = {
+  patike: "obuca/patike",
+  cipele: "obuca/cipele",
+  cizme: "obuca/cizme",
+  kopacke: "obuca/kopacke",
+  papuce: "obuca/papuce",
+  sandale: "obuca/sandale",
+  jakna: "odeca/jakne",
+  majica: "odeca/majice",
+  duks: "odeca/duksevi",
+  trenerka: "odeca/trenerke",
+  sorc: "odeca/sortevi",
+  helanke: "odeca/helanke",
+  ranac: "oprema/torbe",
+};
 
 /**
  * Normalize Serbian text: strip diacritics and lowercase.

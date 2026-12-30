@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { getPrisma } from "@/lib/db";
 import { jsonArrayHasAny } from "@/lib/json-array";
+import { CATEGORY_TO_PATH } from "@/lib/category-mapper";
 import { getBrandVariants } from "@/lib/brand-utils";
 import { DealsGrid } from "@/components/deals-grid";
 import { Header } from "@/components/header";
@@ -162,25 +163,9 @@ function buildWhereClause(parsed: ParsedFilter) {
     where.store = parsed.store;
   }
   // Category filtering uses the categories array field
-  if (parsed.category) {
-    // Map category to categoryPath for database query
-    const CATEGORY_TO_PATH: Record<string, string> = {
-      patike: "obuca/patike",
-      cipele: "obuca/cipele",
-      cizme: "obuca/cizme",
-      jakna: "odeca/jakne",
-      majica: "odeca/majice",
-      duks: "odeca/duksevi",
-      trenerka: "odeca/trenerke",
-      sorc: "odeca/sortevi",
-      helanke: "odeca/helanke",
-      ranac: "oprema/torbe",
-    };
-    const catPath = CATEGORY_TO_PATH[parsed.category];
-    if (catPath) {
-      // categories is JSON-array TEXT on D1 — membership via jsonArrayHasAny.
-      where.AND = [jsonArrayHasAny("categories", [catPath])];
-    }
+  if (parsed.category && parsed.category !== "ostalo") {
+    // categories is JSON-array TEXT on D1 — membership via jsonArrayHasAny.
+    where.AND = [jsonArrayHasAny("categories", [CATEGORY_TO_PATH[parsed.category]])];
   }
 
   return where;

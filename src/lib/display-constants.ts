@@ -25,6 +25,9 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   sorc: "Šorcevi",
   helanke: "Helanke",
   ranac: "Torbe",
+  kopacke: "Kopačke",
+  papuce: "Papuče",
+  sandale: "Sandale",
   ostalo: "Ostalo",
 };
 

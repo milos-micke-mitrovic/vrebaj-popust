@@ -25,6 +25,9 @@ export type Category =
   | "sorc"
   | "helanke"
   | "ranac"
+  | "kopacke"
+  | "papuce"
+  | "sandale"
   | "ostalo";
 
 // Raw deal from scraper (before enrichment)

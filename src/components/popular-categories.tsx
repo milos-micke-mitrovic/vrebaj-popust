@@ -42,6 +42,10 @@ const POPULAR_SEARCHES = [
   { slug: "hoka-patike", label: "Hoka patike" },
   { slug: "patike-muski", label: "Muške patike" },
   { slug: "patike-zenski", label: "Ženske patike" },
+  { slug: "patike-deciji", label: "Dečije patike" },
+  { slug: "kopacke", label: "Kopačke" },
+  { slug: "papuce", label: "Papuče" },
+  { slug: "lotto-patike", label: "Lotto patike" },
 ];
 
 export function PopularCategories() {
