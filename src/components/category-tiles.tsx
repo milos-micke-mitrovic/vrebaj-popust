@@ -30,7 +30,9 @@ export function CategoryTiles({ tiles }: { tiles: CategoryTile[] }) {
                 alt=""
                 fill
                 sizes="(max-width: 1024px) 60vw, 480px"
-                className="object-contain px-5 pb-5 pt-16 mix-blend-multiply transition-transform duration-500 group-hover:scale-105 sm:pt-20"
+                className={`object-contain px-5 pb-5 mix-blend-multiply transition-transform duration-500 group-hover:scale-105 ${
+                  i === 0 || i === tiles.length - 1 ? "pt-5" : "pt-16 sm:pt-20"
+                }`}
               />
             )}
             <span className="absolute left-5 top-4 text-2xl font-extrabold tracking-tight sm:text-3xl">{label}</span>

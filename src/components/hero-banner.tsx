@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import type { Deal } from "@/types/deal";
-import { formatPrice, getProxiedImageUrl } from "@/lib/utils";
+import { formatPrice, formatProductName, getProxiedImageUrl } from "@/lib/utils";
 
 interface HeroBannerProps {
   totalDeals: number;
@@ -29,7 +29,7 @@ function HeroDeal({ deal, large }: { deal: Deal; large?: boolean }) {
       </div>
       <div className="mt-3 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm text-gray-600">{deal.name}</p>
+          <p className="truncate text-sm text-gray-600">{formatProductName(deal.name)}</p>
           <p className={`font-bold tabular-nums tracking-tight ${large ? "text-2xl sm:text-3xl" : "text-lg"}`}>
             {formatPrice(deal.salePrice)}
             {large && (

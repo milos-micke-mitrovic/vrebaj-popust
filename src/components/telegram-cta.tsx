@@ -17,7 +17,7 @@ function TelegramIcon({ className }: { className?: string }) {
  */
 export function TelegramCTA() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-6">
+    <section className="mx-auto w-full max-w-7xl px-4 py-4">
       <Link
         href={TELEGRAM_URL}
         target="_blank"

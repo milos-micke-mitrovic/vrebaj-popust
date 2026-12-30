@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Deal, Store } from "@/types/deal";
-import { formatPrice, getProxiedImageUrl } from "@/lib/utils";
+import { formatPrice, formatProductName, getProxiedImageUrl } from "@/lib/utils";
 import { WishlistButton } from "@/components/wishlist-button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { STORES } from "@/lib/stores";
@@ -96,7 +96,7 @@ function TopDealCard({ deal }: { deal: Deal }) {
               {deal.brand}
             </p>
           )}
-          <h3 className="mt-0.5 line-clamp-2 text-sm font-medium leading-snug text-gray-900 dark:text-gray-100">{deal.name}</h3>
+          <h3 className="mt-0.5 line-clamp-2 text-sm font-medium leading-snug text-gray-900 dark:text-gray-100">{formatProductName(deal.name)}</h3>
           <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-2.5">
             <span className="text-lg font-bold tracking-tight text-red-600 dark:text-red-500">
               {formatPrice(deal.salePrice)}
