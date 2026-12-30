@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { OG_IMAGES } from "@/lib/og";
 import { Metadata } from "next";
 import { Header } from "@/components/header";
@@ -27,6 +28,13 @@ export const metadata: Metadata = {
     canonical: "https://www.vrebajpopust.rs/o-nama",
   },
 };
+
+const BENEFITS = [
+  ["Ušteda vremena", "Sve ponude na jednom mestu."],
+  ["Samo pravi popusti", "Minimum 50% sniženja."],
+  ["Uvek sveže", "Ponude ažuriramo svakodnevno."],
+  ["Besplatno", "Bez registracije i skrivenih troškova."],
+];
 
 export default async function AboutPage() {
   const dealCount = await countDeals();
@@ -120,53 +128,58 @@ export default async function AboutPage() {
       <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-950">
         <Header />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12">
-        <article className="rounded-xl bg-white dark:bg-gray-900 p-8 shadow-sm border border-gray-100 dark:border-gray-800">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">O nama</h1>
+        <main className="flex-1">
+          <section className="border-b border-gray-200/70 bg-white dark:border-gray-800 dark:bg-gray-950">
+            <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1.5fr_1fr]">
+              <div>
+                <h1 className="text-balance font-black uppercase leading-[0.92] tracking-[-0.03em] text-gray-900 dark:text-white text-[clamp(3rem,14vw,6.5rem)]">O nama</h1>
+                <p className="mt-6 max-w-xl text-xl leading-relaxed text-gray-600 dark:text-gray-300">
+                  <strong className="text-gray-900 dark:text-white">VrebajPopust</strong> je besplatan sajt koji pomaže kupcima u Srbiji da
+                  pronađu najveće popuste na sportsku opremu, obuću i odeću.
+                </p>
+              </div>
+              <div className="rounded-3xl bg-gray-100 p-8 dark:bg-gray-200">
+                <Image src="/logos/vrebajpopust.svg" alt="" width={400} height={400} unoptimized className="mx-auto h-auto w-full max-w-72" />
+              </div>
+            </div>
+          </section>
 
-          <div className="prose prose-gray max-w-none dark:prose-invert">
-            <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
-              <strong>VrebajPopust</strong> je besplatan sajt koji pomaže
-              kupcima u Srbiji da pronađu najveće popuste na sportsku opremu,
-              obuću i odeću.
-            </p>
-
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
-              Kako funkcionišemo?
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-4">
-              Naš sistem svakodnevno automatski pretražuje {STORE_IDS.length} najvećih
-              sportskih prodavnica u Srbiji i pronalazi proizvode sa popustima
-              preko 50%. Trenutno pratimo preko {dealCount} aktivnih ponuda.
-            </p>
-
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
-              Zašto VrebajPopust?
-            </h2>
-            <ul className="list-disc list-inside text-gray-600 dark:text-gray-300 space-y-2 mb-4">
-              <li>Ušteda vremena - sve ponude na jednom mestu</li>
-              <li>Samo pravi popusti - minimum 50% sniženja</li>
-              <li>Svakodnevno ažuriranje - uvek sveže ponude</li>
-              <li>Besplatno - bez registracije i skrivenih troškova</li>
+          <section className="mx-auto max-w-7xl px-4 py-14 sm:py-20">
+            <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl dark:text-white">Zašto VrebajPopust?</h2>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+              {BENEFITS.map(([title, text]) => (
+                <li key={title} className="rounded-3xl bg-gray-200/70 p-6 lg:min-h-48 dark:bg-gray-900">
+                  <p className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">{title}</p>
+                  <p className="mt-2 text-gray-700 dark:text-gray-300">{text}</p>
+                </li>
+              ))}
             </ul>
+          </section>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
-              Napomena
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-4">
-              VrebajPopust nije prodavnica - mi samo prikupljamo i prikazujemo
-              ponude iz drugih prodavnica. Sve kupovine se obavljaju direktno na
-              sajtovima prodavnica. Cene i dostupnost proizvoda mogu se promeniti
-              bez prethodne najave.
-            </p>
+          <section className="bg-gray-950 text-white dark:bg-gray-900">
+            <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:py-20 md:grid-cols-2 md:gap-16">
+              <div>
+                <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Kako funkcionišemo?</h2>
+                <p className="mt-4 text-lg leading-relaxed text-gray-300">
+                  Naš sistem svakodnevno automatski pretražuje {STORE_IDS.length} najvećih sportskih prodavnica u Srbiji i pronalazi
+                  proizvode sa popustima preko 50%. Trenutno pratimo preko {dealCount.toLocaleString("sr-RS")} aktivnih ponuda.
+                </p>
+              </div>
+              <div>
+                <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Napomena</h2>
+                <p className="mt-4 text-lg leading-relaxed text-gray-300">
+                  VrebajPopust nije prodavnica - mi samo prikupljamo i prikazujemo ponude iz drugih prodavnica. Sve kupovine se obavljaju
+                  direktno na sajtovima prodavnica. Cene i dostupnost proizvoda mogu se promeniti bez prethodne najave.
+                </p>
+              </div>
+            </div>
+          </section>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
-              Kontakt
-            </h2>
+          <section className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:py-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
+            <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl dark:text-white">Kontakt</h2>
             <ContactForm />
-          </div>
-        </article>
-      </main>
+          </section>
+        </main>
 
         <Footer />
       </div>

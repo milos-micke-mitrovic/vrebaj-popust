@@ -12,11 +12,11 @@ export default function ProductLoading() {
   return (
     <>
       <ScrollToTop />
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="min-h-screen bg-white dark:bg-gray-950">
         <Header />
 
       {/* Breadcrumb skeleton */}
-      <div className="border-b bg-white dark:bg-gray-900 dark:border-gray-800">
+      <div className="">
         <div className="mx-auto max-w-7xl px-4 py-3">
           <div className="flex items-center gap-2">
             <Skeleton className="h-4 w-16" />
@@ -29,7 +29,7 @@ export default function ProductLoading() {
       </div>
 
       {/* Product Details skeleton */}
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <main className="mx-auto max-w-7xl px-4 pb-14 pt-2">
         <div className="grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-14">
           {/* Image skeleton */}
           <div className="relative aspect-square overflow-hidden rounded-3xl bg-gray-100 dark:bg-gray-800">
@@ -47,8 +47,8 @@ export default function ProductLoading() {
             <Skeleton className="h-4 w-20" />
 
             {/* Title */}
-            <Skeleton className="mt-2 h-8 w-full" />
-            <Skeleton className="mt-2 h-8 w-3/4" />
+            <Skeleton className="mt-3 h-12 w-full" />
+            <Skeleton className="mt-2 h-12 w-3/4" />
 
             {/* Tags */}
             <div className="mt-3 flex flex-wrap gap-2">
@@ -62,25 +62,13 @@ export default function ProductLoading() {
               <Skeleton className="h-4 w-32 mb-2" />
               <div className="flex flex-wrap gap-2">
                 {[...Array(6)].map((_, i) => (
-                  <Skeleton key={i} className="h-8 w-10" />
+                  <Skeleton key={i} className="h-13 w-14 rounded-2xl" />
                 ))}
               </div>
             </div>
 
-            {/* Prices */}
-            <div className="mt-6">
-              <div className="flex items-baseline gap-4">
-                <Skeleton className="h-9 w-28" />
-                <Skeleton className="h-6 w-20" />
-              </div>
-              <Skeleton className="mt-2 h-5 w-40" />
-            </div>
-
-            {/* CTA Button */}
-            <div className="mt-6">
-              <Skeleton className="h-14 w-full rounded-2xl" />
-              <Skeleton className="mt-2 h-4 w-48 mx-auto" />
-            </div>
+            {/* Price panel */}
+            <Skeleton className="mt-8 h-72 w-full rounded-3xl" />
 
             {/* Share and wishlist buttons */}
             <div className="mt-6 flex gap-2">

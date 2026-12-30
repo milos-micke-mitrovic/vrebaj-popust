@@ -54,9 +54,9 @@ export default function PrivacyPage() {
       <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-950">
         <Header />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12">
-        <article className="rounded-xl bg-white dark:bg-gray-900 p-8 shadow-sm border border-gray-100 dark:border-gray-800">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:py-20">
+        <article>
+          <h1 className="text-balance font-black uppercase leading-[0.92] tracking-[-0.03em] text-gray-900 dark:text-white mb-10 text-4xl sm:text-6xl">
             Politika privatnosti
           </h1>
 
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
               Poslednje ažuriranje: {new Date().toLocaleDateString("sr-RS")}
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Uvod
             </h2>
             <p className="mb-4">
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
               posetite naš sajt.
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Podaci koje prikupljamo
             </h2>
             <p className="mb-4">
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
               <li>Vreme i datum posete</li>
             </ul>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Google Analytics
             </h2>
             <p className="mb-4">
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
               .
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Kolačići
             </h2>
             <p className="mb-4">
@@ -125,7 +125,7 @@ export default function PrivacyPage() {
             </p>
             <CookiePreferences />
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Linkovi ka drugim sajtovima
             </h2>
             <p className="mb-4">
@@ -136,7 +136,7 @@ export default function PrivacyPage() {
               sajtova.
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Vaša prava
             </h2>
             <p className="mb-4">Imate pravo da:</p>
@@ -146,14 +146,14 @@ export default function PrivacyPage() {
               <li>Onemogućite kolačiće putem podešavanja pretraživača</li>
             </ul>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Kontakt
             </h2>
             <p className="mb-4">
               Kontakt email za pitanja o privatnosti je trenutno u pripremi.
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Izmene politike
             </h2>
             <p>

@@ -53,9 +53,9 @@ export default function TermsPage() {
       <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-950">
         <Header />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12">
-        <article className="rounded-xl bg-white dark:bg-gray-900 p-8 shadow-sm border border-gray-100 dark:border-gray-800">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:py-20">
+        <article>
+          <h1 className="text-balance font-black uppercase leading-[0.92] tracking-[-0.03em] text-gray-900 dark:text-white mb-10 text-4xl sm:text-6xl">
             Uslovi korišćenja
           </h1>
 
@@ -64,7 +64,7 @@ export default function TermsPage() {
               Poslednje ažuriranje: {new Date().toLocaleDateString("sr-RS")}
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Prihvatanje uslova
             </h2>
             <p className="mb-4">
@@ -72,7 +72,7 @@ export default function TermsPage() {
               se ne slažete sa ovim uslovima, molimo vas da ne koristite naš sajt.
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Opis servisa
             </h2>
             <p className="mb-4">
@@ -82,7 +82,7 @@ export default function TermsPage() {
               prodavnicama.
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Ograničenje odgovornosti
             </h2>
             <p className="mb-4">VrebajPopust:</p>
@@ -104,7 +104,7 @@ export default function TermsPage() {
               </li>
             </ul>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Cene i dostupnost
             </h2>
             <p className="mb-4">
@@ -115,7 +115,7 @@ export default function TermsPage() {
               prodavnica i mogu sadržati greške.
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Intelektualna svojina
             </h2>
             <p className="mb-4">
@@ -124,7 +124,7 @@ export default function TermsPage() {
               Logo i dizajn sajta VrebajPopust su naša intelektualna svojina.
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Linkovi ka trećim stranama
             </h2>
             <p className="mb-4">
@@ -133,7 +133,7 @@ export default function TermsPage() {
               ili prakse tih sajtova.
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Zabranjeno korišćenje
             </h2>
             <p className="mb-4">Zabranjeno je:</p>
@@ -150,7 +150,7 @@ export default function TermsPage() {
               </li>
             </ul>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Izmene uslova
             </h2>
             <p className="mb-4">
@@ -159,7 +159,7 @@ export default function TermsPage() {
               uslova.
             </p>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">
+            <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mt-12 mb-4">
               Kontakt
             </h2>
             <p>

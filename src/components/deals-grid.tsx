@@ -374,6 +374,15 @@ function DealsGridClient({
         </div>
       )}
 
+      {(!filterPageSlug || (seoTitle && searchParams.toString() === "")) && (
+        <div className="mb-6 sm:mb-10 sm:pt-4">
+          <h1 className="text-balance font-black uppercase leading-[0.92] tracking-[-0.03em] text-gray-900 dark:text-white text-[clamp(2.25rem,10vw,5rem)] lg:text-[clamp(3.5rem,6vw,5rem)]">
+            {seoTitle ?? "Sve ponude"}
+          </h1>
+          {seoSubtitle && <p className="mt-4 max-w-2xl text-gray-600 sm:text-lg dark:text-gray-400">{seoSubtitle}</p>}
+        </div>
+      )}
+
       {/* Desktop Layout */}
       <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-6">
         {/* Desktop Sidebar */}
@@ -394,13 +403,6 @@ function DealsGridClient({
 
         {/* Main Content */}
         <div className="min-w-0">
-          {(!filterPageSlug || (seoTitle && searchParams.toString() === "")) && (
-            <div className="mb-4">
-              <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">{seoTitle ?? "Sve ponude"}</h1>
-              {seoSubtitle && <p className="mt-2 max-w-2xl text-sm text-gray-600 dark:text-gray-400">{seoSubtitle}</p>}
-            </div>
-          )}
-
           {/* Toolbar: stays under the header on phones so filters are always in reach */}
           <div className="sticky top-16 z-30 -mx-4 mb-4 flex items-center gap-2 bg-gray-50/90 px-4 py-2.5 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none dark:bg-gray-950/90 dark:lg:bg-transparent">
             <button
