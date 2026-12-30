@@ -13,7 +13,7 @@ describe("daily channel post", () => {
   it("follows the day of the week in Belgrade", () => {
     expect(themeForDate(new Date("2026-12-28T10:00:00Z")).title).toBe("Muške patike"); // Monday
     expect(themeForDate(new Date("2026-12-27T23:30:00Z")).title).toBe("Muške patike"); // already Monday there
-    expect(themeForDate(new Date("2026-12-27T10:00:00Z")).title).toBe("Odeća do 2.500 RSD");
+    expect(themeForDate(new Date("2026-12-27T10:00:00Z")).title).toBe("Ženske trenerke i duksevi");
   });
 
   it("prefers deals that are new this week, then the higher discount", () => {
@@ -35,6 +35,7 @@ describe("daily channel post", () => {
 
   it("shows the same product once", () => {
     expect(pickChannelDeals([deal({ name: "Kappa Maribel" }), deal({ name: "Kappa Maribel" })], 6, NOW)).toHaveLength(1);
+    expect(pickChannelDeals([deal({ name: "Ellesse CUFFED" }), deal({ name: "ELLESSE Donji deo trenerke CUFFED", store: "nsport" })], 6, NOW)).toHaveLength(1);
   });
 
   it("writes readable names and sizes", () => {
@@ -49,6 +50,6 @@ describe("daily channel post", () => {
     const caption = buildCaption(CHANNEL_THEMES[0], deals, "https://s");
     expect(caption.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").length).toBeLessThan(1024);
     expect(caption.match(/https:\/\/s\/ponuda\//g)).toHaveLength(6);
-    expect(themeUrl(CHANNEL_THEMES[0], "https://s")).toContain("maxPrice=2500");
+    expect(themeUrl(CHANNEL_THEMES[0], "https://s")).toContain("genders=zenski");
   });
 });

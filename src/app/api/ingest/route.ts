@@ -65,9 +65,8 @@ export async function POST(request: NextRequest) {
       case "getChannelDeals":
         return NextResponse.json({
           deals: await db.getChannelDeals({
-            categoryPaths: (body.categoryPaths as string[]) ?? [],
-            genders: (body.genders as string[]) ?? [],
-            maxPrice: (body.maxPrice as number | null) ?? null,
+            categoryPaths: body.categoryPaths as string[],
+            gender: body.gender as string,
           }),
         });
       case "getPushWork":

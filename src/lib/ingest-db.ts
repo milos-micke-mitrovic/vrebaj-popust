@@ -249,14 +249,13 @@ export async function getRecentScrapeRuns(sinceHours = 6): Promise<ScrapeRunSumm
 }
 
 /** Candidates for the daily Telegram post; `pickChannelDeals` chooses from them. Newest first, so the cap drops old deals. */
-export async function getChannelDeals(query: { categoryPaths: string[]; genders: string[]; maxPrice: number | null }) {
+export async function getChannelDeals(query: { categoryPaths: string[]; gender: string }) {
   const prisma = await getPrisma();
   return prisma.deal.findMany({
     where: {
       discountPercent: { gte: 50 },
-      ...(query.genders.length ? { gender: { in: query.genders } } : {}),
-      ...(query.maxPrice ? { salePrice: { lte: query.maxPrice } } : {}),
-      ...(query.categoryPaths.length ? (jsonArrayHasAny("categories", query.categoryPaths) as Prisma.DealWhereInput) : {}),
+      gender: query.gender,
+      ...(jsonArrayHasAny("categories", query.categoryPaths) as Prisma.DealWhereInput),
     },
     orderBy: [{ createdAt: "desc" }, { discountPercent: "desc" }],
     take: 1000,

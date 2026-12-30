@@ -24,19 +24,21 @@ export interface ChannelDeal {
 export interface ChannelTheme {
   title: string;
   categoryPaths: CategoryPath[];
-  genders: Gender[];
-  maxPrice: number | null;
+  gender: Gender;
 }
 
-/** Index = day of the week, Sunday first (Date#getDay). Themes do not overlap, so a deal is not repeated during the week. */
+/**
+ * Index = day of the week, Sunday first (Date#getDay). Every theme is for one audience only: mixed posts
+ * sent people to products for the other gender. Themes do not overlap, so a deal is not repeated during the week.
+ */
 export const CHANNEL_THEMES: ChannelTheme[] = [
-  { title: "Odeća do 2.500 RSD", categoryPaths: ["odeca/majice", "odeca/pantalone", "odeca/helanke"], genders: ["muski", "zenski"], maxPrice: 2500 },
-  { title: "Muške patike", categoryPaths: ["obuca/patike"], genders: ["muski"], maxPrice: null },
-  { title: "Ženske patike", categoryPaths: ["obuca/patike"], genders: ["zenski"], maxPrice: null },
-  { title: "Jakne", categoryPaths: ["odeca/jakne"], genders: ["muski", "zenski"], maxPrice: null },
-  { title: "Za decu", categoryPaths: ["obuca/patike", "obuca/cizme", "odeca/jakne", "odeca/trenerke"], genders: ["deciji"], maxPrice: null },
-  { title: "Trenerke i duksevi", categoryPaths: ["odeca/trenerke", "odeca/duksevi"], genders: ["muski", "zenski"], maxPrice: null },
-  { title: "Cipele, čizme i kopačke", categoryPaths: ["obuca/cipele", "obuca/cizme", "obuca/kopacke"], genders: ["muski", "zenski"], maxPrice: null },
+  { title: "Ženske trenerke i duksevi", categoryPaths: ["odeca/trenerke", "odeca/duksevi"], gender: "zenski" },
+  { title: "Muške patike", categoryPaths: ["obuca/patike"], gender: "muski" },
+  { title: "Ženske patike", categoryPaths: ["obuca/patike"], gender: "zenski" },
+  { title: "Muške jakne", categoryPaths: ["odeca/jakne"], gender: "muski" },
+  { title: "Za decu", categoryPaths: ["obuca/patike", "obuca/cizme", "odeca/jakne", "odeca/trenerke"], gender: "deciji" },
+  { title: "Ženske jakne", categoryPaths: ["odeca/jakne"], gender: "zenski" },
+  { title: "Muške trenerke i duksevi", categoryPaths: ["odeca/trenerke", "odeca/duksevi"], gender: "muski" },
 ];
 
 export const themeForDate = (date: Date) => {
@@ -49,6 +51,9 @@ const WELL_KNOWN = new Set([
   "SKECHERS", "CHAMPION", "KAPPA", "ELLESSE", "SERGIO TACCHINI", "HUMMEL", "FILA", "THE NORTH FACE", "COLUMBIA",
   "TIMBERLAND", "SALOMON", "UMBRO", "LACOSTE", "TOMMY HILFIGER", "CALVIN KLEIN", "HELLY HANSEN", "NAUTICA", "CMP", "4F",
 ]);
+// Two stores can sell the same product as "Ellesse CUFFED" and "ELLESSE Donji deo trenerke CUFFED".
+const productKey = (d: ChannelDeal) =>
+  channelDealName(d).toLowerCase().replace(/\b(donji deo trenerke|trenerka|patike|jakna|duks)\b/g, "").replace(/\s+/g, " ").trim();
 const FRESH_MS = 7 * 24 * 60 * 60 * 1000; // a theme returns weekly, so "new this week" also means "not posted before"
 const MIN_SIZES = 3;
 
@@ -67,7 +72,7 @@ export function pickChannelDeals(deals: ChannelDeal[], limit: number, now = Date
   const count = (key: "brand" | "store", value: string | null) => picked.filter((p) => p[key] === value).length;
   for (const d of ranked) {
     if (picked.length === limit) break;
-    if (picked.some((p) => channelDealName(p) === channelDealName(d))) continue;
+    if (picked.some((p) => productKey(p) === productKey(d))) continue;
     if (count("brand", d.brand) < 2 && count("store", d.store) < 3) picked.push(d);
   }
   return picked;
@@ -98,8 +103,8 @@ const TRACKING = "utm_source=telegram"; // shows up as a source in Google Analyt
 export function themeUrl(theme: ChannelTheme, site: string): string {
   const params = filtersToParams({
     search: "", stores: [], brands: [], categories: [], sizes: [],
-    genders: theme.genders, categoryPaths: theme.categoryPaths,
-    minDiscount: 50, minPrice: null, maxPrice: theme.maxPrice,
+    genders: [theme.gender], categoryPaths: theme.categoryPaths,
+    minDiscount: 50, minPrice: null, maxPrice: null,
   });
   return `${site}/ponude?${params.size ? `${params}&` : ""}${TRACKING}`;
 }

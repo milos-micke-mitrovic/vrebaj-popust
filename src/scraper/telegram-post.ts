@@ -33,7 +33,7 @@ async function fetchRetry(url: string, opts: RequestInit, tries = 3): Promise<Re
 }
 
 async function loadDeals(theme: ChannelTheme): Promise<ChannelDeal[]> {
-  const query = { categoryPaths: theme.categoryPaths, genders: theme.genders, maxPrice: theme.maxPrice };
+  const query = { categoryPaths: theme.categoryPaths, gender: theme.gender };
   if (isPreview) return (await import("../lib/ingest-db")).getChannelDeals(query);
   const res = await fetchRetry(INGEST_URL!, {
     method: "POST",
