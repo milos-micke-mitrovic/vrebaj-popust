@@ -526,7 +526,7 @@ export default async function DealPage({ params }: Props) {
             <div className="bg-white pb-14 pt-2 sm:pb-20 dark:bg-gray-950">
             <div className="mx-auto grid max-w-7xl gap-8 px-4 md:grid-cols-2 md:gap-10 lg:gap-14">
               {/* Image */}
-              <div className="relative aspect-square self-start overflow-hidden rounded-3xl bg-gray-100 md:sticky md:top-24">
+              <div className="relative aspect-square self-start overflow-hidden rounded-3xl bg-gray-100 md:sticky md:top-[calc(var(--header-h)+2rem)] md:transition-[top] md:duration-300">
                 {deal.imageUrl ? (
                   <ProductImage
                     src={getProxiedImageUrl(deal.imageUrl)}

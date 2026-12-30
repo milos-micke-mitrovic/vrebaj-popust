@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -26,6 +26,30 @@ const MOBILE_EXTRA_LINKS = [
 const ICON_BUTTON =
   "relative cursor-pointer rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white";
 const ICON = "h-6 w-6 sm:h-5 sm:w-5";
+
+/**
+ * Slides the header away while scrolling down and back on the first scroll up. The state lives on
+ * <html> so sticky elements below the header can follow it through `--header-h` (globals.css).
+ */
+function useHideOnScroll() {
+  useEffect(() => {
+    const root = document.documentElement;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) delete root.dataset.header;
+      else if (Math.abs(y - last) < 8) return;
+      else if (y > last) root.dataset.header = "hidden";
+      else delete root.dataset.header;
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      delete root.dataset.header;
+    };
+  }, []);
+}
 
 // Plain GET form: works before hydration and lands on /ponude?q=…
 function SearchForm({ className = "" }: { className?: string }) {
@@ -53,12 +77,17 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { wishlistCount, isLoaded, openDrawer } = useWishlistContext();
   const { theme, toggleTheme } = useTheme();
+  useHideOnScroll();
 
   // The home hero and the deals filters already have their own search box.
   const showSearch = pathname !== "/" && !pathname.startsWith("/ponude");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-200/70 bg-white/80 backdrop-blur-xl backdrop-saturate-150 dark:border-gray-800/80 dark:bg-gray-950/75">
+    <header
+      className={`sticky top-0 z-50 transition-transform duration-300 has-focus-visible:translate-y-0 motion-reduce:transition-none ${
+        mobileMenuOpen ? "" : "in-data-[header=hidden]:-translate-y-full"
+      } border-b border-gray-200/70 bg-white/80 backdrop-blur-xl backdrop-saturate-150 dark:border-gray-800/80 dark:bg-gray-950/75`}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
         <Link href="/" className="flex shrink-0 items-center gap-1.5">
           <span className="relative">

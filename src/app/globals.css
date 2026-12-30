@@ -135,6 +135,14 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Height the sticky header currently takes; the header hides on scroll down (see header.tsx). */
+:root {
+  --header-h: 4rem;
+}
+:root[data-header="hidden"] {
+  --header-h: 0rem;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

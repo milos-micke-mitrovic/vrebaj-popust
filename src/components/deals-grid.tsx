@@ -387,7 +387,7 @@ function DealsGridClient({
       <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-6">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block">
-          <div className="sticky top-[5.5rem] rounded-2xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-800 flex flex-col max-h-[calc(100vh-6.5rem)]">
+          <div className="sticky top-[calc(var(--header-h)+1.5rem)] transition-[top] duration-300 rounded-2xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-800 flex flex-col max-h-[calc(100vh-6.5rem)]">
             <div className="flex-1 overflow-y-auto scrollbar-thin p-3">
               <DealsFilterSidebar {...filterSidebarProps} />
             </div>
@@ -404,7 +404,7 @@ function DealsGridClient({
         {/* Main Content */}
         <div className="min-w-0">
           {/* Toolbar: stays under the header on phones so filters are always in reach */}
-          <div className="sticky top-16 z-30 -mx-4 mb-4 flex items-center gap-2 bg-gray-50/90 px-4 py-2.5 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none dark:bg-gray-950/90 dark:lg:bg-transparent">
+          <div className="sticky top-(--header-h) z-30 transition-[top] duration-300 -mx-4 mb-4 flex items-center gap-2 bg-gray-50/90 px-4 py-2.5 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none dark:bg-gray-950/90 dark:lg:bg-transparent">
             <button
               onClick={() => setShowMobileFilters(true)}
               className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-gray-900 px-4 text-sm font-semibold text-white lg:hidden dark:bg-white dark:text-gray-900"
