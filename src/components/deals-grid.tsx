@@ -227,6 +227,8 @@ function DealsGridClient({
   useEffect(() => {
     if (isUpdatingFromUrl.current) return;
     if (filterPageSlug && !hasUserInteracted.current) return;
+    // Leaving a landing page remounts this component, which would close the open filter sheet.
+    if (filterPageSlug && showMobileFilters) return;
     if (urlUpdateTimeout.current) clearTimeout(urlUpdateTimeout.current);
     urlUpdateTimeout.current = setTimeout(() => {
       const params = new URLSearchParams();
@@ -247,7 +249,7 @@ function DealsGridClient({
       router.replace(newUrl, { scroll: false });
     }, 300);
     return () => { if (urlUpdateTimeout.current) clearTimeout(urlUpdateTimeout.current); };
-  }, [search, selectedStores, selectedBrands, selectedGenders, selectedCategories, selectedCategoryPaths, selectedSizes, minDiscount, minPrice, maxPrice, sortBy, currentPage, pathname, router, filterPageSlug]);
+  }, [search, selectedStores, selectedBrands, selectedGenders, selectedCategories, selectedCategoryPaths, selectedSizes, minDiscount, minPrice, maxPrice, sortBy, currentPage, pathname, router, filterPageSlug, showMobileFilters]);
 
   // ── Derived values ──
   const filteredBrands = useMemo(() => {
@@ -413,7 +415,7 @@ function DealsGridClient({
                 </span>
               )}
             </button>
-            <p className="hidden text-sm tabular-nums text-gray-600 min-[380px]:block dark:text-gray-400">
+            <p className="hidden whitespace-nowrap text-sm tabular-nums text-gray-600 min-[420px]:block dark:text-gray-400">
               {isLoading || isInitialLoad ? "…" : countLabel}
             </p>
             <div className="relative ml-auto">
