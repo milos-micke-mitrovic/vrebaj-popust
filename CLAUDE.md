@@ -59,6 +59,13 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
 - Every scraper: appends an md5 URL-hash suffix to the deal `id` (prevents unique-constraint
   collisions), and wraps each `upsertDeal` in try/catch (one bad product can't abort a run).
 
+## Rendering — two rules that were broken once
+- **Never load the whole catalogue in a page or layout** (Worker isolates have 128 MB; ~8,000 rows per render caused
+  `exceededMemory` errors in Dec 2026). Use the targeted queries in `src/lib/deals.ts`, and keep deal lists out of the root layout.
+- **Providers must always render `children`** — a `return null` until mounted shipped every page with an empty `<body>`
+  to Google. Check with `curl -s <url> | grep -c "<h1"`. Components whose first render reads localStorage must be
+  browser-only (see `DealsGrid`), or they cause hydration mismatches.
+
 ## Database
 - Prisma (`provider = "sqlite"`) on **Cloudflare D1**. Array fields (`sizes`, `categories`, `errors`)
   are JSON-encoded TEXT — use the helpers in `src/lib/json-array.ts`. `src/lib/db.ts` gives a
