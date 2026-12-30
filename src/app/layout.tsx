@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
 import { AppProviders } from "@/components/app-providers";
@@ -67,20 +68,13 @@ export const metadata: Metadata = {
     title: "VrebajPopust | Najveći popusti preko 50% u Srbiji",
     description:
       "Pronađi najveće popuste, akcije i sniženja preko 50% na sportsku opremu u Srbiji. Ažurirano svakodnevno.",
-    images: [
-      {
-        url: "/opengraph-image.jpeg",
-        width: 1200,
-        height: 630,
-        alt: "VrebajPopust - Najveći popusti u Srbiji",
-      },
-    ],
+    images: OG_IMAGES,
   },
   twitter: {
     card: "summary_large_image",
     title: "VrebajPopust | Najveći popusti preko 50% u Srbiji",
     description: "Pronađi najveće popuste preko 50% u Srbiji.",
-    images: ["/opengraph-image.jpeg?v=2"],
+    images: OG_IMAGES,
   },
   robots: {
     index: true,

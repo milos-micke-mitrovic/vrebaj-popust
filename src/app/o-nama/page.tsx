@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
       "Saznaj više o VrebajPopust - sajtu za praćenje sportskih popusta u Srbiji.",
     type: "website",
     locale: "sr_RS",
+    images: OG_IMAGES,
   },
   alternates: {
     canonical: "https://www.vrebajpopust.rs/o-nama",

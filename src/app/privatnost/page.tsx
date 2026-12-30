@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     description: "Politika privatnosti sajta VrebajPopust.",
     type: "website",
     locale: "sr_RS",
+    images: OG_IMAGES,
   },
   robots: {
     index: false, // Legal pages don't need to rank - saves crawl budget

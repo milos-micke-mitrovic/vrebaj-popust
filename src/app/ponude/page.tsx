@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -57,6 +58,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
         "Pregledaj sve aktivne popuste preko 50% u sportskim prodavnicama u Srbiji.",
       type: "website",
       locale: "sr_RS",
+      images: OG_IMAGES,
     },
     alternates: {
       canonical: "https://www.vrebajpopust.rs/ponude",

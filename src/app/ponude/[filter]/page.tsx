@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/og";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -128,6 +129,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       type: "website",
       locale: "sr_RS",
+      images: OG_IMAGES,
     },
     robots: {
       index: hasDeals,
