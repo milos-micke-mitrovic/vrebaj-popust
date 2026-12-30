@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { CATEGORY_PATH_NAMES } from "@/lib/display-constants";
 import { PUSH_CATEGORIES, PUSH_DISCOUNTS, parsePushPrefs, prefLabels, prefsToUrl, sizeOptions, type PushGender, type PushPrefs } from "@/lib/push-match";
 
@@ -99,21 +100,25 @@ export function DealAlertsHost() {
   );
 }
 
+const CATEGORY_GROUPS = [["obuca/", "Obuća"], ["odeca/", "Odeća"], ["oprema/", "Oprema"]] as const;
+
 const EMPTY: PushPrefs = { gender: "muski", categories: ["obuca/patike"], sizes: {}, minDiscount: 50 };
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+/** `removable` chips show an × while selected, so it is clear a second click takes the choice back. */
+function Chip({ on, onClick, removable, children }: { on: boolean; onClick: () => void; removable?: boolean; children: React.ReactNode }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`rounded-full border px-3 py-1.5 text-sm transition-colors cursor-pointer ${
+      className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm transition-colors cursor-pointer ${
         on
           ? "border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900"
           : "border-gray-300 text-gray-900 hover:border-gray-900 dark:border-gray-700 dark:text-gray-300"
       }`}
     >
       {children}
+      {removable && on && <X className="-mr-1 h-3.5 w-3.5" aria-hidden="true" />}
     </button>
   );
 }
@@ -140,7 +145,8 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
     setPrefs((p) => {
       // Start from the size already picked for a similar item; most people wear the same one.
       const similar = p.categories.find((o) => o !== c && sizeOptions(o) === sizeOptions(c) && p.sizes[o]?.length);
-      const sizes = sizeOptions(c) && !p.sizes[c]?.length && similar ? { ...p.sizes, [c]: p.sizes[similar] } : p.sizes;
+      const removing = p.categories.includes(c);
+      const sizes = { ...p.sizes, [c]: !removing && similar ? p.sizes[similar] : [] };
       return { ...p, categories: flip(p.categories, c), sizes };
     });
 
@@ -217,7 +223,7 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
             {summary ? "Tvoja obaveštenja" : "Obavesti me o popustima"}
           </h2>
           <button onClick={onClose} className="rounded-full bg-gray-100 p-2 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 cursor-pointer" aria-label="Zatvori">
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            <X className="h-5 w-5" />
           </button>
         </div>
         {summary ? (
@@ -282,27 +288,68 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
                     </div>
                   </div>
                   <div className={section}>
-                    <p className={label}>Šta te zanima?</p>
-                    <div className="flex flex-wrap gap-2">
-                      {PUSH_CATEGORIES.map((c) => (
-                        <Chip key={c} on={prefs.categories.includes(c)} onClick={() => toggleCategory(c)}>{CATEGORY_PATH_NAMES[c]}</Chip>
-                      ))}
+                    <div className="flex items-baseline justify-between">
+                      <p className={label}>Šta te zanima?</p>
+                      {prefs.categories.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setPrefs((p) => ({ ...p, categories: [], sizes: {} }))}
+                          className="text-sm text-gray-600 underline underline-offset-4 hover:text-red-600 dark:text-gray-400 cursor-pointer"
+                        >
+                          Poništi sve
+                        </button>
+                      )}
                     </div>
-                  </div>
-                  {prefs.categories.map((c) => {
-                    const options = sizeOptions(c);
-                    if (!options) return null;
-                    return (
-                      <div key={c} className={section}>
-                        <p className={label}>{c.startsWith("obuca/") ? "Broj" : "Veličina"}: {CATEGORY_PATH_NAMES[c]}</p>
+                    {CATEGORY_GROUPS.map(([group, name]) => (
+                      <div key={group} className="mt-3 first-of-type:mt-0">
+                        <p className="mb-1.5 text-sm text-gray-600 dark:text-gray-400">{name}</p>
                         <div className="flex flex-wrap gap-2">
-                          {options.filter((s) => s !== "XXL").map((s) => (
-                            <Chip key={s} on={!!prefs.sizes[c]?.includes(s)} onClick={() => toggleSize(c, s)}>{s}</Chip>
+                          {PUSH_CATEGORIES.filter((c) => c.startsWith(group)).map((c) => (
+                            <Chip key={c} removable on={prefs.categories.includes(c)} onClick={() => toggleCategory(c)}>{CATEGORY_PATH_NAMES[c]}</Chip>
                           ))}
                         </div>
                       </div>
-                    );
-                  })}
+                    ))}
+                  </div>
+                  {prefs.categories.length > 0 && (
+                    <div className={section}>
+                      <p className={label}>Tvoj izbor</p>
+                      <ul className="space-y-3">
+                        {prefs.categories.map((c) => {
+                          const options = sizeOptions(c);
+                          const name = CATEGORY_PATH_NAMES[c];
+                          const picked = prefs.sizes[c] ?? [];
+                          return (
+                            <li key={c} aria-label={name} className="rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
+                              <div className="flex items-center justify-between gap-3">
+                                <p className="font-bold text-gray-900 dark:text-white">
+                                  {name}
+                                  <span className={`ml-2 text-sm font-normal ${options && !picked.length ? "text-red-600 dark:text-red-400" : "text-gray-600 dark:text-gray-400"}`}>
+                                    {!options ? "bez veličine" : picked.length ? picked.join(", ") : "izaberi veličinu"}
+                                  </span>
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleCategory(c)}
+                                  aria-label={`Ukloni: ${name}`}
+                                  className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 cursor-pointer"
+                                >
+                                  Ukloni <X className="h-4 w-4" aria-hidden="true" />
+                                </button>
+                              </div>
+                              {options && (
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  {options.filter((s) => s !== "XXL").map((s) => (
+                                    <Chip key={s} removable on={picked.includes(s)} onClick={() => toggleSize(c, s)}>{s}</Chip>
+                                  ))}
+                                </div>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
                   <div className={section}>
                     <p className={label}>Minimalni popust</p>
                     <div className="flex flex-wrap gap-2">
