@@ -282,9 +282,10 @@ export function getFilterSubject(parsed: ParsedFilter, storePrefix = "u prodavni
   if (adjective) parts.push(adjective[MASCULINE_CATEGORIES.includes(parsed.category!) ? 1 : 0]);
   if (parsed.brand) parts.push(brandDisplay(parsed.brand));
   if (parsed.category) parts.push(CATEGORY_DISPLAY[parsed.category]);
+  if (!parsed.brand && !parsed.category) parts.push("sportska oprema");
   if (parsed.gender && !adjective) parts.push(`za ${GENDER_DISPLAY[parsed.gender]}`);
   if (parsed.store) parts.push(`${storePrefix} ${STORE_DISPLAY[parsed.store]}`);
-  const subject = parts.join(" ") || "Sportska oprema";
+  const subject = parts.join(" ");
   return subject.charAt(0).toUpperCase() + subject.slice(1);
 }
 
@@ -292,6 +293,10 @@ export function getFilterSubject(parsed: ParsedFilter, storePrefix = "u prodavni
  * Generate SEO title from parsed filter
  */
 export function generateSeoTitle(parsed: ParsedFilter): string {
+  // Store pages: people search "buzz popust", "buzz akcija".
+  if (parsed.store && !parsed.brand && !parsed.category && !parsed.gender) {
+    return `${STORE_DISPLAY[parsed.store]} popusti i akcije`;
+  }
   return `${getFilterSubject(parsed, "u")} na popustu`;
 }
 

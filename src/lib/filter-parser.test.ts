@@ -77,6 +77,10 @@ describe("landing-page wording", () => {
     expect([p.brand, p.category]).toEqual(["SERGIO TACCHINI", "papuce"]);
     expect(parseFilterSlug("kopacke").brand).toBeNull();
   });
+  it("words store-only and gender-only pages as full phrases", () => {
+    expect(title("buzz")).toBe("Buzz popusti i akcije");
+    expect(title("deciji")).toBe("Sportska oprema za decu na popustu");
+  });
   it("spells brands Title Case gets wrong", () => {
     expect(title("cmp")).toBe("CMP na popustu");
     expect(title("mckinley")).toBe("McKinley na popustu");
