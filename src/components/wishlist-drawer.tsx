@@ -6,7 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useWishlistContext } from "@/context/wishlist-context";
 import { useRecentlyViewedContext } from "@/context/recently-viewed-context";
-import { formatPrice, getProxiedImageUrl } from "@/lib/utils";
+import { formatPrice, getProxiedImageUrl, formatProductName } from "@/lib/utils";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ScrollFade } from "@/components/scroll-fade";
 import { Deal } from "@/types/deal";
@@ -113,7 +113,7 @@ export function WishlistDrawer() {
         className={`flex gap-3 p-3 ${!isAvailable ? "opacity-50" : ""}`}
       >
         {/* Image */}
-        <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
+        <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-2xl bg-gray-100">
           {deal.imageUrl ? (
             <DrawerImage src={getProxiedImageUrl(deal.imageUrl)} alt={deal.name} />
           ) : (
@@ -123,8 +123,8 @@ export function WishlistDrawer() {
           )}
           {/* Discount badge */}
           {isAvailable && (
-            <div className="absolute left-0 top-1 bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white rounded-r">
-              -{deal.discountPercent}%
+            <div className="absolute left-1 top-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+              −{deal.discountPercent}%
             </div>
           )}
           {!isAvailable && (
@@ -144,7 +144,7 @@ export function WishlistDrawer() {
             </p>
           )}
           <h3 className="text-sm font-medium line-clamp-2 text-gray-900 dark:text-white">
-            {deal.name}
+            {formatProductName(deal.name)}
           </h3>
           <div className="mt-auto flex items-center gap-2">
             <span className="font-bold text-red-600 dark:text-red-500">
@@ -174,7 +174,7 @@ export function WishlistDrawer() {
             <Link
               href={`/ponuda/${deal.id}`}
               onClick={handleItemClick}
-              className="text-xs text-red-500 hover:underline"
+              className="text-xs font-semibold text-gray-900 underline underline-offset-4 hover:text-red-600 dark:text-white"
             >
               Pogledaj
             </Link>
@@ -199,7 +199,7 @@ export function WishlistDrawer() {
               closeDrawer();
               router.push("/ponude");
             }}
-            className="text-red-500 hover:underline text-sm cursor-pointer"
+            className="cursor-pointer rounded-full bg-gray-950 px-6 py-3 text-sm font-semibold text-white dark:bg-white dark:text-gray-900"
           >
             Pregledaj ponude
           </button>
@@ -220,7 +220,7 @@ export function WishlistDrawer() {
             closeDrawer();
             router.push("/ponude");
           }}
-          className="text-red-500 hover:underline text-sm cursor-pointer"
+          className="cursor-pointer rounded-full bg-gray-950 px-6 py-3 text-sm font-semibold text-white dark:bg-white dark:text-gray-900"
         >
           Pregledaj ponude
         </button>
@@ -240,12 +240,12 @@ export function WishlistDrawer() {
       <div className="absolute top-0 right-0 bottom-0 w-full max-w-md bg-white dark:bg-gray-900 shadow-xl animate-[slideInRight_0.2s_ease-out] flex flex-col">
         {/* Header with close button */}
         <div className="flex items-center justify-between border-b dark:border-gray-800 px-4 py-3">
-          <h2 className="text-lg font-semibold dark:text-white">
+          <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
             {activeTab === "wishlist" ? "Omiljene ponude" : "Nedavno pregledano"}
           </h2>
           <button
             onClick={handleClose}
-            className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+            className="p-2 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors cursor-pointer"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -259,7 +259,7 @@ export function WishlistDrawer() {
             onClick={() => handleTabChange("wishlist")}
             className={`flex-1 py-3 text-sm font-medium transition-colors cursor-pointer ${
               activeTab === "wishlist"
-                ? "text-red-500 border-b-2 border-red-500"
+                ? "border-b-2 border-gray-900 text-gray-900 dark:border-white dark:text-white"
                 : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
             }`}
           >
@@ -269,7 +269,7 @@ export function WishlistDrawer() {
             onClick={() => handleTabChange("recent")}
             className={`flex-1 py-3 text-sm font-medium transition-colors cursor-pointer ${
               activeTab === "recent"
-                ? "text-red-500 border-b-2 border-red-500"
+                ? "border-b-2 border-gray-900 text-gray-900 dark:border-white dark:text-white"
                 : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
             }`}
           >

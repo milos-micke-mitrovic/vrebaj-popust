@@ -66,6 +66,15 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
   to Google. Check with `curl -s <url> | grep -c "<h1"`. Components whose first render reads localStorage must be
   browser-only (see `DealsGrid`), or they cause hydration mismatches.
 
+## Design
+- Calm, neutral look: black/white/gray with red (`red-600`, softened in `globals.css`) only for accents. The maintainer
+  rejected a full red hero ("hurts my eyes") and asked for strong contrast of grays in the light theme.
+- Logo = gray mascot peeking behind a red %. `public/logos/vrebajpopust.svg` is the source; a logo change also means
+  `vrebajpopust.png`, `src/app/{favicon.ico,icon.png,apple-icon.png,opengraph-image.jpeg}`, `public/apple-touch-icon.png`, `public/icons/*`.
+- A page that sets its own `openGraph` must include `images: OG_IMAGES` (`src/lib/og.ts`), or it is shared without a picture.
+- New Year decorations (`src/components/holiday.tsx`) show 15 Dec – 14 Jan by date (`src/lib/holiday.ts`); nothing to remove by hand.
+- The header hides on scroll down; sticky elements below it must use `top-(--header-h)`.
+
 ## Database
 - Prisma (`provider = "sqlite"`) on **Cloudflare D1**. Array fields (`sizes`, `categories`, `errors`)
   are JSON-encoded TEXT — use the helpers in `src/lib/json-array.ts`. `src/lib/db.ts` gives a

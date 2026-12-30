@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { X, Share2 } from "lucide-react";
 import { Deal, Store } from "@/types/deal";
-import { formatPrice, getProxiedImageUrl } from "@/lib/utils";
+import { formatPrice, getProxiedImageUrl, formatProductName } from "@/lib/utils";
 import { LowStockBadge } from "@/components/low-stock-badge";
 import { WishlistButton } from "@/components/wishlist-button";
 import { STORES } from "@/lib/stores";
@@ -140,7 +140,7 @@ export function QuickViewModal({ deal, onClose }: QuickViewModalProps) {
       {/* Modal */}
       <div
         ref={modalRef}
-        className={`relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-900 rounded-xl shadow-2xl transition-all duration-200 ${isClosing ? "opacity-0 scale-95" : "animate-[scaleIn_0.2s_ease-out]"}`}
+        className={`relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto bg-white dark:bg-gray-900 rounded-3xl shadow-2xl transition-all duration-200 ${isClosing ? "opacity-0 scale-95" : "animate-[scaleIn_0.2s_ease-out]"}`}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -160,26 +160,26 @@ export function QuickViewModal({ deal, onClose }: QuickViewModalProps) {
 
         <div className="grid md:grid-cols-2 gap-0">
           {/* Image */}
-          <div className="relative aspect-square bg-gray-100 dark:bg-gray-800">
+          <div className="relative aspect-[4/3] bg-gray-100 md:aspect-auto md:min-h-[28rem]">
             {/* Pulsing placeholder while loading */}
             {!imgLoaded && (
-              <div className="absolute inset-0 bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700 animate-pulse" />
+              <div className="absolute inset-0 animate-pulse bg-gray-200" />
             )}
             <Image
               src={getProxiedImageUrl(deal.imageUrl)}
               alt={deal.name}
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
-              className={`object-cover transition-opacity duration-300 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
+              className={`object-contain p-6 mix-blend-multiply transition-opacity duration-300 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
               onLoad={() => setImgLoaded(true)}
             />
             {/* Discount badge */}
-            <div className="absolute left-3 top-3 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-bold px-3 py-1 rounded-full shadow">
-              -{deal.discountPercent}%
+            <div className="absolute left-4 top-4 rounded-full bg-gray-950 px-4 py-2 text-xl font-black tabular-nums tracking-tight text-white">
+              −{deal.discountPercent}%
             </div>
-            <LowStockBadge deal={deal} className="absolute left-3 top-12 text-xs" />
+            <LowStockBadge deal={deal} className="absolute left-4 top-16 text-xs" />
             {/* Store logo */}
-            <div className="absolute right-3 bottom-3 md:bottom-auto md:top-3">
+            <div className="absolute bottom-4 right-4">
               <Image
                 src={storeInfo.logo}
                 alt={storeInfo.name}
@@ -190,9 +190,9 @@ export function QuickViewModal({ deal, onClose }: QuickViewModalProps) {
             </div>
             {/* Novo badge */}
             {isNewDeal(deal.createdAt) && (
-              <div className="absolute left-3 bottom-3">
-                <span className="inline-flex items-center gap-1 rounded bg-green-500 px-2 py-1 text-xs font-bold text-white shadow">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+              <div className="absolute bottom-4 left-4">
+                <span className="inline-flex items-center gap-1 rounded-full bg-gray-900/85 px-2.5 py-1 text-xs font-semibold text-white">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   Novo
                 </span>
               </div>
@@ -200,45 +200,45 @@ export function QuickViewModal({ deal, onClose }: QuickViewModalProps) {
           </div>
 
           {/* Info */}
-          <div className="p-5 flex flex-col">
+          <div className="flex flex-col p-5 sm:p-7">
             {/* Brand */}
             {deal.brand && (
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase">
+              <p className="pr-10 font-bold text-red-600 dark:text-red-500">
                 {deal.brand}
               </p>
             )}
 
             {/* Name */}
-            <h2 className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
-              {deal.name}
+            <h2 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-white">
+              {formatProductName(deal.name)}
             </h2>
 
             {/* Prices */}
-            <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <div className="flex items-baseline gap-3">
-                <span className="text-2xl font-bold text-red-600 dark:text-red-500">
+            <div className="mt-4">
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <span className="text-4xl font-black tracking-tight tabular-nums text-gray-900 dark:text-white">
                   {formatPrice(deal.salePrice)}
                 </span>
                 <span className="text-lg text-gray-500 dark:text-gray-400 line-through">
                   {formatPrice(deal.originalPrice)}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-green-600 dark:text-green-500">
-                Ušteda: {formatPrice(savings)}
+              <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                Uštedi {formatPrice(savings)}
               </p>
             </div>
 
             {/* Sizes */}
             {deal.sizes && deal.sizes.length > 0 && (
               <div className="mt-4">
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Dostupne veličine:
+                <p className="mb-2 font-bold text-gray-900 dark:text-white">
+                  Dostupne veličine
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {deal.sizes.slice(0, 12).map((size) => (
                     <span
                       key={size}
-                      className="inline-flex items-center justify-center min-w-[36px] px-2 py-1 rounded border border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-800"
+                      className="inline-flex items-center justify-center h-9 min-w-10 rounded-xl border border-gray-300 px-2 text-sm font-semibold text-gray-900 dark:border-gray-700 dark:text-gray-100 bg-white dark:bg-gray-800"
                     >
                       {size}
                     </span>
@@ -258,7 +258,7 @@ export function QuickViewModal({ deal, onClose }: QuickViewModalProps) {
                 href={productUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-red-500 hover:bg-red-600 px-4 py-3 font-semibold text-white transition-colors cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-3.5 font-bold hover:bg-red-700 text-white transition-colors cursor-pointer"
               >
                 Kupi na {storeInfo.name}
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -269,14 +269,14 @@ export function QuickViewModal({ deal, onClose }: QuickViewModalProps) {
               <div className="flex gap-2">
                 <Link
                   href={`/ponuda/${deal.id}`}
-                  className="flex-1 flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-700 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                  className="flex-1 flex items-center justify-center rounded-full border border-gray-300 dark:border-gray-700 px-4 py-2.5 text-sm font-semibold text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                   onClick={handleClose}
                 >
                   Pogledaj detalje
                 </Link>
                 <button
                   onClick={handleShare}
-                  className="p-2.5 rounded-lg border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                  className="p-2.5 rounded-full border border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                   title="Podeli"
                 >
                   <Share2 className="w-5 h-5" />

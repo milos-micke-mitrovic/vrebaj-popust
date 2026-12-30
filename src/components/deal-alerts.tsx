@@ -68,7 +68,7 @@ export function DealAlertsBell({ size = "w-5 h-5" }: { size?: string }) {
   return (
     <button
       onClick={openDealAlerts}
-      className="relative p-2 rounded-lg transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white cursor-pointer"
+      className="relative p-2 rounded-full transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white cursor-pointer"
       title="Obaveštenja o popustima"
       aria-label="Obaveštenja o popustima"
     >
@@ -107,8 +107,8 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       aria-pressed={on}
       className={`rounded-full border px-3 py-1.5 text-sm transition-colors cursor-pointer ${
         on
-          ? "border-red-500 bg-red-500 text-white"
-          : "border-gray-200 text-gray-700 hover:border-red-300 dark:border-gray-700 dark:text-gray-300"
+          ? "border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900"
+          : "border-gray-300 text-gray-900 hover:border-gray-900 dark:border-gray-700 dark:text-gray-300"
       }`}
     >
       {children}
@@ -195,11 +195,11 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="deal-alerts-title">
       <div className="absolute inset-0 bg-black/40 animate-[fadeIn_0.15s_ease-out]" onClick={onClose} />
-      <div className="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-gray-900 p-5 sm:p-6 shadow-xl animate-[slideDown_0.2s_ease-out]">
+      <div className="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-gray-900 p-5 sm:p-6 shadow-xl animate-[slideDown_0.2s_ease-out]">
         <button onClick={onClose} className="absolute right-3 top-3 p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white cursor-pointer" aria-label="Zatvori">
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
-        <h2 id="deal-alerts-title" className="pr-8 text-lg font-bold text-gray-900 dark:text-white">Obavesti me o popustima</h2>
+        <h2 id="deal-alerts-title" className="pr-8 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">Obavesti me o popustima</h2>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
           Jednom dnevno, samo za nove ponude koje odgovaraju tvom izboru i tvojoj veličini.
         </p>
@@ -291,7 +291,7 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
               <button
                 onClick={save}
                 disabled={!valid || status === "saving"}
-                className="rounded-full bg-red-500 px-6 py-2.5 font-semibold text-white transition-colors hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="rounded-full bg-red-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 {status === "saving" ? "Čuvanje..." : saved ? "Sačuvaj izmene" : "Uključi obaveštenja"}
               </button>
