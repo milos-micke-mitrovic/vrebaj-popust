@@ -187,7 +187,7 @@ export function WishlistDrawer() {
           {!showRemove && <div className="h-6" />}
           {isAvailable && (
             <Link
-              href={`/ponuda/${deal.id}`}
+              href={`/ponuda/${deal.id}`} prefetch={false}
               onClick={handleItemClick}
               className="text-xs font-semibold text-gray-900 underline underline-offset-4 hover:text-red-600 dark:text-white"
             >

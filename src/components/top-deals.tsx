@@ -38,7 +38,7 @@ function TopDealCard({ deal }: { deal: Deal }) {
 
   return (
     <Link
-      href={`/ponuda/${deal.id}`}
+      href={`/ponuda/${deal.id}`} prefetch={false}
       className="w-[44vw] shrink-0 snap-start sm:w-auto"
       onClick={handleClick}
     >

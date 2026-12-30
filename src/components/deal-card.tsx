@@ -84,7 +84,7 @@ export function DealCard({ deal }: DealCardProps) {
   };
 
   return (
-    <Link href={`/ponuda/${deal.id}`} onClick={handleClick} scroll={true}>
+    <Link href={`/ponuda/${deal.id}`} prefetch={false} onClick={handleClick} scroll={true}>
       <Card className="group h-full !gap-0 overflow-hidden rounded-2xl border-gray-200/80 bg-white !py-0 shadow-none transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-gray-900/[0.06] dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700">
         {/* Light image well in both themes: store photos are shot on white, and
             multiply blends that white into the well so every card looks uniform. */}

@@ -19,7 +19,7 @@ export function CategoryTiles({ tiles }: { tiles: CategoryTile[] }) {
         {tiles.map(({ slug, label, deal }, i) => (
           <Link
             key={slug}
-            href={`/ponude/${slug}`}
+            href={`/ponude/${slug}`} prefetch={false}
             className={`group relative h-52 overflow-hidden rounded-3xl bg-gray-200/70 text-gray-900 sm:h-72 dark:bg-gray-200 ${
               i === 0 || i === tiles.length - 1 ? "col-span-2" : ""
             }`}

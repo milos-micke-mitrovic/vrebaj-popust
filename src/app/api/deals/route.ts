@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { countWhere } from "@/lib/deals";
+import { cachedQuery } from "@/lib/query-cache";
 import { getPrisma } from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import type { Store, Gender } from "@/types/deal";
@@ -23,16 +25,7 @@ interface CachedFilters {
   genders: { name: string; count: number }[];
   priceRange: { min: number; max: number };
 }
-let filtersCache: CachedFilters | null = null;
-let filtersCacheTime = 0;
-const FILTERS_TTL = 5 * 60 * 1000;
-
-async function getCachedFilters(): Promise<CachedFilters> {
-  const now = Date.now();
-  if (filtersCache && now - filtersCacheTime < FILTERS_TTL) {
-    return filtersCache;
-  }
-
+async function loadFilters(): Promise<CachedFilters> {
   const prisma = await getPrisma();
   const baseWhere = { discountPercent: { gte: 50 } };
   const [brandsAgg, storesAgg, gendersAgg, priceAgg] = await Promise.all([
@@ -54,7 +47,7 @@ async function getCachedFilters(): Promise<CachedFilters> {
     else brandMap.set(normalized, { name: normalized, count: b._count });
   }
 
-  filtersCache = {
+  return {
     brands: Array.from(brandMap.values()).sort((a, b) => b.count - a.count),
     stores: storesAgg.map((s) => ({ name: s.store, count: s._count })),
     genders: gendersAgg.map((g) => ({ name: g.gender, count: g._count })),
@@ -63,8 +56,6 @@ async function getCachedFilters(): Promise<CachedFilters> {
       max: priceAgg._max.salePrice || 100000,
     },
   };
-  filtersCacheTime = now;
-  return filtersCache;
 }
 
 export async function GET(request: NextRequest) {
@@ -216,17 +207,12 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const prisma = await getPrisma();
-    // Get total count for pagination
-    const total = await prisma.deal.count({ where });
-
-    // Get paginated deals
-    const rawDeals = await prisma.deal.findMany({
-      where,
-      orderBy,
-      skip: (page - 1) * limit,
-      take: limit,
-    });
+    const [total, rawDeals] = await Promise.all([
+      countWhere(where),
+      cachedQuery(`page:${JSON.stringify([where, orderBy, page, limit])}`, async () =>
+        (await getPrisma()).deal.findMany({ where, orderBy, skip: (page - 1) * limit, take: limit }),
+      ),
+    ]);
     // sizes/categories are JSON-array TEXT in the DB — deserialize back to string[]
     // so the client keeps receiving arrays (unchanged API shape).
     const deals = rawDeals.map((d) => ({
@@ -236,7 +222,7 @@ export async function GET(request: NextRequest) {
     }));
 
     // Filter sidebar data — cached, since it's the same for every request.
-    const filters = await getCachedFilters();
+    const filters = await cachedQuery("filters", loadFilters);
 
     return NextResponse.json({
       deals,

@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
-import { getPrisma } from "@/lib/db";
+import { getListedDeals, summarizeWhere } from "@/lib/deals";
 import { jsonArrayHasAny } from "@/lib/json-array";
 import { CATEGORY_TO_PATH } from "@/lib/category-mapper";
 import { getBrandVariants } from "@/lib/brand-utils";
@@ -102,14 +102,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   let count = 0;
   let maxDiscount: number | null = null;
   try {
-    const prisma = await getPrisma();
-    const agg = await prisma.deal.aggregate({
-      where: buildWhereClause(parsed),
-      _count: true,
-      _max: { discountPercent: true },
-    });
-    count = agg._count;
-    maxDiscount = agg._max.discountPercent;
+    ({ count, maxDiscount } = await summarizeWhere(buildWhereClause(parsed)));
     hasDeals = count > 0;
   } catch { /* DB blip → default to indexable; never deindex a good page on a transient error */ }
 
@@ -192,22 +185,7 @@ export default async function FilterPage({ params }: Props) {
 
   // Get just count and top deals for SEO schema
   const where = buildWhereClause(parsed);
-  const prisma = await getPrisma();
-  const [totalCount, topDeals] = await Promise.all([
-    prisma.deal.count({ where }),
-    prisma.deal.findMany({
-      where,
-      orderBy: { discountPercent: "desc" },
-      take: 10,
-      select: {
-        id: true,
-        name: true,
-        brand: true,
-        salePrice: true,
-        imageUrl: true,
-      },
-    }),
-  ]);
+  const [{ count: totalCount }, topDeals] = await Promise.all([summarizeWhere(where), getListedDeals(where)]);
 
   // Schema for SEO
   const schema = {
@@ -283,7 +261,7 @@ export default async function FilterPage({ params }: Props) {
             <ul>
               {topDeals.map((deal) => (
                 <li key={deal.id}>
-                  <Link href={`/ponuda/${deal.id}`}>
+                  <Link href={`/ponuda/${deal.id}`} prefetch={false}>
                     {[deal.brand, deal.name].filter(Boolean).join(" ")}
                   </Link>
                 </li>
@@ -320,7 +298,7 @@ export default async function FilterPage({ params }: Props) {
                 {getRelatedFilters(parsed).map((r) => (
                   <li key={r.slug}>
                     <Link
-                      href={`/ponude/${r.slug}`}
+                      href={`/ponude/${r.slug}`} prefetch={false}
                       className="inline-block rounded-full border border-gray-200 px-3 py-1 text-sm text-gray-700 hover:border-red-300 hover:text-red-600 dark:border-gray-700 dark:text-gray-300 dark:hover:text-red-400"
                     >
                       {r.label}

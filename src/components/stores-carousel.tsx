@@ -29,7 +29,7 @@ export function StoresCarousel({ stores }: StoresCarouselProps) {
               return (
                 <Link
                   key={store}
-                  href={`/ponude/${STORE_SLUGS[store]}`}
+                  href={`/ponude/${STORE_SLUGS[store]}`} prefetch={false}
                   title={info.name}
                   className="flex h-16 items-center justify-center rounded-2xl border border-gray-200 bg-white px-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md"
                 >

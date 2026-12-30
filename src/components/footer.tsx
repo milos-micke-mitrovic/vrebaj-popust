@@ -65,7 +65,7 @@ export function Footer() {
                 {FOOTER_STORES.map((store) => (
                   <Link
                     key={store.name}
-                    href={`/ponude/${store.slug}`}
+                    href={`/ponude/${store.slug}`} prefetch={false}
                     title={store.name}
                   >
                     <Image

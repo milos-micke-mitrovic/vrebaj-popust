@@ -2,7 +2,7 @@ import { OG_IMAGES } from "@/lib/og";
 import { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getPrisma } from "@/lib/db";
+import { countWhere, getListedDeals } from "@/lib/deals";
 import { DealsGrid } from "@/components/deals-grid";
 import { Header } from "@/components/header";
 import { DealAlertsCTA } from "@/components/deal-alerts";
@@ -77,30 +77,10 @@ export default async function PonudePage() {
   // (loads from /api/deals). So a transient D1 failure here must degrade gracefully, not
   // 500 the whole page. The D1 client already retries reads; this is the final backstop.
   let totalCount = 0;
-  let topDeals: {
-    id: string;
-    name: string;
-    brand: string | null;
-    salePrice: number;
-    imageUrl: string | null;
-  }[] = [];
+  let topDeals: Awaited<ReturnType<typeof getListedDeals>> = [];
   try {
-    const prisma = await getPrisma();
-    [totalCount, topDeals] = await Promise.all([
-      prisma.deal.count({ where: { discountPercent: { gte: 50 } } }),
-      prisma.deal.findMany({
-        where: { discountPercent: { gte: 50 } },
-        orderBy: { discountPercent: "desc" },
-        take: 10,
-        select: {
-          id: true,
-          name: true,
-          brand: true,
-          salePrice: true,
-          imageUrl: true,
-        },
-      }),
-    ]);
+    const where = { discountPercent: { gte: 50 } };
+    [totalCount, topDeals] = await Promise.all([countWhere(where), getListedDeals(where)]);
   } catch (err) {
     console.error("[ponude] SEO count/top-deals query failed; rendering page without it", err);
   }
@@ -193,7 +173,7 @@ export default async function PonudePage() {
             <ul>
               {topDeals.map((deal) => (
                 <li key={deal.id}>
-                  <Link href={`/ponuda/${deal.id}`}>
+                  <Link href={`/ponuda/${deal.id}`} prefetch={false}>
                     {[deal.brand, deal.name].filter(Boolean).join(" ")}
                   </Link>
                 </li>

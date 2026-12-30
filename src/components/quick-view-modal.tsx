@@ -268,7 +268,7 @@ export function QuickViewModal({ deal, onClose }: QuickViewModalProps) {
 
               <div className="flex gap-2">
                 <Link
-                  href={`/ponuda/${deal.id}`}
+                  href={`/ponuda/${deal.id}`} prefetch={false}
                   className="flex-1 flex items-center justify-center rounded-full border border-gray-300 dark:border-gray-700 px-4 py-2.5 text-sm font-semibold text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                   onClick={handleClose}
                 >

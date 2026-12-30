@@ -17,7 +17,7 @@ interface HeroBannerProps {
 function HeroDeal({ deal, large }: { deal: Deal; large?: boolean }) {
   return (
     <Link
-      href={`/ponuda/${deal.id}`}
+      href={`/ponuda/${deal.id}`} prefetch={false}
       className={`group relative flex flex-col overflow-hidden rounded-3xl bg-gray-100 p-4 text-gray-900 dark:bg-gray-200 ${large ? "col-span-2 lg:p-6" : ""}`}
     >
       <div className={`relative ${large ? "h-44 sm:h-64" : "h-24 sm:h-32"}`}>

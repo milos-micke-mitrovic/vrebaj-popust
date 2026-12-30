@@ -1,4 +1,5 @@
 import { getPrisma } from "./db";
+import { cachedQuery } from "./query-cache";
 import type { Deal as PrismaDeal, Prisma } from "@prisma/client";
 import { Deal, Store, Gender, Category } from "@/types/deal";
 import { mapCategory } from "./category-mapper";
@@ -103,8 +104,33 @@ export async function getDealByIdAsync(id: string): Promise<Deal | null> {
 }
 
 export async function countDeals(): Promise<number> {
-  const prisma = await getPrisma();
-  return prisma.deal.count();
+  return countWhere({});
+}
+
+// The three shared reads below repeat constantly with the same arguments, so they are cached.
+
+export async function countWhere(where: Prisma.DealWhereInput): Promise<number> {
+  return cachedQuery(`count:${JSON.stringify(where)}`, async () => (await getPrisma()).deal.count({ where }));
+}
+
+/** How many deals match, and the highest discount among them. */
+export async function summarizeWhere(where: Prisma.DealWhereInput): Promise<{ count: number; maxDiscount: number | null }> {
+  return cachedQuery(`summary:${JSON.stringify(where)}`, async () => {
+    const agg = await (await getPrisma()).deal.aggregate({ where, _count: true, _max: { discountPercent: true } });
+    return { count: agg._count, maxDiscount: agg._max.discountPercent };
+  });
+}
+
+/** The few fields needed for search-engine lists, highest discount first. */
+export async function getListedDeals(where: Prisma.DealWhereInput, limit = 10) {
+  return cachedQuery(`listed:${limit}:${JSON.stringify(where)}`, async () =>
+    (await getPrisma()).deal.findMany({
+      where,
+      orderBy: { discountPercent: "desc" },
+      take: limit,
+      select: { id: true, name: true, brand: true, salePrice: true, imageUrl: true },
+    }),
+  );
 }
 
 /** Highest-discount deals first. */
@@ -132,16 +158,14 @@ async function fillFromTiers(
   limit: number,
   excludeId?: string
 ): Promise<Deal[]> {
-  const prisma = await getPrisma();
   const found = new Map<string, Deal>();
   for (const where of tiers) {
     if (found.size >= limit) break;
     // Over-fetch by what we already hold: a later tier can return the same deals again.
-    const rows = await prisma.deal.findMany({
-      where,
-      orderBy: { discountPercent: "desc" },
-      take: limit + found.size + 1,
-    });
+    const take = limit + found.size + 1;
+    const rows = await cachedQuery(`tier:${take}:${JSON.stringify(where)}`, async () =>
+      (await getPrisma()).deal.findMany({ where, orderBy: { discountPercent: "desc" }, take }),
+    );
     for (const row of rows) {
       if (found.size >= limit) break;
       if (row.id !== excludeId && !found.has(row.id)) found.set(row.id, convertDeal(row));

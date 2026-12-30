@@ -49,7 +49,7 @@ export function PopularCategories() {
           {FEATURED_BRANDS.map((brand) => (
             <Link
               key={brand.slug}
-              href={`/ponude/${brand.slug}`}
+              href={`/ponude/${brand.slug}`} prefetch={false}
               className="flex h-36 items-center justify-center bg-gray-950 transition-colors hover:bg-red-600 md:h-48 dark:bg-gray-900 dark:hover:bg-red-600"
             >
               <Image src={brand.logo} alt={brand.label} width={140} height={70} className="h-auto w-[100px] object-contain md:w-[130px]" />
@@ -61,7 +61,7 @@ export function PopularCategories() {
           {OTHER_BRANDS.map((brand) => (
             <Link
               key={brand.slug}
-              href={`/ponude/${brand.slug}`}
+              href={`/ponude/${brand.slug}`} prefetch={false}
               className="text-xl font-bold tracking-tight text-white transition-colors hover:text-red-400 sm:text-2xl"
             >
               {brand.label}
@@ -72,7 +72,7 @@ export function PopularCategories() {
         <div className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/15 pt-6 text-sm">
           <span className="text-gray-400">Popularno:</span>
           {POPULAR_SEARCHES.map((search) => (
-            <Link key={search.slug} href={`/ponude/${search.slug}`} className="text-gray-300 transition-colors hover:text-white">
+            <Link key={search.slug} href={`/ponude/${search.slug}`} prefetch={false} className="text-gray-300 transition-colors hover:text-white">
               {search.label}
             </Link>
           ))}

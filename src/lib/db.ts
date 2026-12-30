@@ -43,7 +43,8 @@ const getWorkersPrisma = cache(async (): Promise<PrismaClient> => {
             return await query(args);
           } catch (err) {
             lastErr = err;
-            if (!isRead || attempt === 2) throw err;
+            // Asking an overloaded database again right away only prolongs the overload.
+            if (!isRead || attempt === 2 || /overloaded/i.test(String(err))) throw err;
             await new Promise((r) => setTimeout(r, 40 * (attempt + 1)));
           }
         }
