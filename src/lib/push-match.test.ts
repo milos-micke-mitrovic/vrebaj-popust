@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parsePushPrefs, dealMatches, prefsToUrl, buildNotification, type PushDeal, type PushPrefs } from "./push-match";
+import { parsePushPrefs, dealMatches, prefsToUrl, buildNotification, type PushDeal, type PushPrefs, prefLabels } from "./push-match";
 
 const prefs: PushPrefs = {
   gender: "muski",
@@ -53,5 +53,13 @@ describe("notification", () => {
     expect(n.body).toContain("Puma X −75%");
     expect(n.url).toBe(prefsToUrl(prefs));
     expect(n.url).toContain("genders=muski&catPaths=obuca/patike,odeca/jakne,oprema/torbe&sizes=43,XXL");
+  });
+});
+
+describe("prefLabels", () => {
+  it("names every choice, including the minimum discount", () => {
+    expect(
+      prefLabels({ gender: "muski", categories: ["obuca/patike", "odeca/jakne"], shoeSizes: ["45"], clothingSizes: ["XL"], minDiscount: 70 }),
+    ).toEqual(["Muškarci", "Patike", "Jakne", "Broj 45", "Veličina XL", "Popust 70%+"]);
   });
 });

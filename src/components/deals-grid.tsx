@@ -35,15 +35,32 @@ const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4";
 
 const noSubscribe = () => () => {};
 
+function GridTitle({ title = "Sve ponude", subtitle }: { title?: string; subtitle?: string }) {
+  return (
+    <div className="mb-6 sm:mb-10 sm:pt-4">
+      <h1 className="text-balance font-black uppercase leading-none tracking-[-0.03em] text-gray-900 dark:text-white text-[clamp(2.25rem,10vw,5rem)] lg:text-[clamp(3.5rem,6vw,5rem)]">
+        {title}
+      </h1>
+      {subtitle && <p className="mt-4 max-w-2xl text-gray-600 sm:text-lg dark:text-gray-400">{subtitle}</p>}
+    </div>
+  );
+}
+
 /**
  * Browser-only: the grid's first render reads localStorage (saved sort, collapsed sections)
  * and its deals come from /api/deals, so rendering it on the server would only cause
- * hydration mismatches. The placeholder keeps the content below from jumping.
+ * hydration mismatches. The placeholder keeps the content below from jumping; on /ponude it also carries
+ * the title, so Google gets an <h1> (landing pages render their own).
  */
 export function DealsGrid(props: DealsGridProps) {
   const isBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   if (!isBrowser) {
-    return <div className="min-h-screen py-12 text-center text-gray-500 dark:text-gray-400">Učitavanje...</div>;
+    return (
+      <div className="min-h-screen">
+        {!props.filterPageSlug && <GridTitle />}
+        <p className="py-12 text-center text-gray-500 dark:text-gray-400">Učitavanje...</p>
+      </div>
+    );
   }
   return <DealsGridClient {...props} />;
 }
@@ -375,12 +392,7 @@ function DealsGridClient({
       )}
 
       {(!filterPageSlug || (seoTitle && searchParams.toString() === "")) && (
-        <div className="mb-6 sm:mb-10 sm:pt-4">
-          <h1 className="text-balance font-black uppercase leading-none tracking-[-0.03em] text-gray-900 dark:text-white text-[clamp(2.25rem,10vw,5rem)] lg:text-[clamp(3.5rem,6vw,5rem)]">
-            {seoTitle ?? "Sve ponude"}
-          </h1>
-          {seoSubtitle && <p className="mt-4 max-w-2xl text-gray-600 sm:text-lg dark:text-gray-400">{seoSubtitle}</p>}
-        </div>
+        <GridTitle title={seoTitle} subtitle={seoSubtitle} />
       )}
 
       {/* Desktop Layout */}

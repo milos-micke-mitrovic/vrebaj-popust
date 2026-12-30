@@ -108,9 +108,13 @@ export function buildNotification(matches: PushDeal[], prefs: PushPrefs) {
   };
 }
 
-/** Human summary of saved prefs, e.g. "Muškarci · Patike, Jakne · 43 · M". */
-export function describePrefs(prefs: PushPrefs): string {
-  const g = { muski: "Muškarci", zenski: "Žene", deciji: "Deca" }[prefs.gender];
-  const cats = prefs.categories.map((c) => CATEGORY_PATH_NAMES[c] ?? c).join(", ");
-  return [g, cats, prefs.shoeSizes.join(", "), prefs.clothingSizes.join(", ")].filter(Boolean).join(" · ");
+/** Saved prefs as short badge labels, e.g. ["Muškarci", "Patike", "Broj 45", "Popust 70%+"]. */
+export function prefLabels(prefs: PushPrefs): string[] {
+  return [
+    { muski: "Muškarci", zenski: "Žene", deciji: "Deca" }[prefs.gender],
+    ...prefs.categories.map((c) => CATEGORY_PATH_NAMES[c] ?? c),
+    ...prefs.shoeSizes.map((s) => `Broj ${s}`),
+    ...prefs.clothingSizes.map((s) => `Veličina ${s}`),
+    `Popust ${prefs.minDiscount}%+`,
+  ];
 }
