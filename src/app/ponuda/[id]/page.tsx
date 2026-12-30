@@ -344,7 +344,7 @@ export default async function DealPage({ params }: Props) {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h1 className="text-balance font-black uppercase leading-[0.92] tracking-[-0.03em] text-gray-900 dark:text-white text-4xl sm:text-5xl">
+            <h1 className="text-balance font-black uppercase leading-none tracking-[-0.03em] text-gray-900 dark:text-white text-4xl sm:text-5xl">
               {productDescription} više nije na akciji
             </h1>
             <p className="mt-4 text-gray-600 dark:text-gray-400">
@@ -566,7 +566,7 @@ export default async function DealPage({ params }: Props) {
 
                 {/* Title */}
                 <h1
-                  className="mt-3 text-balance font-black uppercase leading-[0.92] tracking-[-0.03em] text-gray-900 dark:text-white text-4xl lg:text-5xl xl:text-6xl"
+                  className="mt-3 text-balance font-black uppercase leading-none tracking-[-0.03em] text-gray-900 dark:text-white text-4xl lg:text-5xl xl:text-6xl"
                   itemProp="name"
                 >
                   {niceName}

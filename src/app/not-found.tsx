@@ -15,7 +15,7 @@ export default function NotFound() {
 
       <main className="flex flex-1 flex-col items-center justify-center px-4 text-center">
         <Image src="/logos/vrebajpopust.png" alt="" width={160} height={160} className="mb-6 h-40 w-40" />
-        <h1 className="text-balance font-black uppercase leading-[0.92] tracking-[-0.03em] text-gray-900 dark:text-white text-4xl sm:text-6xl">
+        <h1 className="text-balance font-black uppercase leading-none tracking-[-0.03em] text-gray-900 dark:text-white text-4xl sm:text-6xl">
           Stranica nije pronađena
         </h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">

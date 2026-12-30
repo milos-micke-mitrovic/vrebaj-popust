@@ -376,7 +376,7 @@ function DealsGridClient({
 
       {(!filterPageSlug || (seoTitle && searchParams.toString() === "")) && (
         <div className="mb-6 sm:mb-10 sm:pt-4">
-          <h1 className="text-balance font-black uppercase leading-[0.92] tracking-[-0.03em] text-gray-900 dark:text-white text-[clamp(2.25rem,10vw,5rem)] lg:text-[clamp(3.5rem,6vw,5rem)]">
+          <h1 className="text-balance font-black uppercase leading-none tracking-[-0.03em] text-gray-900 dark:text-white text-[clamp(2.25rem,10vw,5rem)] lg:text-[clamp(3.5rem,6vw,5rem)]">
             {seoTitle ?? "Sve ponude"}
           </h1>
           {seoSubtitle && <p className="mt-4 max-w-2xl text-gray-600 sm:text-lg dark:text-gray-400">{seoSubtitle}</p>}

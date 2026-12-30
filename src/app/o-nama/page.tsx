@@ -132,7 +132,7 @@ export default async function AboutPage() {
           <section className="border-b border-gray-200/70 bg-white dark:border-gray-800 dark:bg-gray-950">
             <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1.5fr_1fr]">
               <div>
-                <h1 className="text-balance font-black uppercase leading-[0.92] tracking-[-0.03em] text-gray-900 dark:text-white text-[clamp(3rem,14vw,6.5rem)]">O nama</h1>
+                <h1 className="text-balance font-black uppercase leading-none tracking-[-0.03em] text-gray-900 dark:text-white text-[clamp(3rem,14vw,6.5rem)]">O nama</h1>
                 <p className="mt-6 max-w-xl text-xl leading-relaxed text-gray-600 dark:text-gray-300">
                   <strong className="text-gray-900 dark:text-white">VrebajPopust</strong> je besplatan sajt koji pomaže kupcima u Srbiji da
                   pronađu najveće popuste na sportsku opremu, obuću i odeću.

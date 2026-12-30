@@ -56,7 +56,7 @@ export default function PrivacyPage() {
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:py-20">
         <article>
-          <h1 className="text-balance font-black uppercase leading-[0.92] tracking-[-0.03em] text-gray-900 dark:text-white mb-10 text-4xl sm:text-6xl">
+          <h1 className="text-balance font-black uppercase leading-none tracking-[-0.03em] text-gray-900 dark:text-white mb-10 text-4xl sm:text-6xl">
             Politika privatnosti
           </h1>
 
