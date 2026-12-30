@@ -119,7 +119,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 function DealAlertsDialog({ support, onClose, onChange }: { support: Support; onClose: () => void; onChange: () => void }) {
   const [saved, setSaved] = useState<PushPrefs | null>(loadSaved);
   const [prefs, setPrefs] = useState<PushPrefs>(() => loadSaved() ?? EMPTY);
-  const [status, setStatus] = useState<"idle" | "saving" | "done" | "error" | "denied">("idle");
+  const [status, setStatus] = useState<"idle" | "saving" | "done" | "error" | "denied" | "blocked">("idle");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -163,7 +163,8 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
       setStatus("done");
     } catch (err) {
       console.error("deal alerts subscribe failed:", err);
-      setStatus("error");
+      // AbortError: the browser could not reach its push service (Brave turns it off by default).
+      setStatus(err instanceof DOMException && err.name === "AbortError" ? "blocked" : "error");
     }
   }
 
@@ -266,6 +267,18 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
 
             {status === "denied" && (
               <p className="mt-4 text-sm text-red-600">Obaveštenja su blokirana u pregledaču. Dozvoli ih u podešavanjima sajta pa pokušaj ponovo.</p>
+            )}
+            {status === "blocked" && (
+              <p className="mt-4 text-sm text-red-600 dark:text-red-400">
+                {"brave" in navigator ? (
+                  <>
+                    Brave podrazumevano blokira obaveštenja. Otvori <strong>brave://settings/privacy</strong>, uključi „Use Google services for push
+                    messaging“, ponovo pokreni Brave i pokušaj opet.
+                  </>
+                ) : (
+                  <>Tvoj pregledač ne može da uključi obaveštenja. Pokušaj u drugom pregledaču, na primer Chrome-u, ili nas prati na Telegramu.</>
+                )}
+              </p>
             )}
             {status === "error" && <p className="mt-4 text-sm text-red-600">Nešto nije uspelo. Pokušaj ponovo.</p>}
 
