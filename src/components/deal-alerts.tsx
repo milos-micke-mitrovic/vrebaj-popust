@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { isIOS } from "./deal-alerts-help";
 import { DealAlertsDrawer, VAPID_KEY, loadSaved, type Support } from "./deal-alerts-drawer";
 
 // Targeted deal alerts (web push): the visitor keeps a list of items (person, article,
@@ -18,7 +19,7 @@ function detectSupport(): Support {
   if (!VAPID_KEY) return "no";
   if ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window) return "yes";
   // iOS only supports web push for sites added to the home screen.
-  return /iPhone|iPad|iPod/.test(navigator.userAgent) ? "ios-install" : "no";
+  return isIOS() ? "ios-install" : "no";
 }
 
 // Browser capability never changes after load; read it without a setState-in-effect.

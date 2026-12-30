@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, Eye, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, Eye, Info, Pencil, Plus, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import { ConfirmDialog } from "./confirm-dialog";
+import { DealAlertsHelp } from "./deal-alerts-help";
 import { CATEGORY_PATH_NAMES } from "@/lib/display-constants";
 import {
   PUSH_CATEGORIES,
@@ -169,6 +170,7 @@ export function DealAlertsDrawer({ support, onClose, onChange }: { support: Supp
   const [form, setForm] = useState<{ index: number | null; start: PushItem; item: PushItem } | null>(() =>
     saved.length === 0 && support === "yes" ? { index: null, start: NEW_ITEM, item: NEW_ITEM } : null,
   );
+  const [help, setHelp] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [status, setStatus] = useState<"idle" | "saving" | "done" | "error" | "denied" | "blocked">("idle");
 
@@ -275,14 +277,19 @@ export function DealAlertsDrawer({ support, onClose, onChange }: { support: Supp
       <div className="absolute inset-0 bg-black/40 animate-[fadeIn_0.15s_ease-out]" onClick={requestClose} />
       <div className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-xl animate-[slideInRight_0.2s_ease-out] dark:bg-gray-900">
         <div className="flex items-center gap-2 border-b border-gray-200 px-5 py-3 dark:border-gray-800">
-          {form && items.length > 0 && (
-            <button type="button" onClick={() => setForm(null)} className={`${ICON_BUTTON} -ml-2.5`} aria-label="Nazad na listu">
+          {(help || (form && items.length > 0)) && (
+            <button type="button" onClick={() => (help ? setHelp(false) : setForm(null))} className={`${ICON_BUTTON} -ml-2.5`} aria-label="Nazad">
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
-          <h2 id="deal-alerts-title" className="flex-1 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-            {form && items.length > 0 ? (form.index === null ? "Dodaj artikal" : "Izmeni artikal") : "Obavesti me o popustima"}
+          <h2 id="deal-alerts-title" className="flex-1 text-xl font-extrabold sm:text-2xl tracking-tight text-gray-900 dark:text-white">
+            {help ? "Kako da uključim?" : form && items.length > 0 ? (form.index === null ? "Dodaj artikal" : "Izmeni artikal") : "Obavesti me o popustima"}
           </h2>
+          {!help && support === "yes" && (
+            <button type="button" onClick={() => setHelp(true)} className={ICON_BUTTON} title="Kako da uključim obaveštenja?" aria-label="Kako da uključim obaveštenja?">
+              <Info className="h-5 w-5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={requestClose}
@@ -295,10 +302,12 @@ export function DealAlertsDrawer({ support, onClose, onChange }: { support: Supp
 
         {support === "ios-install" ? (
           <div className={BODY}>
-            <p className="rounded-2xl bg-gray-100 p-4 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-              Na iPhone-u obaveštenja rade kada sajt dodaš na početni ekran: dodirni <strong>Podeli</strong> →{" "}
-              <strong>Dodaj na početni ekran</strong>, otvori VrebajPopust odatle i ponovo dodirni zvonce.
-            </p>
+            <p className="mb-4 text-gray-600 dark:text-gray-400">Pre nego što napraviš listu, dodaj VrebajPopust na početni ekran.</p>
+            <DealAlertsHelp />
+          </div>
+        ) : help ? (
+          <div className={BODY}>
+            <DealAlertsHelp />
           </div>
         ) : form ? (
           <>
@@ -341,7 +350,12 @@ export function DealAlertsDrawer({ support, onClose, onChange }: { support: Supp
                 {status === "denied" || status === "blocked" || status === "error" ? (
                   <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">
                     {status === "denied" ? (
-                      "Obaveštenja su blokirana u pregledaču. Dozvoli ih u podešavanjima sajta pa pokušaj ponovo."
+                      <>
+                        Obaveštenja su blokirana u pregledaču.{" "}
+                        <button type="button" onClick={() => setHelp(true)} className="font-semibold underline underline-offset-4 cursor-pointer">
+                          Pogledaj kako da ih dozvoliš
+                        </button>
+                      </>
                     ) : status === "error" ? (
                       "Nešto nije uspelo. Pokušaj ponovo."
                     ) : "brave" in navigator ? (
@@ -355,7 +369,7 @@ export function DealAlertsDrawer({ support, onClose, onChange }: { support: Supp
                   </p>
                 ) : (
                   <p className="mb-3 text-center text-sm text-gray-600 dark:text-gray-400">
-                    {saved.length > 0 ? "Izmene još nisu sačuvane." : "Još jedan korak: uključi obaveštenja za ovu listu."}
+                    {saved.length > 0 ? "Izmene još nisu sačuvane." : "Pregledač će te pitati za dozvolu: izaberi „Dozvoli“ (Allow)."}
                   </p>
                 )}
                 <button type="button" onClick={items.length > 0 ? save : unsubscribe} disabled={status === "saving"} className={PRIMARY}>
