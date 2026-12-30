@@ -62,13 +62,13 @@ export async function POST(request: NextRequest) {
         });
       case "getRecentScrapeRuns":
         return NextResponse.json({ runs: await db.getRecentScrapeRuns(body.sinceHours as number | undefined) });
-      case "getTopDeals":
+      case "getChannelDeals":
         return NextResponse.json({
-          deals: await db.getTopDeals(
-            body.limit as number | undefined,
-            body.sinceHours as number | undefined,
-            body.minDiscount as number | undefined,
-          ),
+          deals: await db.getChannelDeals({
+            categoryPaths: (body.categoryPaths as string[]) ?? [],
+            genders: (body.genders as string[]) ?? [],
+            maxPrice: (body.maxPrice as number | null) ?? null,
+          }),
         });
       case "getPushWork":
         return NextResponse.json(await db.getPushWork(body.sinceHours as number | undefined));

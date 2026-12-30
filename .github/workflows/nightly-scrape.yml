@@ -348,16 +348,17 @@ jobs:
 
   telegram:
     runs-on: ubuntu-latest
+    # After the detail scrapers: the post shows sizes, which come from them.
     needs:
-      - scrape-buzz
-      - scrape-djaksport
-      - scrape-nsport
-      - scrape-sportvision
-      - scrape-intersport
-      - scrape-trefsport
+      - scrape-buzz-details
+      - scrape-djaksport-details
+      - scrape-nsport-details
+      - scrape-sportvision-details
+      - scrape-intersport-details
+      - scrape-trefsport-details
       - scrape-planeta
-      - scrape-extrasports
-      - scrape-sportdepot
+      - scrape-extrasports-details
+      - scrape-sportdepot-details
     if: always()
     # Best-effort: posting deals is secondary to scraping, so a Telegram/network hiccup
     # must never mark the whole Nightly Scrape run as failed (the script already retries).

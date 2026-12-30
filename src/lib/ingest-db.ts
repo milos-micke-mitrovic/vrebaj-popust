@@ -2,7 +2,8 @@
 // (where the D1 binding lives) via the per-request Prisma client. The scrapers no
 // longer touch the DB directly — they POST here (see src/scraper/db-writer.ts).
 import { getPrisma } from "@/lib/db";
-import { parseStringArray, stringifyStringArray } from "@/lib/json-array";
+import { jsonArrayHasAny, parseStringArray, stringifyStringArray } from "@/lib/json-array";
+import type { Prisma } from "@prisma/client";
 import type {
   DealInput,
   DealDetailsInput,
@@ -247,56 +248,23 @@ export async function getRecentScrapeRuns(sinceHours = 6): Promise<ScrapeRunSumm
   }));
 }
 
-/**
- * Top fresh deals for the daily Telegram post: newest high-discount deals that have an
- * image, deduped by brand (so the channel isn't five of the same brand). Filtering to
- * deals that first appeared in the last `sinceHours` keeps each day's post fresh and
- * means the same deal is never posted twice.
- */
-export interface TopDeal {
-  id: string;
-  store: string;
-  name: string;
-  brand: string | null;
-  originalPrice: number;
-  salePrice: number;
-  discountPercent: number;
-  url: string;
-  imageUrl: string | null;
-  detailImageUrl: string | null;
-}
-
-export async function getTopDeals(
-  limit = 5,
-  sinceHours = 30,
-  minDiscount = 60
-): Promise<TopDeal[]> {
+/** Candidates for the daily Telegram post; `pickChannelDeals` chooses from them. Newest first, so the cap drops old deals. */
+export async function getChannelDeals(query: { categoryPaths: string[]; genders: string[]; maxPrice: number | null }) {
   const prisma = await getPrisma();
-  const since = new Date(Date.now() - sinceHours * 60 * 60 * 1000);
-  const rows = await prisma.deal.findMany({
+  return prisma.deal.findMany({
     where: {
-      discountPercent: { gte: minDiscount },
-      imageUrl: { not: null },
-      createdAt: { gte: since },
+      discountPercent: { gte: 50 },
+      ...(query.genders.length ? { gender: { in: query.genders } } : {}),
+      ...(query.maxPrice ? { salePrice: { lte: query.maxPrice } } : {}),
+      ...(query.categoryPaths.length ? (jsonArrayHasAny("categories", query.categoryPaths) as Prisma.DealWhereInput) : {}),
     },
-    orderBy: { discountPercent: "desc" },
-    take: limit * 5,
+    orderBy: [{ createdAt: "desc" }, { discountPercent: "desc" }],
+    take: 1000,
     select: {
-      id: true, store: true, name: true, brand: true,
-      originalPrice: true, salePrice: true, discountPercent: true,
-      url: true, imageUrl: true, detailImageUrl: true,
+      id: true, store: true, name: true, brand: true, originalPrice: true, salePrice: true,
+      discountPercent: true, imageUrl: true, detailImageUrl: true, sizes: true, createdAt: true,
     },
   });
-  const seen = new Set<string>();
-  const out: TopDeal[] = [];
-  for (const d of rows) {
-    const key = (d.brand || d.name).toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(d as TopDeal);
-    if (out.length >= limit) break;
-  }
-  return out;
 }
 
 /**

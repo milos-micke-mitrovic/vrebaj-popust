@@ -1,7 +1,7 @@
 name: Telegram Test Post
 
 # Manual-only: fire a single Telegram post on demand (e.g. to confirm setup after adding
-# the TELEGRAM_* secrets) without waiting for the nightly run. Posts the current top deals.
+# the TELEGRAM_* secrets) without waiting for the nightly run. Posts the day's themed picture.
 on:
   workflow_dispatch:
 
