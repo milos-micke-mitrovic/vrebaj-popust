@@ -152,6 +152,11 @@ async function fillFromTiers(
 
 const inCategory = (path: string) => jsonArrayHasAny("categories", [path]) as Prisma.DealWhereInput;
 
+/** Top deals of a category for large homepage pictures: stores with clean white-background photos first. */
+export async function getShowcaseDeals(path: string, limit: number): Promise<Deal[]> {
+  return fillFromTiers([{ AND: [inCategory(path), { store: { in: ["nsport", "djaksport"] } }] }, inCategory(path)], limit);
+}
+
 /** Similar deals for a product page: same brand + category first, then same category. */
 export async function getRelatedDeals(deal: Deal, limit: number = 8): Promise<Deal[]> {
   const path = deal.categories?.[0] ?? mapCategory(`${deal.name} ${deal.url}`);

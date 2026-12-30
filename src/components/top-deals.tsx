@@ -9,7 +9,6 @@ import { Deal, Store } from "@/types/deal";
 import { formatPrice, getProxiedImageUrl } from "@/lib/utils";
 import { WishlistButton } from "@/components/wishlist-button";
 import { Tooltip } from "@/components/ui/tooltip";
-import { useDragScroll } from "@/hooks/use-drag-scroll";
 import { STORES } from "@/lib/stores";
 import { LowStockBadge } from "@/components/low-stock-badge";
 
@@ -21,7 +20,7 @@ function isNewDeal(createdAt: Date | string): boolean {
   return now - created < TWENTY_FOUR_HOURS;
 }
 
-interface TopDealsCarouselProps {
+interface TopDealsProps {
   deals: Deal[];
 }
 
@@ -29,25 +28,18 @@ const STORE_INFO = Object.fromEntries(
   Object.entries(STORES).map(([id, s]) => [id, { name: s.cardName, logo: s.logo, fallbackColor: s.color }])
 ) as Record<Store, { name: string; logo: string; fallbackColor: string }>;
 
-function CarouselCard({ deal, shouldPreventClick }: { deal: Deal; shouldPreventClick: () => boolean }) {
+function TopDealCard({ deal }: { deal: Deal }) {
   const [imgError, setImgError] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [logoError, setLogoError] = useState(false);
   const storeInfo = STORE_INFO[deal.store];
 
-  const handleClick = (e: React.MouseEvent) => {
-    if (shouldPreventClick()) {
-      e.preventDefault();
-      return;
-    }
-    sessionStorage.setItem("dealsReturnUrl", "/#top-deals");
-  };
+  const handleClick = () => sessionStorage.setItem("dealsReturnUrl", "/#top-deals");
 
   return (
     <Link
       href={`/ponuda/${deal.id}`}
-      className="flex-shrink-0 w-[180px] sm:w-[200px] md:w-[220px]"
-      draggable={false}
+      className="w-[44vw] shrink-0 snap-start sm:w-auto"
       onClick={handleClick}
     >
       <Card className="group h-full !gap-0 overflow-hidden rounded-2xl border-gray-200/80 bg-white !py-0 shadow-none transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-gray-900/[0.06] dark:border-gray-800 dark:bg-gray-900">
@@ -56,11 +48,10 @@ function CarouselCard({ deal, shouldPreventClick }: { deal: Deal; shouldPreventC
             src={!imgError ? getProxiedImageUrl(deal.imageUrl) : "/images/placeholder.png"}
             alt={deal.name}
             fill
-            sizes="220px"
+            sizes="(max-width: 640px) 44vw, (max-width: 1024px) 33vw, 240px"
             className={`object-contain p-3 mix-blend-multiply transition-all duration-500 group-hover:scale-[1.04] ${imgLoaded ? "opacity-100" : "opacity-0"}`}
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
-            draggable={false}
           />
           <span className="absolute left-2.5 top-2.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold tabular-nums text-white shadow-sm">
             −{deal.discountPercent}%
@@ -85,8 +76,6 @@ function CarouselCard({ deal, shouldPreventClick }: { deal: Deal; shouldPreventC
           <div
             className="absolute right-2.5 bottom-2.5"
             onClick={(e) => e.preventDefault()}
-            onMouseDown={(e) => e.stopPropagation()}
-            onTouchStart={(e) => e.stopPropagation()}
           >
             <WishlistButton deal={deal} size="sm" />
           </div>
@@ -122,53 +111,28 @@ function CarouselCard({ deal, shouldPreventClick }: { deal: Deal; shouldPreventC
   );
 }
 
-export function TopDealsCarousel({ deals }: TopDealsCarouselProps) {
-  const { containerRef, shouldPreventClick } = useDragScroll({ speed: 0.7 });
-
-  // Duplicate deals for infinite scroll
-  const duplicatedDeals = [...deals, ...deals];
-
+export function TopDeals({ deals }: TopDealsProps) {
   if (deals.length === 0) return null;
 
   return (
-    <section id="top-deals" className="py-12 sm:py-16 bg-gray-50 dark:bg-gray-950 overflow-hidden scroll-mt-16">
-      <div className="mx-auto max-w-7xl px-4">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-red-600 dark:text-red-500">Danas</p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
-              Najveći popusti danas
-            </h2>
-          </div>
-          <Link
-            href="/ponude?sortBy=discount"
-            className="inline-flex shrink-0 items-center text-sm font-semibold text-gray-900 hover:text-red-600 dark:text-white dark:hover:text-red-400"
-          >
-            Vidi sve
-            <ChevronRight className="ml-0.5 h-4 w-4" />
-          </Link>
-        </div>
+    <section id="top-deals" className="mx-auto w-full max-w-7xl scroll-mt-16 py-14 sm:px-4 sm:py-20">
+      <div className="mb-6 flex items-end justify-between gap-4 px-4 sm:px-0">
+        <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl dark:text-white">Najveći popusti danas</h2>
+        <Link
+          href="/ponude?sortBy=discount"
+          className="inline-flex shrink-0 items-center text-sm font-semibold text-gray-900 hover:text-red-600 dark:text-white dark:hover:text-red-400"
+        >
+          Vidi sve
+          <ChevronRight className="ml-0.5 h-4 w-4" />
+        </Link>
       </div>
 
-      {/* Carousel container */}
-      <div className="relative">
-        {/* Gradient masks */}
-        <div className="absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-gray-50 dark:from-gray-950 to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-gray-50 dark:from-gray-950 to-transparent z-10 pointer-events-none" />
-
-        {/* Scrolling track */}
-        <div className="overflow-hidden">
-          <div
-            ref={containerRef}
-            className="flex gap-4 w-max select-none"
-          >
-            {duplicatedDeals.map((deal, index) => (
-              <CarouselCard key={`${deal.id}-${index}`} deal={deal} shouldPreventClick={shouldPreventClick} />
-            ))}
-          </div>
-        </div>
+      {/* Swipeable row on phones, grid from tablets up */}
+      <div className="flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-5">
+        {deals.map((deal) => (
+          <TopDealCard key={deal.id} deal={deal} />
+        ))}
       </div>
-
     </section>
   );
 }

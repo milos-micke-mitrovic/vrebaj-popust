@@ -2,14 +2,15 @@ import { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { HeroBanner } from "@/components/hero-banner";
-import { TopDealsCarousel } from "@/components/top-deals-carousel";
+import { CategoryTiles } from "@/components/category-tiles";
+import { TopDeals } from "@/components/top-deals";
 import { StoresCarousel } from "@/components/stores-carousel";
 import { PopularCategories } from "@/components/popular-categories";
 import { TelegramCTA } from "@/components/telegram-cta";
 import { DealAlertsCTA } from "@/components/deal-alerts";
 import { FAQSection } from "@/components/faq-section";
 import { ScrollReveal } from "@/components/scroll-reveal";
-import { countDeals, getTopDeals, STORE_INFO } from "@/lib/deals";
+import { countDeals, getShowcaseDeals, getTopDeals, STORE_INFO } from "@/lib/deals";
 import { Store } from "@/types/deal";
 import { safeJsonLd } from "@/lib/json-ld";
 import { STORE_IDS, storeNameList } from "@/lib/stores";
@@ -47,8 +48,24 @@ function roundToThousand(n: number): number {
 }
 
 
+const HERO_DEALS = 3;
+const TILE_CATEGORIES: { slug: string; label: string; path: string }[] = [
+  { slug: "patike", label: "Patike", path: "obuca/patike" },
+  { slug: "jakne", label: "Jakne", path: "odeca/jakne" },
+  { slug: "duksevi", label: "Duksevi", path: "odeca/duksevi" },
+  { slug: "trenerke", label: "Trenerke", path: "odeca/trenerke" },
+  { slug: "majice", label: "Majice", path: "odeca/majice" },
+  { slug: "cizme", label: "Čizme", path: "obuca/cizme" },
+];
+
 export default async function Home() {
-  const [totalDeals, topDeals] = await Promise.all([countDeals(), getTopDeals(10)]);
+  const [totalDeals, topDeals, ...showcase] = await Promise.all([
+    countDeals(),
+    getTopDeals(10),
+    // Sneakers also fill the hero, so their tile takes the next one.
+    ...TILE_CATEGORIES.map((c) => getShowcaseDeals(c.path, c.slug === "patike" ? HERO_DEALS + 1 : 1)),
+  ]);
+  const tiles = TILE_CATEGORIES.map((c, i) => ({ ...c, deal: showcase[i].at(-1) }));
   const stores = Object.keys(STORE_INFO) as Store[];
   const displayCount = roundToThousand(totalDeals);
 
@@ -178,10 +195,12 @@ export default async function Home() {
         <Header />
 
         <main>
-          <HeroBanner totalDeals={totalDeals} storeCount={stores.length} topDeals={topDeals} />
+          <HeroBanner totalDeals={totalDeals} storeCount={stores.length} deals={showcase[0].slice(0, HERO_DEALS)} />
 
-        {/* Top Deals Carousel */}
-        <TopDealsCarousel deals={topDeals} />
+        <CategoryTiles tiles={tiles} />
+
+        {/* Top deals */}
+        <TopDeals deals={topDeals} />
 
         {/* Stores Carousel */}
         <ScrollReveal>
@@ -193,14 +212,12 @@ export default async function Home() {
           <PopularCategories />
         </ScrollReveal>
 
-        {/* Targeted push alerts - retention / return visitors */}
+        {/* Push alerts + Telegram - retention / return visitors */}
         <ScrollReveal>
-          <DealAlertsCTA />
-        </ScrollReveal>
-
-        {/* Telegram channel CTA - retention / return visitors */}
-        <ScrollReveal>
-          <TelegramCTA />
+          <div className="mx-auto max-w-7xl py-8 lg:flex">
+            <DealAlertsCTA />
+            <TelegramCTA />
+          </div>
         </ScrollReveal>
 
         {/* FAQ Section */}
