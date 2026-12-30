@@ -30,9 +30,9 @@ export default function ProductLoading() {
 
       {/* Product Details skeleton */}
       <main className="mx-auto max-w-7xl px-4 py-6">
-        <div className="grid gap-8 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-14">
           {/* Image skeleton */}
-          <div className="relative aspect-square overflow-hidden rounded-lg bg-white dark:bg-gray-800 shadow">
+          <div className="relative aspect-square overflow-hidden rounded-3xl bg-gray-100 dark:bg-gray-800">
             <Skeleton className="h-full w-full rounded-none" />
           </div>
 
@@ -68,7 +68,7 @@ export default function ProductLoading() {
             </div>
 
             {/* Prices */}
-            <div className="mt-6 rounded-lg bg-white dark:bg-gray-800 p-6 shadow">
+            <div className="mt-6">
               <div className="flex items-baseline gap-4">
                 <Skeleton className="h-9 w-28" />
                 <Skeleton className="h-6 w-20" />
@@ -78,7 +78,7 @@ export default function ProductLoading() {
 
             {/* CTA Button */}
             <div className="mt-6">
-              <Skeleton className="h-14 w-full rounded-lg" />
+              <Skeleton className="h-14 w-full rounded-2xl" />
               <Skeleton className="mt-2 h-4 w-48 mx-auto" />
             </div>
 
@@ -91,7 +91,7 @@ export default function ProductLoading() {
         </div>
 
         {/* SEO Content skeleton */}
-        <div className="mt-12 rounded-lg bg-white dark:bg-gray-800 p-6 shadow">
+        <div className="mt-14 max-w-3xl">
           <Skeleton className="h-6 w-40 mb-3" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-full mt-2" />

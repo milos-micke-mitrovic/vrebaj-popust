@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export function ScrollToTopButton() {
   const [isVisible, setIsVisible] = useState(false);
+  // Product pages have a buy bar at the bottom on phones — sit above it.
+  const aboveBuyBar = usePathname().startsWith("/ponuda/");
 
   useEffect(() => {
     const toggleVisibility = () => {
@@ -27,7 +30,9 @@ export function ScrollToTopButton() {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-red-500 text-white shadow-lg hover:bg-red-600 transition-all cursor-pointer opacity-90 hover:opacity-100"
+      className={`fixed right-4 z-40 cursor-pointer rounded-full border border-gray-200 bg-white p-3 text-gray-900 shadow-lg transition-colors hover:bg-gray-100 sm:right-6 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 ${
+        aboveBuyBar ? "bottom-24 md:bottom-6" : "bottom-6"
+      }`}
       aria-label="Vrati se na vrh"
     >
       <svg

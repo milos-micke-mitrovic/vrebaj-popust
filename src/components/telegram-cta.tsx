@@ -22,16 +22,16 @@ export function TelegramCTA() {
         href={TELEGRAM_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex flex-col items-center gap-4 rounded-2xl bg-gradient-to-r from-[#2AABEE] to-[#229ED9] p-6 shadow-lg transition-transform duration-300 hover:scale-[1.01] sm:flex-row"
+        className="group flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 transition-colors hover:border-gray-300 sm:flex-row dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700"
       >
-        <TelegramIcon className="h-12 w-12 shrink-0 text-white" />
-        <div className="flex-1 text-center text-white sm:text-left">
-          <h2 className="text-lg font-bold sm:text-xl">Ne propusti nijedan popust! 🔥</h2>
-          <p className="mt-1 text-sm text-white/90">
+        <TelegramIcon className="h-12 w-12 shrink-0 text-[#229ED9]" />
+        <div className="flex-1 text-center sm:text-left">
+          <h2 className="font-bold text-gray-900 dark:text-white">Ne propusti nijedan popust</h2>
+          <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">
             Prati naš Telegram kanal i dobij najveća sniženja preko 50% svaki dan — direktno na telefon.
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-white px-6 py-3 font-semibold text-[#229ED9] shadow transition-colors duration-300 group-hover:bg-gray-100">
+        <span className="shrink-0 rounded-full bg-[#1c7fb0] px-5 py-2.5 text-sm font-semibold text-white transition-colors group-hover:bg-[#176a93]">
           Pridruži se
         </span>
       </Link>

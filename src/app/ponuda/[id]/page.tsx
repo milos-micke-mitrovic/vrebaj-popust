@@ -522,23 +522,22 @@ export default async function DealPage({ params }: Props) {
         {/* Product Details */}
         <main className="mx-auto max-w-7xl px-4 py-6">
           <article itemScope itemType="https://schema.org/Product">
-            <div className="grid gap-8 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-14">
               {/* Image */}
-              <div className="relative aspect-square overflow-hidden rounded-lg bg-white dark:bg-gray-800 shadow">
+              <div className="relative aspect-square self-start overflow-hidden rounded-3xl bg-gray-100 md:sticky md:top-32">
                 {deal.imageUrl ? (
                   <ProductImage
                     src={getProxiedImageUrl(deal.imageUrl)}
                     alt={`${deal.name} - ${deal.brand || ""} ${categoryText}`}
                   />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-gray-500 dark:text-gray-400">
+                  <div className="flex h-full items-center justify-center text-gray-500">
                     Nema slike
                   </div>
                 )}
-                {/* Discount ribbon */}
-                <div className="absolute -left-12 top-5 rotate-[-45deg] bg-gradient-to-r from-red-500 to-red-600 px-20 py-2 text-lg font-bold text-white shadow-md ribbon-shimmer">
-                  -{deal.discountPercent}%
-                </div>
+                <span className="absolute left-4 top-4 rounded-full bg-red-600 px-4 py-1.5 text-lg font-bold tabular-nums text-white shadow-sm">
+                  −{deal.discountPercent}%
+                </span>
               </div>
 
               {/* Info */}
@@ -556,7 +555,7 @@ export default async function DealPage({ params }: Props) {
                 {/* Brand */}
                 {deal.brand && (
                   <p
-                    className="text-sm font-medium uppercase text-gray-500 dark:text-gray-400"
+                    className="text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400"
                     itemProp="brand"
                   >
                     {deal.brand}
@@ -565,7 +564,7 @@ export default async function DealPage({ params }: Props) {
 
                 {/* Title */}
                 <h1
-                  className="mt-2 text-2xl font-bold text-gray-900 dark:text-white md:text-3xl"
+                  className="mt-2 text-balance text-3xl font-bold tracking-tight text-gray-900 dark:text-white lg:text-4xl"
                   itemProp="name"
                 >
                   {niceName}
@@ -581,12 +580,33 @@ export default async function DealPage({ params }: Props) {
                       {genderTag}
                     </span>
                   )}
-                  {deal.brand && (
-                    <span className="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
-                      {deal.brand}
-                    </span>
-                  )}
                   <LowStockBadge deal={deal} className="px-3 py-1.5 text-sm font-medium shadow-none" />
+                </div>
+
+                {/* Prices */}
+                <div
+                  className="mt-6"
+                  itemProp="offers"
+                  itemScope
+                  itemType="https://schema.org/Offer"
+                >
+                  <meta itemProp="priceCurrency" content="RSD" />
+                  <meta itemProp="availability" content="https://schema.org/InStock" />
+                  <div className="flex flex-wrap items-baseline gap-x-3">
+                    <span
+                      className="text-4xl font-bold tracking-tight tabular-nums text-red-600 dark:text-red-500"
+                      itemProp="price"
+                      content={String(deal.salePrice)}
+                    >
+                      {formatPrice(deal.salePrice)}
+                    </span>
+                    <span className="text-lg tabular-nums text-gray-500 line-through dark:text-gray-400">
+                      {formatPrice(deal.originalPrice)}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                    Uštedi {formatPrice(savings)}
+                  </p>
                 </div>
 
                 {/* Sizes */}
@@ -645,15 +665,13 @@ export default async function DealPage({ params }: Props) {
                   if (sortedSizes.length === 0) return null;
 
                   return (
-                    <div className="mt-4">
-                      <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Dostupne veličine:
-                      </p>
+                    <div className="mt-8">
+                      <p className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">Dostupne veličine</p>
                       <div className="flex flex-wrap gap-2">
                         {sortedSizes.map((size) => (
                           <span
                             key={size}
-                            className="inline-flex items-center justify-center min-w-[40px] px-2 py-1 rounded border border-gray-300 dark:border-gray-600 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800"
+                            className="inline-flex h-11 min-w-12 items-center justify-center rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium tabular-nums text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100"
                           >
                             {size}
                           </span>
@@ -663,39 +681,13 @@ export default async function DealPage({ params }: Props) {
                   );
                 })()}
 
-                {/* Prices */}
-                <div
-                  className="mt-6 rounded-lg bg-white dark:bg-gray-800 p-6 shadow"
-                  itemProp="offers"
-                  itemScope
-                  itemType="https://schema.org/Offer"
-                >
-                  <meta itemProp="priceCurrency" content="RSD" />
-                  <meta itemProp="availability" content="https://schema.org/InStock" />
-                  <div className="flex items-baseline gap-4">
-                    <span
-                      className="text-3xl font-bold text-red-600 dark:text-red-500"
-                      itemProp="price"
-                      content={String(deal.salePrice)}
-                    >
-                      {formatPrice(deal.salePrice)}
-                    </span>
-                    <span className="text-xl text-gray-500 dark:text-gray-400 line-through">
-                      {formatPrice(deal.originalPrice)}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-gray-500 dark:text-gray-400">
-                    Ušteda: {formatPrice(savings)} ({deal.discountPercent}%)
-                  </p>
-                </div>
-
                 {/* CTA Button */}
                 <div className="mt-6">
                   <a
                     href={productUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-red-500 px-6 py-4 text-lg font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-red-600 px-6 py-4 text-lg font-semibold text-white transition-colors hover:bg-red-700"
                   >
                     Kupi na {storeInfo.name}
                     <svg
@@ -719,7 +711,7 @@ export default async function DealPage({ params }: Props) {
                 </div>
 
                 {/* Share and wishlist buttons */}
-                <div className="mt-6 flex gap-2">
+                <div className="mt-6 flex justify-center gap-2 md:justify-start">
                   <ProductWishlistButton deal={deal} />
                   <ShareButton
                     title={`${deal.name} - ${deal.discountPercent}% popust`}
@@ -733,7 +725,7 @@ export default async function DealPage({ params }: Props) {
             {(() => {
               const brandInfo = getBrandInfo(deal.brand);
               return (
-                <div className="mt-12 rounded-lg bg-white dark:bg-gray-800 p-6 shadow">
+                <div className="mt-14 max-w-3xl">
                   {brandInfo ? (
                     <>
                       <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
@@ -768,24 +760,6 @@ export default async function DealPage({ params }: Props) {
                       </p>
                     </>
                   )}
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <span className="text-xs bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 px-2 py-1 rounded">
-                      {categoryText}
-                    </span>
-                    {genderTag && (
-                      <span className="text-xs bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 px-2 py-1 rounded">
-                        {genderTag}
-                      </span>
-                    )}
-                    {deal.brand && (
-                      <span className="text-xs bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 px-2 py-1 rounded">
-                        {deal.brand}
-                      </span>
-                    )}
-                    <span className="text-xs bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400 px-2 py-1 rounded">
-                      {deal.discountPercent}% popust
-                    </span>
-                  </div>
                 </div>
               );
             })()}
@@ -796,7 +770,7 @@ export default async function DealPage({ params }: Props) {
         {relatedDeals.length > 0 && (
           <section className="mx-auto max-w-7xl px-4 py-12">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
                 Slične ponude
               </h2>
               <Link
@@ -819,6 +793,25 @@ export default async function DealPage({ params }: Props) {
         <TelegramCTA />
 
         <Footer />
+
+        {/* Buy bar that stays in reach on phones; the spacer keeps it off the footer. */}
+        <div className="h-20 md:hidden" aria-hidden />
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden dark:border-gray-800 dark:bg-gray-950/95">
+          <div className="flex items-center gap-4">
+            <div className="min-w-0">
+              <p className="text-xl font-bold leading-tight tabular-nums text-red-600 dark:text-red-500">{formatPrice(deal.salePrice)}</p>
+              <p className="text-xs tabular-nums text-gray-500 line-through dark:text-gray-400">{formatPrice(deal.originalPrice)}</p>
+            </div>
+            <a
+              href={productUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 truncate rounded-xl bg-red-600 px-4 py-3 text-center font-semibold text-white transition-colors active:bg-red-700"
+            >
+              Kupi na {storeInfo.name}
+            </a>
+          </div>
+        </div>
       </div>
     </>
   );

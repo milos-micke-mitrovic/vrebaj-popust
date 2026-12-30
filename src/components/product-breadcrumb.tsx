@@ -91,7 +91,7 @@ export function ProductBreadcrumb({ items }: ProductBreadcrumbProps) {
                     <span
                       className={`px-1.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm ${
                         isLast
-                          ? "bg-red-50 text-red-600 font-medium dark:bg-red-900/30 dark:text-red-400 overflow-hidden text-ellipsis whitespace-nowrap block"
+                          ? "font-medium text-gray-900 dark:text-white overflow-hidden text-ellipsis whitespace-nowrap block"
                           : "text-gray-500 dark:text-gray-400 whitespace-nowrap"
                       }`}
                       title={isLast ? item.label : undefined}

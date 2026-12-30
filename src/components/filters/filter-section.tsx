@@ -20,7 +20,7 @@ export function FilterSection({
   children,
 }: FilterSectionProps) {
   return (
-    <div className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3">
+    <div className="border-b border-gray-100 py-4 last:border-b-0 dark:border-gray-800">
       <button
         onClick={onToggle}
         className={`w-full flex items-center justify-between cursor-pointer ${!collapsed ? "mb-3" : ""}`}
@@ -29,7 +29,7 @@ export function FilterSection({
           <span className="w-4 h-4 text-gray-500">{icon}</span>
           <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h3>
           {activeCount !== undefined && activeCount > 0 && (
-            <span className="px-1.5 py-0.5 text-xs font-medium bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400 rounded">
+            <span className="px-1.5 py-0.5 text-xs font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900 rounded-full">
               {activeCount}
             </span>
           )}

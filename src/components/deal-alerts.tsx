@@ -303,7 +303,7 @@ export function DealAlertsCTA() {
     <section className="mx-auto w-full max-w-7xl px-4 py-4">
       <button
         onClick={openDealAlerts}
-        className="group flex w-full flex-col sm:flex-row items-center gap-4 rounded-2xl border border-red-100 dark:border-red-900/40 bg-red-50/60 dark:bg-red-950/20 p-5 text-left transition-colors hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+        className="group flex w-full flex-col sm:flex-row items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 text-left transition-colors hover:border-gray-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700 cursor-pointer"
       >
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-500 text-white">
           <BellIcon className="h-6 w-6" />
@@ -314,7 +314,7 @@ export function DealAlertsCTA() {
             Izaberi šta nosiš i koji broj — javljamo samo za nove ponude koje ti odgovaraju.
           </span>
         </span>
-        <span className="shrink-0 rounded-full bg-red-500 px-5 py-2.5 text-sm font-semibold text-white group-hover:bg-red-600">
+        <span className="shrink-0 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white group-hover:bg-red-700">
           Uključi obaveštenja
         </span>
       </button>

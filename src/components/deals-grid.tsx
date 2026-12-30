@@ -6,7 +6,7 @@ import { Store, Gender, Category, CategoryPath, MainCategory, Subcategory } from
 import { DealCard, DealCardSkeleton } from "./deal-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SearchX } from "lucide-react";
+import { ChevronDown, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { useDealsApi } from "@/hooks/use-deals-api";
 import { DealsFilterSidebar, type FilterSectionId } from "./filters/deals-filter-sidebar";
 import {
@@ -30,6 +30,8 @@ interface DealsGridProps {
 }
 
 type SortOption = "discount" | "price-low" | "price-high" | "newest";
+
+const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4";
 
 const noSubscribe = () => () => {};
 
@@ -327,52 +329,45 @@ function DealsGridClient({
     collapsedSections, toggleSection, onInteraction, scrollToTop,
   };
 
+  const countLabel = `${total.toLocaleString("sr-RS")} ${total % 10 === 1 && total % 100 !== 11 ? "proizvod" : "proizvoda"}`;
+
   // ── Render ──
   return (
     <div>
-      {/* Fixed Filter Tab Button (mobile/tablet only) */}
-      <button
-        onClick={() => setShowMobileFilters(true)}
-        className="cursor-pointer fixed left-0 top-24 z-40 flex items-center gap-1.5 rounded-r-lg bg-red-500 px-3 py-2.5 text-white shadow-lg transition-all hover:bg-red-600 hover:pl-4 lg:hidden"
-        aria-label="Otvori filtere"
-      >
-        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-        </svg>
-        <span className="text-sm font-medium">Filteri</span>
-        {activeFilterCount > 0 && (
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-bold text-red-500">
-            {activeFilterCount}
-          </span>
-        )}
-      </button>
-
-      {/* Mobile Filter Drawer */}
+      {/* Mobile filter sheet */}
       {showMobileFilters && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filteri">
           <div className="absolute inset-0 bg-black/50 animate-[fadeIn_0.2s_ease-out]" onClick={() => setShowMobileFilters(false)} />
-          <div className="absolute top-0 left-0 bottom-0 w-72 max-w-[80vw] bg-white dark:bg-gray-900 shadow-xl rounded-r-2xl animate-[slideInLeft_0.25s_ease-out] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b dark:border-gray-800 bg-white dark:bg-gray-900 p-4 flex-shrink-0">
-              <h2 className="text-lg font-semibold dark:text-white">Filteri</h2>
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-3xl bg-white shadow-xl animate-[slideUp_0.25s_ease-out] sm:mx-auto sm:max-w-lg dark:bg-gray-900">
+            <div className="flex shrink-0 items-center justify-between px-5 pb-2 pt-5">
+              <h2 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">Filteri</h2>
               <button
                 onClick={() => setShowMobileFilters(false)}
-                className="cursor-pointer rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-300"
+                aria-label="Zatvori filtere"
+                className="cursor-pointer rounded-full bg-gray-100 p-2 text-gray-700 dark:bg-gray-800 dark:text-gray-200"
               >
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto overscroll-contain p-4 pb-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-2">
               <DealsFilterSidebar {...filterSidebarProps} />
             </div>
-            {hasActiveFilters && (
-              <div className="flex-shrink-0 p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-                <Button variant="outline" size="sm" onClick={resetFilters} className="w-full border-red-200 text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/30">
-                  Resetuj filtere ✕
-                </Button>
-              </div>
-            )}
+            <div className="flex shrink-0 gap-3 border-t border-gray-200 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 dark:border-gray-800">
+              {hasActiveFilters && (
+                <button
+                  onClick={resetFilters}
+                  className="cursor-pointer rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-900 dark:border-gray-700 dark:text-white"
+                >
+                  Resetuj
+                </button>
+              )}
+              <button
+                onClick={() => setShowMobileFilters(false)}
+                className="flex-1 cursor-pointer rounded-xl bg-gray-900 px-5 py-3 font-semibold text-white dark:bg-white dark:text-gray-900"
+              >
+                {isLoading || isInitialLoad ? "Učitavanje…" : `Prikaži ${countLabel}`}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -381,13 +376,13 @@ function DealsGridClient({
       <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-6">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block">
-          <div className="sticky top-[5.5rem] rounded-2xl bg-white dark:bg-gray-900 shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col max-h-[calc(100vh-6.5rem)]">
+          <div className="sticky top-[5.5rem] rounded-2xl bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 flex flex-col max-h-[calc(100vh-6.5rem)]">
             <div className="flex-1 overflow-y-auto scrollbar-thin p-3">
               <DealsFilterSidebar {...filterSidebarProps} />
             </div>
             {hasActiveFilters && (
               <div className="flex-shrink-0 p-4 border-t border-gray-200 dark:border-gray-700">
-                <Button variant="outline" size="sm" onClick={resetFilters} className="w-full border-red-200 text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/30">
+                <Button variant="outline" size="sm" onClick={resetFilters} className="w-full rounded-xl">
                   Resetuj filtere ✕
                 </Button>
               </div>
@@ -397,30 +392,45 @@ function DealsGridClient({
 
         {/* Main Content */}
         <div className="min-w-0">
-          {/* Top Bar: Sort and count */}
-          <div className="mb-4 flex flex-wrap items-center justify-end gap-2 sm:gap-4">
-            <p className="order-2 w-full text-right text-sm text-gray-600 dark:text-gray-400 sm:order-none sm:w-auto sm:text-left">
-              {isLoading || isInitialLoad ? "..." : `${total} ${total === 1 ? "proizvod" : "proizvoda"}`}
-            </p>
-            <select
-              value={sortBy}
-              onChange={(e) => { onInteraction(); setSortBy(e.target.value as SortOption); setCurrentPage(1); scrollToTop(); }}
-              className="appearance-none rounded border border-gray-200 bg-white pl-3 pr-8 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700 dark:text-white cursor-pointer bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%236b7280%22%20d%3D%22M6%208L1%203h10z%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[right_0.5rem_center]"
-            >
-              <option value="discount">Sortiraj: Popust ↓</option>
-              <option value="price-low">Sortiraj: Cena ↑</option>
-              <option value="price-high">Sortiraj: Cena ↓</option>
-              <option value="newest">Sortiraj: Najnovije</option>
-            </select>
-          </div>
-
-          {/* SEO Title Block */}
-          {seoTitle && searchParams.toString() === "" && (
+          {(!filterPageSlug || (seoTitle && searchParams.toString() === "")) && (
             <div className="mb-4">
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">{seoTitle}</h1>
-              {seoSubtitle && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{seoSubtitle}</p>}
+              <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">{seoTitle ?? "Sve ponude"}</h1>
+              {seoSubtitle && <p className="mt-2 max-w-2xl text-sm text-gray-600 dark:text-gray-400">{seoSubtitle}</p>}
             </div>
           )}
+
+          {/* Toolbar: stays under the header on phones so filters are always in reach */}
+          <div className="sticky top-16 z-30 -mx-4 mb-4 flex items-center gap-2 bg-gray-50/90 px-4 py-2.5 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none dark:bg-gray-950/90 dark:lg:bg-transparent">
+            <button
+              onClick={() => setShowMobileFilters(true)}
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-gray-900 px-4 text-sm font-semibold text-white lg:hidden dark:bg-white dark:text-gray-900"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Filteri
+              {activeFilterCount > 0 && (
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-xs font-bold text-gray-900 dark:bg-gray-900 dark:text-white">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+            <p className="hidden text-sm tabular-nums text-gray-600 min-[380px]:block dark:text-gray-400">
+              {isLoading || isInitialLoad ? "…" : countLabel}
+            </p>
+            <div className="relative ml-auto">
+              <select
+                value={sortBy}
+                aria-label="Sortiraj"
+                onChange={(e) => { onInteraction(); setSortBy(e.target.value as SortOption); setCurrentPage(1); scrollToTop(); }}
+                className="h-10 cursor-pointer appearance-none rounded-full border border-gray-200 bg-white pl-4 pr-9 text-sm font-medium text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
+              >
+                <option value="discount">Najveći popust</option>
+                <option value="price-low">Cena: niža</option>
+                <option value="price-high">Cena: viša</option>
+                <option value="newest">Najnovije</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" aria-hidden />
+            </div>
+          </div>
 
           {/* Active Filters Row */}
           {hasActiveFilters && (
@@ -483,9 +493,9 @@ function DealsGridClient({
 
           {/* Deals Grid */}
           {isLoading || isInitialLoad ? (
-            <div className="flex flex-wrap gap-3">
+            <div className={GRID}>
               {Array.from({ length: 16 }).map((_, i) => (
-                <div key={i} className="w-[calc(50%-6px)] sm:w-[calc(25%-9px)]"><DealCardSkeleton /></div>
+                <DealCardSkeleton key={i} />
               ))}
             </div>
           ) : error ? (
@@ -504,15 +514,15 @@ function DealsGridClient({
               <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Nema rezultata</h3>
               <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-sm">Nismo pronašli proizvode koji odgovaraju tvojim filterima. Probaj da prilagodiš pretragu.</p>
               {hasActiveFilters && (
-                <Button variant="outline" onClick={resetFilters} className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/30">
+                <Button variant="outline" onClick={resetFilters} className="rounded-xl">
                   Resetuj filtere
                 </Button>
               )}
             </div>
           ) : (
-            <div className="flex flex-wrap gap-3">
+            <div className={GRID}>
               {deals.map((deal) => (
-                <div key={deal.id} className="w-[calc(50%-6px)] sm:w-[calc(25%-9px)]"><DealCard deal={deal} /></div>
+                <DealCard key={deal.id} deal={deal} />
               ))}
             </div>
           )}

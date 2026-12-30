@@ -152,7 +152,7 @@ export function DealsFilterSidebar({
   const selectedClothingCount = selectedSizes.filter((s) => CLOTHING_SIZES.includes(s)).length;
 
   return (
-    <div className="space-y-3">
+    <div>
       {/* Search */}
       <div>
         <Input
@@ -164,7 +164,7 @@ export function DealsFilterSidebar({
             setSearch(e.target.value);
             setCurrentPage(1);
           }}
-          className="bg-gray-50 border-gray-200 focus:bg-white dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+          className="h-11 rounded-xl bg-gray-50 border-gray-200 focus:bg-white dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-700 dark:text-white dark:placeholder-gray-400"
         />
       </div>
 
@@ -184,8 +184,8 @@ export function DealsFilterSidebar({
               onClick={() => { interact(); setMinDiscount(minDiscount === level.value ? 50 : level.value); setCurrentPage(1); scrollToTop(); }}
               className={`cursor-pointer px-3 py-1.5 text-sm rounded-full transition-colors ${
                 minDiscount === level.value
-                  ? "bg-red-500 text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                  ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
               }`}
             >
               {level.label}
@@ -213,8 +213,8 @@ export function DealsFilterSidebar({
                   onClick={() => { interact(); setMinPrice(option.value); setCurrentPage(1); scrollToTop(); }}
                   className={`cursor-pointer px-2.5 py-1 text-xs rounded-full transition-colors ${
                     minPrice === option.value
-                      ? "bg-red-500 text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                      ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
                   }`}
                 >
                   {option.label}
@@ -231,8 +231,8 @@ export function DealsFilterSidebar({
                   onClick={() => { interact(); setMaxPrice(option.value); setCurrentPage(1); scrollToTop(); }}
                   className={`cursor-pointer px-2.5 py-1 text-xs rounded-full transition-colors ${
                     maxPrice === option.value
-                      ? "bg-red-500 text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                      ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
                   }`}
                 >
                   {option.label}
@@ -259,8 +259,8 @@ export function DealsFilterSidebar({
               onClick={() => toggleGender(gender)}
               className={`cursor-pointer px-3 py-1.5 text-sm rounded-full transition-colors ${
                 selectedGenders.includes(gender)
-                  ? "bg-red-500 text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                  ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
               }`}
             >
               {GENDER_NAMES[gender]}
@@ -286,17 +286,17 @@ export function DealsFilterSidebar({
               onClick={() => toggleStore(store)}
               className={`flex w-full cursor-pointer items-center gap-2 p-1.5 rounded-lg transition-colors text-left ${
                 selectedStores.includes(store)
-                  ? "bg-red-50 border border-red-200 dark:bg-red-900/20 dark:border-red-800"
+                  ? "bg-gray-100 dark:bg-gray-800"
                   : "hover:bg-gray-50 dark:hover:bg-gray-800"
               }`}
             >
               <div className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 ${
                 selectedStores.includes(store)
-                  ? "bg-red-500 border-red-500"
+                  ? "bg-gray-900 border-gray-900 dark:bg-white dark:border-white"
                   : "border-gray-300 dark:border-gray-600"
               }`}>
                 {selectedStores.includes(store) && (
-                  <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-3 h-3 text-white dark:text-gray-900" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                   </svg>
                 )}
@@ -333,14 +333,14 @@ export function DealsFilterSidebar({
                     onClick={() => toggleMainCategory(mainCat)}
                     className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 cursor-pointer ${
                       allSelected
-                        ? "bg-red-500 border-red-500"
+                        ? "bg-gray-900 border-gray-900 dark:bg-white dark:border-white"
                         : someSelected
-                        ? "bg-red-200 border-red-500"
+                        ? "bg-gray-500 border-gray-500"
                         : "border-gray-300 dark:border-gray-600"
                     }`}
                   >
                     {(allSelected || someSelected) && (
-                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="w-3 h-3 text-white dark:text-gray-900" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     )}
@@ -379,17 +379,17 @@ export function DealsFilterSidebar({
                             onClick={() => toggleCategoryPath(path)}
                             className={`w-full flex items-center gap-2 p-1.5 rounded text-left transition-colors cursor-pointer ${
                               isSelected
-                                ? "bg-red-50 dark:bg-red-900/20"
+                                ? "bg-gray-100 dark:bg-gray-800"
                                 : "hover:bg-gray-50 dark:hover:bg-gray-800"
                             }`}
                           >
                             <div className={`w-3.5 h-3.5 rounded border-2 flex items-center justify-center shrink-0 ${
                               isSelected
-                                ? "bg-red-500 border-red-500"
+                                ? "bg-gray-900 border-gray-900 dark:bg-white dark:border-white"
                                 : "border-gray-300 dark:border-gray-600"
                             }`}>
                               {isSelected && (
-                                <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <svg className="w-2.5 h-2.5 text-white dark:text-gray-900" fill="currentColor" viewBox="0 0 20 20">
                                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                 </svg>
                               )}
@@ -417,17 +417,17 @@ export function DealsFilterSidebar({
             }}
             className={`w-full flex items-center gap-2 p-2 rounded text-left transition-colors cursor-pointer mt-2 border border-gray-200 dark:border-gray-700 ${
               selectedCategories.includes("ostalo")
-                ? "bg-red-50 dark:bg-red-900/20"
+                ? "bg-gray-100 dark:bg-gray-800"
                 : "hover:bg-gray-50 dark:hover:bg-gray-800"
             }`}
           >
             <div className={`w-3.5 h-3.5 rounded border-2 flex items-center justify-center shrink-0 ${
               selectedCategories.includes("ostalo")
-                ? "bg-red-500 border-red-500"
+                ? "bg-gray-900 border-gray-900 dark:bg-white dark:border-white"
                 : "border-gray-300 dark:border-gray-600"
             }`}>
               {selectedCategories.includes("ostalo") && (
-                <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <svg className="w-2.5 h-2.5 text-white dark:text-gray-900" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                 </svg>
               )}
@@ -446,7 +446,7 @@ export function DealsFilterSidebar({
         collapsed={isCollapsed("shoeSize")}
         onToggle={() => toggleSection("shoeSize")}
       >
-        <ScrollFade maxHeight="120px" fadeColor="gray">
+        <ScrollFade maxHeight="120px">
           <div className="flex flex-wrap gap-1.5 pr-1">
             {SHOE_SIZES.map((size) => (
               <button
@@ -454,8 +454,8 @@ export function DealsFilterSidebar({
                 onClick={() => toggleSize(size)}
                 className={`cursor-pointer px-2.5 py-1 text-xs rounded-full transition-colors ${
                   selectedSizes.includes(size)
-                    ? "bg-red-500 text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                    ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
                 }`}
               >
                 {size}
@@ -481,8 +481,8 @@ export function DealsFilterSidebar({
               onClick={() => toggleSize(size)}
               className={`cursor-pointer px-2.5 py-1 text-xs rounded-full transition-colors ${
                 selectedSizes.includes(size)
-                  ? "bg-red-500 text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                  ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
               }`}
             >
               {size}
@@ -507,7 +507,7 @@ export function DealsFilterSidebar({
           onChange={(e) => setBrandSearch(e.target.value)}
           className="mb-3 h-9 text-sm bg-gray-50 border-gray-200 focus:bg-white dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-700 dark:text-white dark:placeholder-gray-400"
         />
-        <ScrollFade maxHeight="200px" fadeColor="gray">
+        <ScrollFade maxHeight="200px">
           <div className="space-y-0.5 pr-1">
             {filteredBrands.map((brand) => (
               <button
@@ -516,17 +516,17 @@ export function DealsFilterSidebar({
                 onClick={() => toggleBrand(brand)}
                 className={`flex w-full cursor-pointer items-center gap-2 p-1.5 rounded-lg transition-colors text-left ${
                   selectedBrands.includes(brand)
-                    ? "bg-red-50 border border-red-200 dark:bg-red-900/20 dark:border-red-800"
+                    ? "bg-gray-100 dark:bg-gray-800"
                     : "hover:bg-gray-50 dark:hover:bg-gray-800"
                 }`}
               >
                 <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 ${
                   selectedBrands.includes(brand)
-                    ? "bg-red-500 border-red-500"
+                    ? "bg-gray-900 border-gray-900 dark:bg-white dark:border-white"
                     : "border-gray-300 dark:border-gray-600"
                 }`}>
                   {selectedBrands.includes(brand) && (
-                    <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-3 h-3 text-white dark:text-gray-900" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                     </svg>
                   )}

@@ -17,7 +17,7 @@ export function ProductImage({ src, alt }: ProductImageProps) {
       alt={alt}
       fill
       sizes="(max-width: 768px) 100vw, 50vw"
-      className={`object-contain p-4 transition-opacity duration-300 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
+      className={`object-contain p-6 mix-blend-multiply transition-opacity duration-300 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
       onLoad={() => setImgLoaded(true)}
     />
   );

@@ -19,14 +19,11 @@ export function StoresCarousel({ stores }: StoresCarouselProps) {
   return (
     <section className="border-y border-gray-200/70 bg-white py-12 dark:border-gray-800 dark:bg-gray-900/40">
       <div className="mx-auto max-w-7xl px-4">
-        <div className="flex flex-col items-center gap-6 lg:flex-row lg:justify-between">
-          <div className="text-center lg:text-left">
-            <h2 className="text-lg font-bold tracking-tight text-gray-900 dark:text-white">
-              Pratimo {stores.length} prodavnica
-            </h2>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Cene proveravamo svakog dana</p>
-          </div>
-          <div className="grid w-full grid-cols-3 gap-3 sm:grid-cols-6 lg:w-auto">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 className="text-lg font-bold tracking-tight text-gray-900 dark:text-white">Pratimo {stores.length} prodavnica</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Cene proveravamo svakog dana</p>
+        </div>
+        <div className="mt-5 grid grid-cols-3 gap-3 lg:grid-cols-9">
             {stores.map((store) => {
               const info = STORE_INFO[store];
               return (
@@ -34,7 +31,7 @@ export function StoresCarousel({ stores }: StoresCarouselProps) {
                   key={store}
                   href={`/ponude/${STORE_SLUGS[store]}`}
                   title={info.name}
-                  className="flex h-16 items-center justify-center rounded-xl border border-gray-200 bg-white px-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md lg:w-32"
+                  className="flex h-16 items-center justify-center rounded-2xl border border-gray-200 bg-white px-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md"
                 >
                   <Image
                     src={info.logo}
@@ -47,7 +44,6 @@ export function StoresCarousel({ stores }: StoresCarouselProps) {
                 </Link>
               );
             })}
-          </div>
         </div>
       </div>
     </section>

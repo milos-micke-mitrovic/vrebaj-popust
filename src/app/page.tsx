@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { HeroBanner } from "@/components/hero-banner";
@@ -209,24 +208,6 @@ export default async function Home() {
           <FAQSection />
         </ScrollReveal>
 
-        {/* CTA */}
-        <section className="px-4 py-14">
-          <ScrollReveal>
-            <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-gray-900 px-6 py-14 text-center dark:bg-gray-900 dark:ring-1 dark:ring-white/10">
-              <div aria-hidden className="absolute -top-24 left-1/2 h-64 w-[600px] -translate-x-1/2 rounded-full bg-red-500/25 blur-3xl" />
-              <h2 className="relative text-2xl font-bold tracking-tight text-white sm:text-3xl">Spreman da uštediš?</h2>
-              <p className="relative mx-auto mt-3 max-w-xl text-gray-300">
-                Pregledaj sve aktivne ponude i pronađi savršen proizvod po sniženoj ceni.
-              </p>
-              <Link
-                href="/ponude"
-                className="relative mt-8 inline-block rounded-full bg-white px-8 py-3.5 font-semibold text-gray-900 transition-colors hover:bg-gray-100"
-              >
-                Pregledaj ponude →
-              </Link>
-            </div>
-          </ScrollReveal>
-        </section>
         </main>
 
         <Footer />
