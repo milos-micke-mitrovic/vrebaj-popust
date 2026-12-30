@@ -65,15 +65,15 @@ export function HeroBanner({ totalDeals, storeCount, deals }: HeroBannerProps) {
             action="/ponude"
             method="get"
             role="search"
-            className="mt-8 flex max-w-xl items-center gap-2 rounded-full bg-gray-100 p-2 ring-1 ring-gray-200 focus-within:ring-2 focus-within:ring-gray-900 dark:bg-gray-900 dark:ring-gray-800 dark:focus-within:ring-gray-400"
+            className="mt-8 flex max-w-xl items-center gap-2 rounded-full bg-gray-100 p-2 ring-1 ring-gray-300 focus-within:ring-2 focus-within:ring-gray-900 dark:bg-gray-900 dark:ring-gray-800 dark:focus-within:ring-gray-400"
           >
-            <Search className="ml-3 h-5 w-5 shrink-0 text-gray-500" aria-hidden />
+            <Search className="ml-3 h-5 w-5 shrink-0 text-gray-600 dark:text-gray-400" aria-hidden />
             <input
               type="search"
               name="q"
               placeholder="Šta tražiš?"
               aria-label="Pretraži ponude"
-              className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-lg text-gray-900 placeholder:text-gray-500 focus:outline-none dark:text-white dark:placeholder:text-gray-400"
+              className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-lg text-gray-900 placeholder:text-gray-600 focus:outline-none dark:text-white dark:placeholder:text-gray-400"
             />
             <button
               type="submit"

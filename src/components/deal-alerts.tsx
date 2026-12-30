@@ -196,7 +196,7 @@ function DealAlertsDialog({ support, onClose, onChange }: { support: Support; on
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="deal-alerts-title">
       <div className="absolute inset-0 bg-black/40 animate-[fadeIn_0.15s_ease-out]" onClick={onClose} />
       <div className="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-gray-900 p-5 sm:p-6 shadow-xl animate-[slideDown_0.2s_ease-out]">
-        <button onClick={onClose} className="absolute right-3 top-3 p-2 text-gray-400 hover:text-gray-700 dark:hover:text-white cursor-pointer" aria-label="Zatvori">
+        <button onClick={onClose} className="absolute right-3 top-3 p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white cursor-pointer" aria-label="Zatvori">
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
         <h2 id="deal-alerts-title" className="pr-8 text-lg font-bold text-gray-900 dark:text-white">Obavesti me o popustima</h2>

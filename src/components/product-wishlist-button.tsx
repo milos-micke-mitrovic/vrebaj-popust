@@ -22,7 +22,7 @@ export function ProductWishlistButton({ deal }: ProductWishlistButtonProps) {
       className={`flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
         inWishlist
           ? "border-red-500 bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400"
-          : "border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+          : "border-gray-300 text-gray-800 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
       }`}
     >
       {inWishlist ? (

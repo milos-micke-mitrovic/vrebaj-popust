@@ -572,11 +572,11 @@ export default async function DealPage({ params }: Props) {
 
                 {/* Category & Gender tags */}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                  <span className="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium bg-gray-200/80 text-gray-800 dark:bg-gray-800 dark:text-gray-300">
                     {categoryText}
                   </span>
                   {genderTag && (
-                    <span className="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                    <span className="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium bg-gray-200/80 text-gray-800 dark:bg-gray-800 dark:text-gray-300">
                       {genderTag}
                     </span>
                   )}
@@ -671,7 +671,7 @@ export default async function DealPage({ params }: Props) {
                         {sortedSizes.map((size) => (
                           <span
                             key={size}
-                            className="inline-flex h-11 min-w-12 items-center justify-center rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium tabular-nums text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100"
+                            className="inline-flex h-11 min-w-12 items-center justify-center rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium tabular-nums text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100"
                           >
                             {size}
                           </span>

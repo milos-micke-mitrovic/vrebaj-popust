@@ -101,7 +101,7 @@ function TopDealCard({ deal }: { deal: Deal }) {
             <span className="text-lg font-bold tracking-tight text-red-600 dark:text-red-500">
               {formatPrice(deal.salePrice)}
             </span>
-            <span className="text-xs text-gray-400 line-through dark:text-gray-500">
+            <span className="text-xs text-gray-500 line-through dark:text-gray-400">
               {formatPrice(deal.originalPrice)}
             </span>
           </div>

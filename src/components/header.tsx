@@ -33,15 +33,15 @@ function SearchForm({ className = "" }: { className?: string }) {
       action="/ponude"
       method="get"
       role="search"
-      className={`flex items-center gap-2 rounded-full bg-gray-100 px-4 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-gray-300 dark:bg-gray-900 dark:focus-within:bg-gray-900 dark:focus-within:ring-gray-700 ${className}`}
+      className={`flex items-center gap-2 rounded-full bg-gray-100 px-4 ring-1 ring-gray-200 transition focus-within:bg-white focus-within:ring-gray-500 dark:bg-gray-900 dark:ring-gray-800 dark:focus-within:bg-gray-900 dark:focus-within:ring-gray-700 ${className}`}
     >
-      <Search className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
+      <Search className="h-4 w-4 shrink-0 text-gray-600 dark:text-gray-400" aria-hidden />
       <input
         type="search"
         name="q"
         placeholder="Pretraži ponude…"
         aria-label="Pretraži ponude"
-        className="min-w-0 flex-1 bg-transparent py-2 text-base text-gray-900 placeholder:text-gray-500 focus:outline-none sm:text-sm dark:text-white"
+        className="min-w-0 flex-1 bg-transparent py-2 text-base text-gray-900 placeholder:text-gray-600 dark:placeholder:text-gray-400 focus:outline-none sm:text-sm dark:text-white"
       />
     </form>
   );

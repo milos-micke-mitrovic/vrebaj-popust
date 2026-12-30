@@ -157,7 +157,7 @@ export function DealCard({ deal }: DealCardProps) {
               <span className="text-base font-bold tracking-tight text-red-600 sm:text-lg dark:text-red-500">
                 {formatPrice(deal.salePrice)}
               </span>
-              <span className="text-xs text-gray-400 line-through dark:text-gray-500">
+              <span className="text-xs text-gray-500 line-through dark:text-gray-400">
                 {formatPrice(deal.originalPrice)}
               </span>
             </div>

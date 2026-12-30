@@ -250,7 +250,7 @@ export function ContactForm() {
               className={`text-xs ${
                 message.trim().length < MIN_MESSAGE_LENGTH
                   ? "text-red-500"
-                  : "text-gray-400"
+                  : "text-gray-500 dark:text-gray-400"
               }`}
             >
               {message.trim().length} / {MAX_MESSAGE_LENGTH}
