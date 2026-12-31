@@ -177,7 +177,8 @@ async function scrapePlaneta(): Promise<void> {
         }
       }
 
-      if (results.length < PAGE_SIZE) break;
+      // Not "a short page is the last one": the API sometimes returns 199 of 200 in the middle.
+      if (page * PAGE_SIZE >= data.response.total_num_results) break;
       await sleep(400 + Math.random() * 400);
     }
     console.log(`${pol}: ${polDeals} deals (running total ${totalDeals} of ${totalScraped} products)`);
