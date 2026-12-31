@@ -41,6 +41,9 @@ const isDeferred = (store: Store): boolean => !ONLY && !!RETRIED_LATER[store];
 const MIN_HEALTHY_DEALS = 5;
 // A run that read at least this many products is a working scraper even if few qualify.
 const MIN_SCRAPED_FOR_QUIET = 50;
+// Losing over half of the previous run's deals usually means the store changed how it reports
+// prices (planeta, Dec 2026: 2,800 → 872). Alerts once, since the next run compares with this one.
+const MIN_DEALS_FOR_DROP_CHECK = 100;
 // A store that reads 0 products (IP block) only fails once it has had no full read for this long.
 const BLOCK_GRACE_HOURS = 72;
 
@@ -110,6 +113,15 @@ async function main(): Promise<void> {
             ? `Read 0 products (likely blocked); last full read ${lastFull!.startedAt} — deals kept, fails if unreadable for ${BLOCK_GRACE_HOURS}h`
             : `Only ${latest.filteredCount} deals (expected >= ${MIN_HEALTHY_DEALS})`,
       });
+    } else {
+      const previous = runs.find((r) => r.store === store && r.startedAt < latest.startedAt && r.filteredCount > 0);
+      if (previous && previous.filteredCount >= MIN_DEALS_FOR_DROP_CHECK && latest.filteredCount < previous.filteredCount / 2) {
+        issues.push({
+          store,
+          severity: "critical",
+          message: `Deals fell from ${previous.filteredCount} to ${latest.filteredCount} — compare a few prices with the store's site`,
+        });
+      }
     }
     if (latestErrors.length > 0) {
       const preview = latestErrors.slice(0, 3).join("; ").slice(0, 300);

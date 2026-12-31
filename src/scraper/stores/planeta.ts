@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { upsertDeal, logScrapeRun, disconnect, cleanupStaleProducts, Store, Gender } from "../db-writer";
 import { extractBrandFromName } from "../../lib/brand-utils";
 import { mapCategory } from "../../lib/category-mapper";
+import { planetaPrices, type PlanetaPrices } from "./planeta-price";
 
 /**
  * Planeta Sport via its hosted product search (Constructor.io), the same public API the
@@ -34,16 +35,14 @@ const POL_TO_GENDER: Record<string, Gender> = {
 };
 
 interface ApiVariation {
-  data: { size?: string; price?: number; price_old?: number; deactivated?: boolean };
+  data: { size?: string; deactivated?: boolean };
 }
 interface ApiResult {
   value: string;
-  data: {
+  data: PlanetaPrices & {
     id: string;
     url: string;
     image_url?: string;
-    price?: number;
-    price_old?: number;
     deactivated?: boolean;
   };
   variations?: ApiVariation[];
@@ -129,9 +128,8 @@ async function scrapePlaneta(): Promise<void> {
         seen.add(url);
         totalScraped++;
 
-        const originalPrice = Math.round(r.data.price_old || 0);
-        const salePrice = Math.round(r.data.price || 0);
-        if (originalPrice <= 0 || salePrice <= 0 || salePrice >= originalPrice) continue;
+        const { originalPrice, salePrice } = planetaPrices(r.data);
+        if (salePrice <= 0 || salePrice >= originalPrice) continue;
         const discountPercent = Math.round(((originalPrice - salePrice) / originalPrice) * 100);
         if (discountPercent < MIN_DISCOUNT) continue;
 

@@ -39,7 +39,8 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
 - Prefer crawling a store's **whole catalogue sorted by discount and stopping below 50%** over sale/campaign
   pages, which rotate and miss items: buzz and extrasports (`sort=justDiscountByPriceDesc&limit=100`), sportdepot (outlet is discount-sorted).
 - Store specifics: **planeta** reads its Constructor.io search API (planetasport.rs itself is Cloudflare-blocked
-  from GHA; if it returns 0, the public key/zone in the page source rotated). **sportdepot** must space requests
+  from GHA; if it returns 0, the public key/zone in the page source rotated; it moves the sale price
+  between `price` and `special_price_extra`, see `planeta-price.ts`). **sportdepot** must space requests
   6 s apart (it returns 429 faster). **sportvision** reads the shown final price (outlet items stack "+10%").
 - Details scrapers delete footwear/clothing with no in-stock sizes, but must **skip, not delete, when no size
   picker can be read** (markup changed) — a redesign once wiped deals this way.
@@ -49,7 +50,8 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
 - **Telegram channel:** `src/scraper/telegram-post.ts` posts one picture with 6 deals after the nightly details scrapers; the theme follows
   the weekday (`src/lib/channel-post.ts`). Preview all of it locally without posting: `pnpm tsx src/scraper/telegram-post.ts --preview out.png [weekday]`.
   The `telegram-test.yml` workflow really posts to the channel.
-- `src/scraper/health-check.ts` runs nightly and fails the job (GitHub emails) when a store drops below threshold.
+- `src/scraper/health-check.ts` runs nightly and fails the job (GitHub emails) when a store drops below threshold or loses
+  over half of the previous run's deals.
 - **When a store scrapes ~0 deals:** the sale URL almost certainly rotated. Find the current
   discount listing on the live site (puppeteer-stealth gets past Cloudflare) and update that
   store's `SALE_URL` / sale param. djaksport no longer uses campaign slugs — it crawls
