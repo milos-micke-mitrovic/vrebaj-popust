@@ -193,7 +193,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     return {
       title: `${brandText}Ponuda više nije dostupna`,
-      description: `Ova ${brandText.toLowerCase()}ponuda više nije dostupna. Pogledajte druge aktuelne ${brandText.toLowerCase()}popuste preko 50% na sportsku opremu u Srbiji.`,
+      description: `Ova ${brandText.toLowerCase()}ponuda više nije dostupna. Pogledajte druge aktuelne ${brandText.toLowerCase()}popuste od 50% i više na sportsku opremu u Srbiji.`,
       alternates: {
         canonical: `https://www.vrebajpopust.rs/ponuda/${id}`,
       },
@@ -306,7 +306,7 @@ export default async function DealPage({ params }: Props) {
     // Always use /ponude with query params (SEO pages are only for Google landing)
     let ctaHref = "/ponude";
     let ctaText = "Pregledaj sve ponude";
-    let sectionHeading = "Aktuelne ponude sa popustima preko 50%";
+    let sectionHeading = "Aktuelne ponude sa popustima od 50%";
 
     if (urlInfo.brandSlug && urlInfo.category) {
       const categoryInfo = CATEGORY_DISPLAY_EXPIRED[urlInfo.category];
@@ -349,7 +349,7 @@ export default async function DealPage({ params }: Props) {
             </h1>
             <p className="mt-4 text-gray-600 dark:text-gray-400">
               Proizvod je možda rasprodat ili je popust istekao.
-              Pogledajte druge aktuelne ponude sa popustima preko 50%.
+              Pogledajte druge aktuelne ponude sa popustima od 50% i više.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
@@ -736,7 +736,7 @@ export default async function DealPage({ params }: Props) {
                         Kupovinom ovog proizvoda uštedećete {formatPrice(savings)}.
                       </p>
                       <p className="text-gray-600 dark:text-gray-300 mt-3 leading-relaxed">
-                        VrebajPopust svakodnevno pretražuje sportske prodavnice u Srbiji kako bi pronašao najveće popuste preko 50%.
+                        VrebajPopust svakodnevno pretražuje sportske prodavnice u Srbiji kako bi pronašao najveće popuste od 50% i više.
                         Svi prikazani proizvodi su dostupni za kupovinu online.
                       </p>
                       </div>

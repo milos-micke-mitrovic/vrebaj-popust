@@ -24,7 +24,7 @@ export function Footer() {
                 </span>
               </Link>
               <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-                Pronađi najveće sportske popuste preko 50% u Srbiji. Pratimo cene u {STORE_IDS.length} prodavnica i ažuriramo ponude svakodnevno.
+                Pronađi najveće sportske popuste od 50% i više u Srbiji. Pratimo cene u {STORE_IDS.length} prodavnica i ažuriramo ponude svakodnevno.
               </p>
               <div className="mt-4">
                 <TelegramFooterLink />

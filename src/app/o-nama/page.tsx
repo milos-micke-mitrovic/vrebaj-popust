@@ -15,7 +15,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "O nama | VrebajPopust",
   description:
-    "VrebajPopust svakodnevno pretražuje sportske prodavnice u Srbiji i pronalazi proizvode sa popustima preko 50%.",
+    "VrebajPopust svakodnevno pretražuje sportske prodavnice u Srbiji i pronalazi proizvode sa popustima od 50% i više.",
   openGraph: {
     title: "O nama | VrebajPopust",
     description:
@@ -44,7 +44,7 @@ export default async function AboutPage() {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     name: "O nama - VrebajPopust",
-    description: "VrebajPopust svakodnevno pretražuje sportske prodavnice u Srbiji i pronalazi proizvode sa popustima preko 50%.",
+    description: "VrebajPopust svakodnevno pretražuje sportske prodavnice u Srbiji i pronalazi proizvode sa popustima od 50% i više.",
     url: "https://www.vrebajpopust.rs/o-nama",
     mainEntity: {
       "@type": "Organization",
@@ -69,7 +69,7 @@ export default async function AboutPage() {
         name: "Kako funkcioniše VrebajPopust?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Naš sistem svakodnevno automatski pretražuje ${STORE_IDS.length} sportskih prodavnica u Srbiji i pronalazi proizvode sa popustima preko 50%. Trenutno pratimo ${dealCount} aktivnih ponuda.`,
+          text: `Naš sistem svakodnevno automatski pretražuje ${STORE_IDS.length} sportskih prodavnica u Srbiji i pronalazi proizvode sa popustima od 50% i više. Trenutno pratimo ${dealCount} aktivnih ponuda.`,
         },
       },
       {
@@ -162,7 +162,7 @@ export default async function AboutPage() {
                 <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Kako funkcionišemo?</h2>
                 <p className="mt-4 text-lg leading-relaxed text-gray-300">
                   Naš sistem svakodnevno automatski pretražuje {STORE_IDS.length} sportskih prodavnica u Srbiji i pronalazi
-                  proizvode sa popustima preko 50%. Trenutno pratimo {dealCount.toLocaleString("sr-RS")} aktivnih ponuda.
+                  proizvode sa popustima od 50% i više. Trenutno pratimo {dealCount.toLocaleString("sr-RS")} aktivnih ponuda.
                 </p>
               </div>
               <div>

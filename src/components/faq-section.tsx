@@ -13,7 +13,7 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: "Šta je VrebajPopust?",
     answer:
-      "VrebajPopust je sajt koji prati cene u sportskim prodavnicama u Srbiji i prikazuje samo proizvode sa popustom preko 50%. Pomažemo vam da pronađete najbolje ponude bez pretrage više sajtova.",
+      "VrebajPopust je sajt koji prati cene u sportskim prodavnicama u Srbiji i prikazuje samo proizvode sa popustom od 50% i više. Pomažemo vam da pronađete najbolje ponude bez pretrage više sajtova.",
   },
   {
     question: "Koje prodavnice pratite?",
@@ -36,7 +36,7 @@ const FAQ_ITEMS: FAQItem[] = [
       "Da, kliknite na ikonu srca na bilo kom proizvodu da ga dodate u omiljene. Vaše liste se čuvaju lokalno u pretraživaču i možete im pristupiti bilo kada.",
   },
   {
-    question: "Zašto samo popusti preko 50%?",
+    question: "Zašto samo popusti od 50%?",
     answer:
       "Fokusiramo se na najveće uštede. Umesto da prikazujemo hiljade proizvoda sa malim popustima, biramo samo one gde stvarno možete značajno uštedeti - minimum duplo jeftinije od originalne cene.",
   },

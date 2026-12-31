@@ -28,7 +28,7 @@ export function TelegramCTA() {
         <div className="flex-1 text-center sm:text-left">
           <h2 className="font-bold text-gray-900 dark:text-white">Ne propusti nijedan popust</h2>
           <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">
-            Prati naš Telegram kanal i dobij najveća sniženja preko 50% svaki dan — direktno na telefon.
+            Prati naš Telegram kanal i dobij najveća sniženja od 50% i više svaki dan — direktno na telefon.
           </p>
         </div>
         <span className="shrink-0 rounded-full bg-[#1c7fb0] px-5 py-2.5 text-sm font-semibold text-white transition-colors group-hover:bg-[#176a93]">

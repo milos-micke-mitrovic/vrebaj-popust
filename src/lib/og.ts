@@ -7,6 +7,6 @@ export const OG_IMAGES = [
     url: "/opengraph-image.jpeg?v=2",
     width: 1200,
     height: 630,
-    alt: "VrebajPopust - sportski popusti preko 50%",
+    alt: "VrebajPopust - sportski popusti od 50%",
   },
 ];

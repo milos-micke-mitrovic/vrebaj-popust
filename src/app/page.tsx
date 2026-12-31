@@ -20,9 +20,9 @@ import { STORE_IDS, storeNameList } from "@/lib/stores";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Popusti preko 50% na patike i sportsku opremu | VrebajPopust",
+  title: "Popusti od 50% na patike i sportsku opremu | VrebajPopust",
   description:
-    `Najveći popusti i akcije preko 50% na patike, sportsku odeću i opremu na jednom mestu. Pratimo ${storeNameList()}. Ažurirano svakog dana.`,
+    `Najveći popusti i akcije od 50% i više na patike, sportsku odeću i opremu na jednom mestu. Pratimo ${storeNameList()}. Ažurirano svakog dana.`,
   keywords: [
     "popusti",
     "akcije",
@@ -35,9 +35,9 @@ export const metadata: Metadata = {
     "online kupovina",
   ],
   openGraph: {
-    title: "Popusti preko 50% na patike i sportsku opremu | VrebajPopust",
+    title: "Popusti od 50% na patike i sportsku opremu | VrebajPopust",
     description:
-      "Pronađi najveće popuste i akcije preko 50% na sportsku opremu, patike i odeću u Srbiji.",
+      "Pronađi najveće popuste i akcije od 50% i više na sportsku opremu, patike i odeću u Srbiji.",
     type: "website",
     locale: "sr_RS",
   },
@@ -75,7 +75,7 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "VrebajPopust",
-    description: "Pronađi najveće sportske popuste preko 50% u Srbiji",
+    description: "Pronađi najveće sportske popuste od 50% i više u Srbiji",
     url: "https://www.vrebajpopust.rs",
     potentialAction: {
       "@type": "SearchAction",
@@ -97,7 +97,7 @@ export default async function Home() {
         name: "Šta je VrebajPopust?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "VrebajPopust je sajt koji prati cene u sportskim prodavnicama u Srbiji i prikazuje samo proizvode sa popustom preko 50%. Pomažemo vam da pronađete najbolje ponude bez pretrage više sajtova.",
+          text: "VrebajPopust je sajt koji prati cene u sportskim prodavnicama u Srbiji i prikazuje samo proizvode sa popustom od 50% i više. Pomažemo vam da pronađete najbolje ponude bez pretrage više sajtova.",
         },
       },
       {
@@ -134,7 +134,7 @@ export default async function Home() {
       },
       {
         "@type": "Question",
-        name: "Zašto samo popusti preko 50%?",
+        name: "Zašto samo popusti od 50%?",
         acceptedAnswer: {
           "@type": "Answer",
           text: "Fokusiramo se na najveće uštede. Umesto da prikazujemo hiljade proizvoda sa malim popustima, biramo samo one gde stvarno možete značajno uštedeti - minimum duplo jeftinije od originalne cene.",
@@ -148,7 +148,7 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "OfferCatalog",
     name: "VrebajPopust - Katalog sportskih popusta",
-    description: `Preko ${displayCount} proizvoda sa popustima preko 50% iz ${stores.length} sportskih prodavnica u Srbiji`,
+    description: `Preko ${displayCount} proizvoda sa popustima od 50% i više iz ${stores.length} sportskih prodavnica u Srbiji`,
     url: "https://www.vrebajpopust.rs/ponude",
     numberOfItems: totalDeals,
     itemListOrder: "https://schema.org/ItemListOrderDescending",

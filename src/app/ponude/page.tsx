@@ -25,9 +25,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   // SEO landing pages are at /ponude/[filter] instead
   if (hasFilters) {
     return {
-      title: "Sve ponude - Popusti preko 50%",
+      title: "Sve ponude - Popusti od 50%",
       description:
-        "Pregledaj sve aktivne popuste i akcije preko 50% na DjakSport, Sport Vision i drugim prodavnicama u Srbiji.",
+        "Pregledaj sve aktivne popuste i akcije od 50% i više na DjakSport, Sport Vision i drugim prodavnicama u Srbiji.",
       robots: {
         index: false,
         follow: true,
@@ -39,9 +39,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   }
 
   return {
-    title: "Sve ponude - Popusti preko 50%",
+    title: "Sve ponude - Popusti od 50%",
     description:
-      "Pregledaj sve aktivne popuste i akcije preko 50% na DjakSport, Sport Vision i drugim prodavnicama u Srbiji. Filtriraj po brendu, kategoriji i ceni.",
+      "Pregledaj sve aktivne popuste i akcije od 50% i više na DjakSport, Sport Vision i drugim prodavnicama u Srbiji. Filtriraj po brendu, kategoriji i ceni.",
     keywords: [
       "popusti",
       "akcije",
@@ -55,7 +55,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     openGraph: {
       title: "Sve ponude | VrebajPopust",
       description:
-        "Pregledaj sve aktivne popuste preko 50% u sportskim prodavnicama u Srbiji.",
+        "Pregledaj sve aktivne popuste od 50% i više u sportskim prodavnicama u Srbiji.",
       type: "website",
       locale: "sr_RS",
       images: OG_IMAGES,
@@ -90,7 +90,7 @@ export default async function PonudePage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Najveći popusti",
-    description: "Proizvodi sa najvećim popustima preko 50%",
+    description: "Proizvodi sa najvećim popustima od 50% i više",
     numberOfItems: totalCount,
     itemListElement: topDeals.map((deal, index) => ({
       "@type": "ListItem",
@@ -119,7 +119,7 @@ export default async function PonudePage() {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "VrebajPopust - Sve ponude",
-    description: `${totalCount} proizvoda sa popustima preko 50%`,
+    description: `${totalCount} proizvoda sa popustima od 50% i više`,
     url: "https://www.vrebajpopust.rs/ponude",
     mainEntity: {
       "@type": "ItemList",

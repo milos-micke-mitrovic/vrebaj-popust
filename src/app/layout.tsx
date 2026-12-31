@@ -29,11 +29,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.vrebajpopust.rs"),
   title: {
-    default: "VrebajPopust | Najveći popusti preko 50% u Srbiji",
+    default: "VrebajPopust | Najveći popusti od 50% u Srbiji",
     template: "%s | VrebajPopust",
   },
   description:
-    "Pronađi najveće popuste, akcije i sniženja preko 50% na sportsku opremu, obuću i odeću u Srbiji. DjakSport i druge prodavnice. Ažurirano svakodnevno.",
+    "Pronađi najveće popuste, akcije i sniženja od 50% i više na sportsku opremu, obuću i odeću u Srbiji. DjakSport i druge prodavnice. Ažurirano svakodnevno.",
   keywords: [
     "popusti",
     "sniženja",
@@ -65,15 +65,15 @@ export const metadata: Metadata = {
     locale: "sr_RS",
     url: "https://www.vrebajpopust.rs",
     siteName: "VrebajPopust",
-    title: "VrebajPopust | Najveći popusti preko 50% u Srbiji",
+    title: "VrebajPopust | Najveći popusti od 50% u Srbiji",
     description:
-      "Pronađi najveće popuste, akcije i sniženja preko 50% na sportsku opremu u Srbiji. Ažurirano svakodnevno.",
+      "Pronađi najveće popuste, akcije i sniženja od 50% i više na sportsku opremu u Srbiji. Ažurirano svakodnevno.",
     images: OG_IMAGES,
   },
   twitter: {
     card: "summary_large_image",
-    title: "VrebajPopust | Najveći popusti preko 50% u Srbiji",
-    description: "Pronađi najveće popuste preko 50% u Srbiji.",
+    title: "VrebajPopust | Najveći popusti od 50% u Srbiji",
+    description: "Pronađi najveće popuste od 50% i više u Srbiji.",
     images: OG_IMAGES,
   },
   robots: {
@@ -105,7 +105,7 @@ const organizationSchema = {
   name: "VrebajPopust",
   url: "https://www.vrebajpopust.rs",
   logo: "https://www.vrebajpopust.rs/logos/vrebajpopust.png",
-  description: "Pronađi najveće popuste preko 50% u Srbiji",
+  description: "Pronađi najveće popuste od 50% i više u Srbiji",
   foundingDate: "2024",
   areaServed: {
     "@type": "Country",

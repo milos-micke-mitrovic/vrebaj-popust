@@ -309,7 +309,7 @@ export function generateSeoDescription(parsed: ParsedFilter): string {
     ? " Pratimo Djak Sport, Sport Vision i druge prodavnice."
     : "";
 
-  return `${getFilterSubject(parsed, "u")} sa sniženjima preko 50%. Uporedi cene i pronađi najveće popuste u Srbiji.${storesMention}`;
+  return `${getFilterSubject(parsed, "u")} sa sniženjima od 50% i više. Uporedi cene i pronađi najveće popuste u Srbiji.${storesMention}`;
 }
 
 /**
@@ -320,8 +320,8 @@ export function generateSeoIntro(parsed: ParsedFilter, count: number): string {
   const subject = getFilterSubject(parsed);
   const countText =
     count > 0
-      ? `Trenutno izdvajamo ${count} ${count === 1 ? "proizvod" : "proizvoda"} na sniženju preko 50%.`
-      : "Pratimo sniženja preko 50% i dodajemo nove ponude svakog dana.";
+      ? `Trenutno izdvajamo ${count} ${count === 1 ? "proizvod" : "proizvoda"} na sniženju od 50% i više.`
+      : "Pratimo sniženja od 50% i više i dodajemo nove ponude svakog dana.";
   return `${subject} na popustu — sve na jednom mestu. ${countText} Cene poredimo iz vodećih sportskih prodavnica u Srbiji (${storeNameList()}) kako biste lako pronašli najveće popuste. Ponude se ažuriraju svakodnevno.`;
 }
 
@@ -383,22 +383,22 @@ export function generateIntroText(parsed: ParsedFilter): string {
 
   if (parsed.brand && parsed.category) {
     const cat = CATEGORY_DISPLAY[parsed.category];
-    parts.push(`Pogledajte ${parsed.brand} ${cat} sa popustom preko 50%.`);
+    parts.push(`Pogledajte ${parsed.brand} ${cat} sa popustom od 50% i više.`);
     parts.push(`Pronađite ${cat} od brenda ${parsed.brand} po sniženim cenama u sportskim prodavnicama u Srbiji.`);
   } else if (parsed.brand) {
-    parts.push(`Pogledajte ${parsed.brand} proizvode sa popustom preko 50%.`);
+    parts.push(`Pogledajte ${parsed.brand} proizvode sa popustom od 50% i više.`);
     parts.push(`Pronađite sportsku opremu, obuću i odeću od brenda ${parsed.brand} po sniženim cenama u Srbiji.`);
   } else if (parsed.category) {
     const cat = CATEGORY_DISPLAY[parsed.category];
-    parts.push(`Pronađite ${cat} na popustu preko 50%.`);
+    parts.push(`Pronađite ${cat} na popustu od 50% i više.`);
     parts.push(`Pregledajte ${cat} iz sportskih prodavnica u Srbiji po sniženim cenama.`);
   } else if (parsed.store) {
     const store = STORE_DISPLAY[parsed.store];
-    parts.push(`Pogledajte sve ponude iz prodavnice ${store} sa popustom preko 50%.`);
+    parts.push(`Pogledajte sve ponude iz prodavnice ${store} sa popustom od 50% i više.`);
     parts.push(`Pronađite sportsku opremu, obuću i odeću iz ${store} po sniženim cenama.`);
   } else if (parsed.gender) {
     const g = GENDER_DISPLAY[parsed.gender];
-    parts.push(`Pronađite sportsku opremu za ${g} sa popustom preko 50%.`);
+    parts.push(`Pronađite sportsku opremu za ${g} sa popustom od 50% i više.`);
     parts.push(`Pregledajte ponude iz sportskih prodavnica u Srbiji.`);
   }
 
