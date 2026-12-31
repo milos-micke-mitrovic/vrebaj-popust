@@ -434,7 +434,7 @@ function DealsGridClient({
           <div className="sticky top-(--header-h) z-30 transition-[top] duration-300 -mx-4 mb-4 flex items-center gap-2 bg-gray-50/90 px-4 py-2.5 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none dark:bg-gray-950/90 dark:lg:bg-transparent">
             <button
               onClick={() => setShowMobileFilters(true)}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-gray-900 px-4 text-sm font-semibold text-white lg:hidden dark:bg-white dark:text-gray-900"
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-gray-900 px-4 text-sm font-semibold text-white lg:hidden dark:bg-white dark:text-gray-900"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filteri
@@ -450,18 +450,18 @@ function DealsGridClient({
             <button
               onClick={() => openDrawer("filters")}
               aria-label={`Sačuvani filteri (${savedFilters.length})`}
-              className="ml-auto inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-gray-300 bg-white px-3 text-sm font-medium text-gray-900 hover:border-gray-900 sm:px-4 dark:border-gray-800 dark:bg-gray-900 dark:text-white dark:hover:border-gray-500"
+              className="ml-auto inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-gray-300 bg-white px-3 text-sm font-medium text-gray-900 hover:border-gray-900 sm:px-4 dark:border-gray-800 dark:bg-gray-900 dark:text-white dark:hover:border-gray-500"
             >
               <Bookmark className="h-4 w-4" aria-hidden />
               <span className="hidden sm:inline">Sačuvani filteri</span>
               {savedFilters.length > 0 && <span className="tabular-nums">{savedFilters.length}</span>}
             </button>
-            <div className="relative">
+            <div className="relative min-w-0">
               <select
                 value={sortBy}
                 aria-label="Sortiraj"
                 onChange={(e) => { onInteraction(); setSortBy(e.target.value as SortOption); setCurrentPage(1); scrollToTop(); }}
-                className="h-10 cursor-pointer appearance-none rounded-full border border-gray-300 bg-white pl-4 pr-9 text-sm font-medium text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
+                className="h-10 w-full cursor-pointer appearance-none text-ellipsis rounded-full border border-gray-300 bg-white pl-4 pr-9 text-sm font-medium text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-white"
               >
                 <option value="discount">Najveći popust</option>
                 <option value="price-low">Cena: niža</option>
@@ -584,7 +584,7 @@ function DealsGridClient({
           {/* Pagination */}
           {!isLoading && totalPages > 1 && (
             <div className="mt-8 flex flex-col items-center gap-4">
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2">
                 <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => handlePageChange(1)} className="hidden sm:inline-flex">
                   ««
                 </Button>
