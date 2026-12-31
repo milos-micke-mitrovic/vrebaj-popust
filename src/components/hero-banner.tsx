@@ -56,12 +56,12 @@ export function HeroBanner({ totalDeals, storeCount, deals, newYear }: HeroBanne
   return (
     <section className="relative overflow-hidden border-b border-gray-200/70 bg-white text-gray-900 dark:border-gray-800 dark:bg-gray-950 dark:text-white">
       {newYear && <Snowfall />}
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 py-10 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
         <div>
           {newYear && (
             <p className="mb-4 inline-flex rounded-full bg-red-600 px-4 py-1.5 font-semibold text-white">Srećna Nova {newYear}!</p>
           )}
-          <h1 className="text-[clamp(2.75rem,12.5vw,6.5rem)] font-black uppercase leading-[0.88] tracking-[-0.035em] lg:text-[clamp(4.5rem,7.6vw,6.5rem)]">
+          <h1 className="text-[min(12.5vw,6.5rem)] font-black uppercase leading-[0.88] tracking-[-0.035em] lg:text-[clamp(4.5rem,7.6vw,6.5rem)]">
             Sportski popusti <span className="whitespace-nowrap text-red-600 dark:text-red-500">od 50%</span>
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-gray-600 dark:text-gray-400">

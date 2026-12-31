@@ -51,7 +51,7 @@ export function DealAlertsBell({ size = "w-5 h-5" }: { size?: string }) {
   return (
     <button
       onClick={openDealAlerts}
-      className="relative p-2 rounded-full transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white cursor-pointer"
+      className="relative p-[min(0.5rem,2vw)] rounded-full transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white cursor-pointer"
       title="Obaveštenja o popustima"
       aria-label="Obaveštenja o popustima"
     >

@@ -24,8 +24,9 @@ const MOBILE_EXTRA_LINKS = [
 ];
 
 const ICON_BUTTON =
-  "relative cursor-pointer rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white";
-const ICON = "h-6 w-6 sm:h-5 sm:w-5";
+  "relative cursor-pointer rounded-full p-[min(0.5rem,2vw)] text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white";
+// Header sizes are capped in vw so the row fits 320px phones and enlarged browser text.
+const ICON = "size-[min(1.5rem,6vw)] sm:size-5";
 
 /**
  * Slides the header away while scrolling down and back on the first scroll up. The state lives on
@@ -88,13 +89,13 @@ export function Header() {
         mobileMenuOpen ? "" : "in-data-[header=hidden]:-translate-y-full"
       } border-b border-gray-200/70 bg-white/80 backdrop-blur-xl backdrop-saturate-150 dark:border-gray-800/80 dark:bg-gray-950/75`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-[min(1rem,3vw)] sm:gap-4 sm:px-4">
         <Link href="/" className="flex shrink-0 items-center gap-1.5">
           <span className="relative">
-            <Image src="/logos/vrebajpopust.png" alt="" width={64} height={64} className="h-11 w-11" priority />
+            <Image src="/logos/vrebajpopust.png" alt="" width={64} height={64} className="size-[min(2.75rem,11vw)]" priority />
             <SantaHat />
           </span>
-          <span className="text-xl font-bold tracking-tight">
+          <span className="text-[min(1.25rem,5vw)] font-bold tracking-tight">
             <span className="text-gray-900 dark:text-white">Vrebaj</span>
             <span className="text-red-600 dark:text-red-500">Popust</span>
           </span>
@@ -116,7 +117,7 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center sm:gap-1">
           {showSearch && <SearchForm className="mr-2 hidden w-56 lg:flex xl:w-72" />}
           <button
             onClick={toggleTheme}
