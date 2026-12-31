@@ -391,7 +391,7 @@ export function generateIntroText(parsed: ParsedFilter): string {
   } else if (parsed.category) {
     const cat = CATEGORY_DISPLAY[parsed.category];
     parts.push(`Pronađite ${cat} na popustu preko 50%.`);
-    parts.push(`Pregledajte ${cat} iz najvećih sportskih prodavnica u Srbiji po sniženim cenama.`);
+    parts.push(`Pregledajte ${cat} iz sportskih prodavnica u Srbiji po sniženim cenama.`);
   } else if (parsed.store) {
     const store = STORE_DISPLAY[parsed.store];
     parts.push(`Pogledajte sve ponude iz prodavnice ${store} sa popustom preko 50%.`);
@@ -399,7 +399,7 @@ export function generateIntroText(parsed: ParsedFilter): string {
   } else if (parsed.gender) {
     const g = GENDER_DISPLAY[parsed.gender];
     parts.push(`Pronađite sportsku opremu za ${g} sa popustom preko 50%.`);
-    parts.push(`Pregledajte ponude iz najvećih sportskih prodavnica u Srbiji.`);
+    parts.push(`Pregledajte ponude iz sportskih prodavnica u Srbiji.`);
   }
 
   if (parsed.gender && (parsed.brand || parsed.category)) {

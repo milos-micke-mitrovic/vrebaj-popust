@@ -736,7 +736,7 @@ export default async function DealPage({ params }: Props) {
                         Kupovinom ovog proizvoda uštedećete {formatPrice(savings)}.
                       </p>
                       <p className="text-gray-600 dark:text-gray-300 mt-3 leading-relaxed">
-                        VrebajPopust svakodnevno pretražuje najveće sportske prodavnice u Srbiji kako bi pronašao najveće popuste preko 50%.
+                        VrebajPopust svakodnevno pretražuje sportske prodavnice u Srbiji kako bi pronašao najveće popuste preko 50%.
                         Svi prikazani proizvodi su dostupni za kupovinu online.
                       </p>
                       </div>

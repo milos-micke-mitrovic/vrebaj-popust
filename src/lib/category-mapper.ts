@@ -32,6 +32,49 @@ export function normalizeSerbianText(text: string): string {
     .trim();
 }
 
+/** What Serbian shops call each kind of product. The first one in the text decides. */
+const PRODUCT_NOUNS: [CategoryPath, RegExp][] = [
+  ["obuca/patike", /\bpatik/],
+  ["obuca/cipele", /\bcipel|\bmokasin|\bespadril/],
+  ["obuca/cizme", /\bcizm|\bgleznjac|\bgumenjak/],
+  ["obuca/sandale", /\bsandal/],
+  ["obuca/papuce", /\bpapuc|\bjapank|\bklomp/],
+  ["odeca/kupaci", /\bkupac|\bbikini/],
+  ["odeca/kombinezoni", /\bkombinezon|\bskafander/],
+  ["odeca/jakne", /\bjakn|\bvetrovk|\bsuskav/],
+  ["odeca/prsluci", /\bprslu/],
+  ["odeca/duksevi", /\bduks|\bhudic/],
+  ["odeca/bluze", /\bdzemper|\bbluz|\bpulover|\bkardigan/],
+  // Not a bare "top": that is also in shoe names ("Hoops High Top patike") and "top majica".
+  ["odeca/topovi", /\b(zensk|sportsk|decij|musk)\w* top\b(?! majic)/],
+  ["odeca/majice", /\bmajic|\bdres(ov\w*)?\b/],
+  ["odeca/kosulje", /\bkosulj/],
+  ["odeca/helanke", /\bhelank/],
+  ["odeca/sortevi", /\bsorc|\bsorts|\bbermud/],
+  ["odeca/pantalone", /\bpantalon/],
+  // Before "donji deo": thermal base layers, not tracksuit bottoms.
+  ["odeca/donji-ves", /\b(donj\w*|aktivn\w*|termo\)?)[\s-]+ves\b|\bbokseric/],
+  // "Donji deo" on its own is how stores name tracksuit bottoms.
+  ["odeca/trenerke", /\btrenerk|\bdonji[\s-]+deo/],
+  ["odeca/haljine", /\bhaljin|\bsuknj/],
+  ["oprema/novcanici", /\bnovcanik/],
+  ["oprema/torbe", /\branac|\branc[ae]|\bruksak|\btorb/],
+  ["oprema/kape", /\bkap[ae]\b|\bkacket|\bsesir|\bsilteric/],
+  ["oprema/rukavice", /\brukavic/],
+  ["oprema/carape", /\bcarap|\bstucn/],
+  ["oprema/lopte", /\blopt/],
+];
+
+function categoryFromNoun(t: string): CategoryPath | null {
+  let best: CategoryPath | null = null;
+  let bestAt = Infinity;
+  for (const [category, pattern] of PRODUCT_NOUNS) {
+    const at = t.search(pattern);
+    if (at >= 0 && at < bestAt) [best, bestAt] = [category, at];
+  }
+  return best;
+}
+
 /**
  * Shared category mapper used by ALL scrapers.
  * Input text is normalized (diacritics stripped, lowercased) before matching.
@@ -47,11 +90,22 @@ export function mapCategory(text: string): CategoryPath | null {
   // e.g. "sock holder znojnica" would match carape via "sock"
   // e.g. "ulosci za patike" would match patike via "patik"
   if (t.includes("znojnic") || t.includes("headband") || t.includes("ulosc")) return null;
+  // Care products, laces, charms and guards have no category of their own, but stores file them
+  // under the shoes or socks they go with.
+  if (/\b(sredstvo za|krema za|pertl|ukras|jibbitz|kostobran|steznik)/.test(t)) return null;
 
   // ── Footwear (specific before general) ──
 
   if (t.includes("kopack")) return "obuca/kopacke";
   if (t.includes("baletank")) return "obuca/baletanke";
+
+  // Shops call sports bras "majica" or "top majica".
+  if (/\bbra\b/.test(t)) return "odeca/topovi";
+
+  // The Serbian product word beats English words in the model name ("Čarape Cushioned Sneaker",
+  // "Kačket Running Cap", "Haljina Dress"). English-only names fall through to the rules below.
+  const noun = categoryFromNoun(t);
+  if (noun) return noun;
 
   // "sneaker"/"trainer" appear in clothing names (e.g. "Sneaker Tee", "Trainer Hoodie")
   // so skip the footwear match when clothing keywords are also present
@@ -67,7 +121,7 @@ export function mapCategory(text: string): CategoryPath | null {
     (t.includes("sneaker") && !hasClothingKeyword) ||
     t.includes("tenisic") ||
     (t.includes("trainer") && !hasClothingKeyword) ||
-    t.includes("running") ||
+    (/\brunning\b/.test(t) && !hasClothingKeyword && !/\b(top|cap|socks?)\b/.test(t)) ||
     t.includes("patofn")
   ) return "obuca/patike";
 
@@ -134,7 +188,7 @@ export function mapCategory(text: string): CategoryPath | null {
 
   if (
     t.includes("prslu") ||
-    t.includes("vest")
+    /\bvest\b/.test(t)
   ) return "odeca/prsluci";
 
   if (
@@ -158,7 +212,7 @@ export function mapCategory(text: string): CategoryPath | null {
     t.includes("majic") ||
     t.includes("t-shirt") ||
     t.includes("tshirt") ||
-    t.includes("dres") ||
+    /\bdres(ov\w*)?\b/.test(t) ||
     t.includes("jersey")
   ) return "odeca/majice";
 

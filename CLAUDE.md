@@ -61,6 +61,8 @@ storefront. Stack: **Next.js (App Router) + React + TypeScript + Tailwind**, **P
   below 50% there lost ~340 of ~1,500 valid deals (Dec 2026).
 - Scrapers never touch the DB directly: they write through the authed `POST /api/ingest` endpoint
   (`INGEST_URL` / `INGEST_SECRET` GitHub secrets), so they need the live Worker to run.
+- `mapCategory` lets the shop's Serbian product word decide (the first one in the name), before English words in model names;
+  `normalizeSizes` cleans sizes on write. After changing either, compare old and new results over the whole catalogue before pushing.
 - Every scraper: appends an md5 URL-hash suffix to the deal `id` (prevents unique-constraint
   collisions), and wraps each `upsertDeal` in try/catch (one bad product can't abort a run).
 

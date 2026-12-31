@@ -36,7 +36,7 @@ export function extractProductDetails(html: string): ProductDetails {
     // Kids' clothing puts months ("18-24m.") in the EU box, so take it only when numeric.
     const eu = li.querySelector(".eur-size")?.textContent?.trim();
     const original = li.querySelector(".original-size")?.textContent?.trim() || li.getAttribute("data-productsize-name")?.trim();
-    const size = eu && /^\d+([.,]\d+)?$/.test(eu) ? eu : original || eu;
+    const size = eu && /^\d+([.,]\d+| ?[12]\/3)?$/.test(eu) ? eu : original || eu;
     if (size && !result.sizes.includes(size)) result.sizes.push(size);
   }
 

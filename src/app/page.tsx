@@ -97,7 +97,7 @@ export default async function Home() {
         name: "Šta je VrebajPopust?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "VrebajPopust je sajt koji prati cene u najvećim sportskim prodavnicama u Srbiji i prikazuje samo proizvode sa popustom preko 50%. Pomažemo vam da pronađete najbolje ponude bez pretrage više sajtova.",
+          text: "VrebajPopust je sajt koji prati cene u sportskim prodavnicama u Srbiji i prikazuje samo proizvode sa popustom preko 50%. Pomažemo vam da pronađete najbolje ponude bez pretrage više sajtova.",
         },
       },
       {
@@ -105,7 +105,7 @@ export default async function Home() {
         name: "Koje prodavnice pratite?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Pratimo ${STORE_IDS.length} najvećih sportskih prodavnica: ${storeNameList()}. Svi proizvodi se ažuriraju svakodnevno.`,
+          text: `Pratimo ${STORE_IDS.length} sportskih prodavnica: ${storeNameList()}. Svi proizvodi se ažuriraju svakodnevno.`,
         },
       },
       {

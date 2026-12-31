@@ -11,6 +11,10 @@ export function mapGender(text: string): Gender | null {
   // Kids — check first (most specific)
   if (
     t.includes("deca") ||
+    t.includes("decij") ||
+    t.includes("decac") ||
+    t.includes("decak") ||
+    t.includes("za decu") ||
     t.includes("devoj") ||
     t.includes("kid") ||
     t.includes("junior") ||
@@ -21,7 +25,7 @@ export function mapGender(text: string): Gender | null {
   if (
     t.includes("zensk") ||
     t.includes("women") ||
-    t.includes("dame") ||
+    /\bdame\b/.test(t) || // not "fundamentals"
     t.includes("zene") ||
     t.includes("zena")
   ) return "zenski";
@@ -29,7 +33,7 @@ export function mapGender(text: string): Gender | null {
   // Men
   if (
     t.includes("musk") ||
-    t.includes("men")
+    /\bmen/.test(t)
   ) return "muski";
 
   return null;

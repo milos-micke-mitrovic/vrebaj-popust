@@ -16,13 +16,33 @@ import { STORES } from "@/lib/stores";
 /**
  * Expand compound sizes so exact-match filtering works.
  * "43-45" → ["43","44","45"], "38 2/3" → ["38","39"], "S/M" → ["S","M"], etc.
+ * Stores also write them glued ("382/3", "3536") or with other text ("I (35-38)", "PLAVA, Size: 98").
+ * Codes that only mean "no size" are dropped.
  * (Moved server-side from the old db-writer so all write-time transforms live here.)
  */
+const NO_SIZE = /^(bv|x|unsz|ns|os|osfm|osfw|onesz|1size|one ?size|univ\.?|uni|adult|youth|multi)$/i;
+const LETTER_SIZES: Record<string, string> = { SM: "S", MD: "M", LG: "L" };
+
+function cleanSize(raw: string): string {
+  let s = raw.trim();
+  if (s.includes(",") && /[a-z]{3,}:?/i.test(s)) {
+    s = s.match(/\bsize:\s*([^,]+)/i)?.[1].trim() ?? s.split(",")[0].trim();
+    if (/^[a-z]{4,}$/i.test(s) && !/^x+[sl]$/i.test(s)) return ""; // a colour or country, not a size
+  }
+  s = s.replace(/^[IV]+\s+\(?(\d+-\d+)\)?$/, "$1").replace(/^(\d+-\d+)\s+[IV]+$/, "$1");
+  s = s.replace(/^(\d+) ?cm$/i, "$1").replace(/^(\d{2})[. ]?([12]\/3)$/, "$1 $2");
+  if (/^[smlx]+$/i.test(s)) s = s.toUpperCase();
+  if (NO_SIZE.test(s)) return "";
+  const glued = s.match(/^(\d{2})(\d{2})$/);
+  if (glued && +glued[1] < +glued[2] && +glued[2] <= 50 && +glued[2] - +glued[1] <= 5) return `${glued[1]}-${glued[2]}`;
+  return LETTER_SIZES[s] ?? s;
+}
+
 export function normalizeSizes(sizes: string[]): string[] {
   const result = new Set<string>();
 
   for (const raw of sizes) {
-    const s = raw.trim();
+    const s = cleanSize(raw);
     if (!s) continue;
 
     const rangeMatch = s.match(/^(\d+)\s*-\s*(\d+)$/);

@@ -90,7 +90,8 @@ export function extractProductDetails(html: string): ProductDetails {
   // "Outlet - rasprodaja > Zene > Odeca > Ski jakne i pantalone": gender from the
   // Muskarci/Zene/Deca segment, category from the most specific segment that maps.
   const path = (product.category || "").split(">").map((p) => p.trim()).filter(Boolean);
-  for (const seg of path) {
+  // The name first ("Dečija ski jakna"): the outlet path often has no gender segment.
+  for (const seg of [product.name || "", ...path]) {
     const g = mapGender(seg);
     if (g) { result.gender = g; break; }
   }

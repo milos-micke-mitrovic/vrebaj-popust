@@ -15,7 +15,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "O nama | VrebajPopust",
   description:
-    "VrebajPopust svakodnevno pretražuje najveće sportske prodavnice u Srbiji i pronalazi proizvode sa popustima preko 50%.",
+    "VrebajPopust svakodnevno pretražuje sportske prodavnice u Srbiji i pronalazi proizvode sa popustima preko 50%.",
   openGraph: {
     title: "O nama | VrebajPopust",
     description:
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 
 const BENEFITS = [
   ["Ušteda vremena", "Sve ponude na jednom mestu."],
-  ["Samo pravi popusti", "Minimum 50% sniženja."],
+  ["Samo veliki popusti", "Minimum 50% sniženja."],
   ["Uvek sveže", "Ponude ažuriramo svakodnevno."],
   ["Besplatno", "Bez registracije i skrivenih troškova."],
 ];
@@ -44,7 +44,7 @@ export default async function AboutPage() {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     name: "O nama - VrebajPopust",
-    description: "VrebajPopust svakodnevno pretražuje najveće sportske prodavnice u Srbiji i pronalazi proizvode sa popustima preko 50%.",
+    description: "VrebajPopust svakodnevno pretražuje sportske prodavnice u Srbiji i pronalazi proizvode sa popustima preko 50%.",
     url: "https://www.vrebajpopust.rs/o-nama",
     mainEntity: {
       "@type": "Organization",
@@ -69,7 +69,7 @@ export default async function AboutPage() {
         name: "Kako funkcioniše VrebajPopust?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Naš sistem svakodnevno automatski pretražuje ${STORE_IDS.length} najvećih sportskih prodavnica u Srbiji i pronalazi proizvode sa popustima preko 50%. Trenutno pratimo preko ${dealCount} aktivnih ponuda.`,
+          text: `Naš sistem svakodnevno automatski pretražuje ${STORE_IDS.length} sportskih prodavnica u Srbiji i pronalazi proizvode sa popustima preko 50%. Trenutno pratimo ${dealCount} aktivnih ponuda.`,
         },
       },
       {
@@ -77,7 +77,7 @@ export default async function AboutPage() {
         name: "Zašto VrebajPopust?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Ušteda vremena - sve ponude na jednom mestu. Samo pravi popusti - minimum 50% sniženja. Svakodnevno ažuriranje - uvek sveže ponude. Besplatno - bez registracije i skrivenih troškova.",
+          text: "Ušteda vremena - sve ponude na jednom mestu. Samo veliki popusti - minimum 50% sniženja. Svakodnevno ažuriranje - uvek sveže ponude. Besplatno - bez registracije i skrivenih troškova.",
         },
       },
       {
@@ -161,8 +161,8 @@ export default async function AboutPage() {
               <div>
                 <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Kako funkcionišemo?</h2>
                 <p className="mt-4 text-lg leading-relaxed text-gray-300">
-                  Naš sistem svakodnevno automatski pretražuje {STORE_IDS.length} najvećih sportskih prodavnica u Srbiji i pronalazi
-                  proizvode sa popustima preko 50%. Trenutno pratimo preko {dealCount.toLocaleString("sr-RS")} aktivnih ponuda.
+                  Naš sistem svakodnevno automatski pretražuje {STORE_IDS.length} sportskih prodavnica u Srbiji i pronalazi
+                  proizvode sa popustima preko 50%. Trenutno pratimo {dealCount.toLocaleString("sr-RS")} aktivnih ponuda.
                 </p>
               </div>
               <div>

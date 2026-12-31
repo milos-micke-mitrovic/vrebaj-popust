@@ -13,12 +13,12 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: "Šta je VrebajPopust?",
     answer:
-      "VrebajPopust je sajt koji prati cene u najvećim sportskim prodavnicama u Srbiji i prikazuje samo proizvode sa popustom preko 50%. Pomažemo vam da pronađete najbolje ponude bez pretrage više sajtova.",
+      "VrebajPopust je sajt koji prati cene u sportskim prodavnicama u Srbiji i prikazuje samo proizvode sa popustom preko 50%. Pomažemo vam da pronađete najbolje ponude bez pretrage više sajtova.",
   },
   {
     question: "Koje prodavnice pratite?",
     answer:
-      `Pratimo ${STORE_IDS.length} najvećih sportskih prodavnica: ${storeNameList()}. Svi proizvodi se ažuriraju svakodnevno.`,
+      `Pratimo ${STORE_IDS.length} sportskih prodavnica: ${storeNameList()}. Svi proizvodi se ažuriraju svakodnevno.`,
   },
   {
     question: "Kako da kupim proizvod?",
