@@ -94,7 +94,20 @@ async function main(): Promise<void> {
       continue;
     }
     const latestErrors = parseStringArray(latest.errors);
-    if (latest.filteredCount < MIN_HEALTHY_DEALS) {
+    const previous = runs.find((r) => r.store === store && r.startedAt < latest.startedAt && r.filteredCount > 0);
+    // Checked before the "quiet store" case, which would otherwise pass a fall from 199 to 2 (sportdepot, Jan 2027).
+    const dropped =
+      (latest.totalScraped ?? 0) > 0 &&
+      !!previous &&
+      previous.filteredCount >= MIN_DEALS_FOR_DROP_CHECK &&
+      latest.filteredCount < previous.filteredCount / 2;
+    if (dropped) {
+      issues.push({
+        store,
+        severity: "critical",
+        message: `Deals fell from ${previous!.filteredCount} to ${latest.filteredCount} — compare a few prices with the store's site (a sale may have ended)`,
+      });
+    } else if (latest.filteredCount < MIN_HEALTHY_DEALS) {
       // Scraped a healthy listing without errors but few qualify → the store simply has
       // no 50%+ discounts right now (e.g. officeshoes repricing its sale to -20%). The
       // scraper works, so warn instead of failing; nothing to fix on our side.
@@ -113,15 +126,6 @@ async function main(): Promise<void> {
             ? `Read 0 products (likely blocked); last full read ${lastFull!.startedAt} — deals kept, fails if unreadable for ${BLOCK_GRACE_HOURS}h`
             : `Only ${latest.filteredCount} deals (expected >= ${MIN_HEALTHY_DEALS})`,
       });
-    } else {
-      const previous = runs.find((r) => r.store === store && r.startedAt < latest.startedAt && r.filteredCount > 0);
-      if (previous && previous.filteredCount >= MIN_DEALS_FOR_DROP_CHECK && latest.filteredCount < previous.filteredCount / 2) {
-        issues.push({
-          store,
-          severity: "critical",
-          message: `Deals fell from ${previous.filteredCount} to ${latest.filteredCount} — compare a few prices with the store's site`,
-        });
-      }
     }
     if (latestErrors.length > 0) {
       const preview = latestErrors.slice(0, 3).join("; ").slice(0, 300);
